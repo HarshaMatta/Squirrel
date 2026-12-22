@@ -1,0 +1,225 @@
+{
+  "exp_id": "N03-G4-UNIFIED-SQLITE",
+  "track": "G",
+  "script": "experiments/antigravity/exp_g4_sqlite_unified_engine.py",
+  "utc": "2026-12-22T10:42:51Z",
+  "config": {
+    "sqlite_version": "3.54.1",
+    "schema_version": "w4_unified_v1",
+    "drift_n_notes": 10000,
+    "drift_pct": 1.0,
+    "drift_trials": 7,
+    "corruption_modes": 3,
+    "scale_n_notes": 100000,
+    "scale_n_edges": 100000,
+    "scale_n_queries": 100,
+    "seed": 42
+  },
+  "config_sha256": "0589176b0e0b5235cd738995c14ebd3fd677da21d62b190030d54039484525d8",
+  "dataset_hashes": {
+    "tier3_evolution_v2": "11e983956d366cbefeb0e604255e3215a490e8da4708a66cb4e48aebd03dbd6a",
+    "script_config": "0589176b0e0b5235cd738995c14ebd3fd677da21d62b190030d54039484525d8"
+  },
+  "metrics": {
+    "sqlite_version": "3.54.1",
+    "elapsed_s": 6.922,
+    "exp_h_competency_parity": {
+      "passed": "10/10",
+      "passed_count": 10,
+      "total": 10,
+      "all_passed": true,
+      "checks": {
+        "atomic_lookup": true,
+        "supersession_drops_old": true,
+        "unverified_cannot_supersede": true,
+        "conditional_v1_preserved": true,
+        "transitive_chain_v3": true,
+        "branch_anti_propagation": true,
+        "rollback_restores_v1": true,
+        "temporal_expiration": true,
+        "evidence_invalidation": true,
+        "multi_hop_dependency": true
+      },
+      "details": {
+        "atomic_lookup_ids": [
+          "n_csv_v1",
+          "n_py311_pin"
+        ],
+        "supersession_ids": [
+          "n_tls_new",
+          "n_redis_tls_dep",
+          "n_ca_bundle"
+        ],
+        "unverified_sup_ids": [
+          "n_tls_new",
+          "n_ca_bundle",
+          "n_redis_tls_dep"
+        ],
+        "csv_v1_ctx_ids": [
+          "n_csv_v1"
+        ],
+        "multi_hop_dependency": {
+          "returned_ids": [
+            "n_cache_redis_prod",
+            "n_redis_tls_dep",
+            "n_cache_redis",
+            "n_cache_flock",
+            "n_ca_bundle"
+          ],
+          "pos_ok": true,
+          "neg_ok": true
+        },
+        "branch_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rollback_ids": [
+          "v1"
+        ],
+        "temporal_ids": [
+          "cur"
+        ],
+        "evidence_drift_statuses": {
+          "f1": "UNCONFIRMED",
+          "f2": "VERIFIED"
+        }
+      }
+    },
+    "lineage_equivalence": {
+      "total_checks": 67,
+      "passed": 67,
+      "all_equivalent": true,
+      "mismatches": []
+    },
+    "incremental_drift_10k": {
+      "n_notes_initial": 10000,
+      "drift_per_trial": {
+        "mutated": 50,
+        "added": 25,
+        "deleted": 25,
+        "pct": 1.0
+      },
+      "n_trials": 7,
+      "sample_sync_counts": {
+        "added": 25,
+        "modified": 50,
+        "deleted": 25,
+        "tombstones_added": 0,
+        "tombstones_removed": 0,
+        "unchanged": 9925
+      },
+      "drift_detected_exact": true,
+      "same_size_same_mtime_detected": true,
+      "file_rev_drift_detected": true,
+      "sync_incremental_faster_than_rebuild": true,
+      "sync_incremental_ms": {
+        "n": 7,
+        "mean": 165.193542,
+        "std": 5.33456915635121,
+        "ci95_low": 162.07834542857145,
+        "ci95_high": 169.08946446785714
+      },
+      "rebuild_from_vault_ms": {
+        "n": 7,
+        "mean": 232.2827024285714,
+        "std": 5.434688004325967,
+        "ci95_low": 229.44992299999998,
+        "ci95_high": 236.5261581357143
+      },
+      "paired_diff_sync_minus_rebuild_ms": {
+        "n": 7,
+        "mean_diff": -67.08916042857143,
+        "ci95_low": -71.70775836071428,
+        "ci95_high": -62.922150375000015,
+        "wins": 0,
+        "ties": 0,
+        "losses": 7
+      },
+      "query_after_sync_ms": {
+        "n": 50,
+        "mean": 1.0917901,
+        "std": 0.04249497228424529,
+        "ci95_low": 1.0810642200000002,
+        "ci95_high": 1.104140956
+      },
+      "query_after_rebuild_ms": {
+        "n": 50,
+        "mean": 0.91327496,
+        "std": 0.024115289756484023,
+        "ci95_low": 0.9071401965,
+        "ci95_high": 0.9203058715000001
+      },
+      "paired_diff_query_sync_minus_rebuild_ms": {
+        "n": 50,
+        "mean_diff": 0.17851514,
+        "ci95_low": 0.168027263,
+        "ci95_high": 0.189677779,
+        "wins": 50,
+        "ties": 0,
+        "losses": 0
+      },
+      "exact_query_parity": "50/50",
+      "stale_hits_sync": 0,
+      "stale_hits_rebuild": 0
+    },
+    "corruption_recovery_3mode": {
+      "passed": "3/3",
+      "all_passed": true,
+      "modes": {
+        "corrupt_header_bytes": {
+          "fail_closed_verify": true,
+          "verify_error": "DatabaseError: file is not a database",
+          "fail_closed_query": true,
+          "query_error": "DatabaseError: file is not a database",
+          "rebuilt_notes": 15,
+          "recovered_100pct": true,
+          "passed": true
+        },
+        "drop_notes_fts_table": {
+          "fail_closed_verify": true,
+          "verify_error": "VaultCorruptionError: Missing required tables/indexes: ['notes_fts', 'notes_fts_data', 'notes_fts_idx']",
+          "fail_closed_query": true,
+          "query_error": "VaultCorruptionError: Missing required tables/indexes: ['notes_fts', 'notes_fts_data', 'notes_fts_idx']",
+          "rebuilt_notes": 15,
+          "recovered_100pct": true,
+          "passed": true
+        },
+        "corrupt_fts5_shadow_data": {
+          "fail_closed_verify": true,
+          "verify_error": "VaultCorruptionError: SQLite integrity failure: fts5: corruption found reading blob 137438953473 from table \"notes_fts\"",
+          "fail_closed_query": true,
+          "query_error": "VaultCorruptionError: SQLite integrity failure: fts5: corruption found reading blob 137438953473 from table \"notes_fts\"",
+          "rebuilt_notes": 15,
+          "recovered_100pct": true,
+          "passed": true
+        }
+      }
+    },
+    "scale_100k_subprocess": {
+      "n_notes": 100000,
+      "n_edges": 100000,
+      "n_tombstones": 600,
+      "n_queries": 100,
+      "build_plus_optimize_ms": 697.579,
+      "db_mb": 56.312,
+      "cold_start_query_ms": 88.342,
+      "cold_hits": 5,
+      "warm_p50_ms": 3.2855,
+      "warm_p95_ms": 3.5669,
+      "warm_stats": {
+        "n": 100,
+        "mean": 3.27114208,
+        "std": 0.20125061819606063,
+        "ci95_low": 3.23233992925,
+        "ci95_high": 3.31096693825
+      },
+      "tombstone_leaks": 0,
+      "topk_truncations": 0,
+      "needle_recall": "100/100",
+      "os_peak_rss_mb": 195.75
+    }
+  },
+  "summary": "UnifiedSQLiteVaultEngine (SQLite 3.54.1) verified in 6.922s: exp_h=10/10, lineage_eq=67/67, 10k 1%-drift sync=165.19ms vs rebuild=232.28ms (parity=50/50, stale=0), corruption=3/3, 100k+100k warm P50=3.2855ms, leaks=0, truncs=0, RSS=195.75MB.",
+  "repro_cmd": "python3 -m experiments.antigravity.exp_g4_sqlite_unified_engine"
+}

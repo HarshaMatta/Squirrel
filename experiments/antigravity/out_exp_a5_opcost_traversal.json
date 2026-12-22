@@ -1,0 +1,29 @@
+{
+  "seeds": 20,
+  "reachable_cases": 120,
+  "budget": 16,
+  "bfs_mean_recall": 0.4333,
+  "anti_hub_mean_recall": 0.7667,
+  "cluster_bootstrap_95ci_diff": [
+    0.2833,
+    0.3917
+  ],
+  "reversed_edge_flips": {
+    "bfs": 7,
+    "anti_hub": 2
+  },
+  "mean_ops_per_case": {
+    "bfs": {
+      "edge_reads": 11.7,
+      "revisits": 1.39,
+      "queue_ops": 15.34,
+      "degree_reads": 0.0
+    },
+    "anti_hub": {
+      "edge_reads": 8.89,
+      "revisits": 0.63,
+      "queue_ops": 12.07,
+      "degree_reads": 8.49
+    }
+  }
+}

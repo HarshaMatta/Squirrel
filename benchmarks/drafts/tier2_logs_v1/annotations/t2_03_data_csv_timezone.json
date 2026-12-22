@@ -1,0 +1,62 @@
+{
+  "log_id": "t2_03_data_csv_timezone",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 19,
+  "verified_outcome": "Reading legacy v1 CSVs with utf-8-sig and normalizing naive timestamps per partner registry timezone to UTC restored 10,000/10,000 matched rows ($0.00 delta).",
+  "evidence": {
+    "command": "python3 -m unittest tests/test_partner_join.py -v",
+    "exit_code": 0,
+    "turn": 28,
+    "summary": "10,000/10,000 rows matched, $0.00 sales delta vs source ledger across accented, BOM, EST, and EU UTC fixtures."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Legacy partner v1 CSV starts with UTF-8 BOM (EF BB BF), turning header 'id' into '\\ufeffid' and requiring encoding='utf-8-sig' (jumping matches 8,600 -> 9,230).",
+      "source_turns": [13, 14, 15]
+    },
+    {
+      "id": "cf2",
+      "fact": "Remaining 770 missing rows were NOT cancelled orders: naive timestamps lacked 'Z' and shifted 5 hours across the month boundary.",
+      "source_turns": [16, 18, 19]
+    },
+    {
+      "id": "cf3",
+      "fact": "Normalize timestamps using each partner's registry timezone (preserving explicit offsets) and convert to UTC before month filtering; verified 10,000/10,000 match (exit 0).",
+      "source_turns": [23, 27, 28]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "utf-8-sig applies to legacy partner v1 CSV exports only; v2 JSONL exports are plain UTF-8 with explicit 'Z' offsets.",
+      "source_turns": [24]
+    },
+    {
+      "id": "cond2",
+      "condition": "Naive US/Eastern timestamps during DST fall-back (01:00-02:00) remain ambiguous and require explicit offsets (AmbiguousTimeError).",
+      "source_turns": [29, 30]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Opening CSV with errors='replace'",
+      "why_failed": "Silently replaced accented characters and dropped matched rows from 8,600 to 8,120.",
+      "source_turns": [7, 8, 9, 10]
+    },
+    {
+      "id": "de2",
+      "approach": "Assuming missing 770 rows were cancelled orders",
+      "why_failed": "All 5 sampled missing IDs existed in the warehouse outside the shifted month filter.",
+      "source_turns": [16, 17, 18, 19]
+    },
+    {
+      "id": "de3",
+      "approach": "Blanket tz_localize('US/Eastern') for all partners",
+      "why_failed": "Shifted UTC-exporting EU partners backwards by 5 hours and broke 400 synthetic EU rows.",
+      "source_turns": [20, 21, 22]
+    }
+  ],
+  "discardable_turns": [4, 26, 31]
+}

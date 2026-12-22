@@ -1,0 +1,169 @@
+{
+  "budget": 16,
+  "seeds": 20,
+  "peak_kb": 203.6,
+  "summary": {
+    "bfs": {
+      "reachable_recall": 0.433,
+      "hits": "52/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 11.68,
+      "mean_visited": 11.3,
+      "total_ms": 22.03
+    },
+    "dfs_walker": {
+      "reachable_recall": 0.625,
+      "hits": "75/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 10.39,
+      "mean_visited": 10.38,
+      "total_ms": 19.05
+    },
+    "iddfs": {
+      "reachable_recall": 0.4,
+      "hits": "48/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 13.35,
+      "mean_visited": 8.96,
+      "total_ms": 19.02
+    },
+    "beam_w1": {
+      "reachable_recall": 0.45,
+      "hits": "54/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 6.93,
+      "mean_visited": 7.47,
+      "total_ms": 19.08
+    },
+    "beam_w2": {
+      "reachable_recall": 0.517,
+      "hits": "62/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 9.07,
+      "mean_visited": 9.32,
+      "total_ms": 19.18
+    },
+    "beam_w4": {
+      "reachable_recall": 0.458,
+      "hits": "55/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 11.68,
+      "mean_visited": 11.31,
+      "total_ms": 19.05
+    },
+    "anti_hub_best_first": {
+      "reachable_recall": 0.8,
+      "hits": "96/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 8.76,
+      "mean_visited": 9.24,
+      "total_ms": 18.79
+    },
+    "noisy_sem_best_first": {
+      "reachable_recall": 0.575,
+      "hits": "69/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 11.18,
+      "mean_visited": 10.95,
+      "total_ms": 18.94
+    },
+    "adaptive_frontier": {
+      "reachable_recall": 0.442,
+      "hits": "53/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 11.94,
+      "mean_visited": 11.47,
+      "total_ms": 19.59
+    },
+    "bidir_bfs_KNOWN_TGT": {
+      "reachable_recall": 1.0,
+      "hits": "120/120",
+      "unreachable_correct_stop": "40/40",
+      "mean_actions": 5.39,
+      "mean_visited": 6.37,
+      "total_ms": 20.07
+    }
+  },
+  "per_topology": {
+    "bfs": {
+      "branching_cyclic_60_5hop": 0.0,
+      "deep_tree_b2_d4": 0.0,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.6
+    },
+    "dfs_walker": {
+      "branching_cyclic_60_5hop": 0.35,
+      "deep_tree_b2_d4": 0.15,
+      "wide_hub_trap": 0.5,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.75
+    },
+    "iddfs": {
+      "branching_cyclic_60_5hop": 0.0,
+      "deep_tree_b2_d4": 0.0,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.4
+    },
+    "beam_w1": {
+      "branching_cyclic_60_5hop": 1.0,
+      "deep_tree_b2_d4": 0.2,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 0.35,
+      "multi_path_contradictory": 0.6,
+      "dense_cyclic_20": 0.55
+    },
+    "beam_w2": {
+      "branching_cyclic_60_5hop": 0.0,
+      "deep_tree_b2_d4": 0.5,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.6
+    },
+    "beam_w4": {
+      "branching_cyclic_60_5hop": 0.0,
+      "deep_tree_b2_d4": 0.15,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.6
+    },
+    "anti_hub_best_first": {
+      "branching_cyclic_60_5hop": 1.0,
+      "deep_tree_b2_d4": 0.2,
+      "wide_hub_trap": 1.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.6
+    },
+    "noisy_sem_best_first": {
+      "branching_cyclic_60_5hop": 1.0,
+      "deep_tree_b2_d4": 0.05,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.4
+    },
+    "adaptive_frontier": {
+      "branching_cyclic_60_5hop": 0.0,
+      "deep_tree_b2_d4": 0.05,
+      "wide_hub_trap": 0.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 0.6
+    },
+    "bidir_bfs_KNOWN_TGT": {
+      "branching_cyclic_60_5hop": 1.0,
+      "deep_tree_b2_d4": 1.0,
+      "wide_hub_trap": 1.0,
+      "semantic_dead_end": 1.0,
+      "multi_path_contradictory": 1.0,
+      "dense_cyclic_20": 1.0
+    }
+  }
+}

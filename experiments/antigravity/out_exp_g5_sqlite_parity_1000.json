@@ -1,0 +1,364 @@
+{
+  "budget_breaches_in_sql": 0,
+  "coverage": {
+    "channel_pull": 813,
+    "channel_push": 187,
+    "conditional_improves": 1360,
+    "contradictions": 593,
+    "duplicate_records": 134,
+    "g2_fallback_structures": 465,
+    "incremental_updates": 253,
+    "index_reconstructions": 195,
+    "invalidated_receipts": 242,
+    "missing_deps": 431,
+    "multi_gen_supersedes": 177,
+    "scope_mismatches": 762
+  },
+  "dup_rejected_in_e": "134/134",
+  "duplicate_cards_in_sql": 0,
+  "elapsed_s": 14.398,
+  "engine_ref": "53d5f87",
+  "exact_card_id_matches": 998,
+  "exact_match_rate": 0.998,
+  "merge_eligible": false,
+  "minimized_examples": [
+    {
+      "budget": 400,
+      "case": 574,
+      "channel": "pull",
+      "ctx": [
+        "c1",
+        "c3"
+      ],
+      "e_ids": [],
+      "nodes": [
+        {
+          "body": "guidance for gamma task rule 0",
+          "conditions": [],
+          "edges": [],
+          "id": "n0",
+          "status": "VERIFIED",
+          "summary": "note n0 gamma"
+        },
+        {
+          "body": "guidance for alpha task rule 1",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n0"
+            }
+          ],
+          "id": "n1",
+          "status": "VERIFIED",
+          "summary": "note n1 alpha"
+        },
+        {
+          "body": "guidance for gamma task rule 3",
+          "conditions": [
+            "c3"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n0"
+            },
+            {
+              "relation": "CONTRADICTS",
+              "target": "n1"
+            }
+          ],
+          "id": "n3",
+          "status": "VERIFIED",
+          "summary": "note n3 gamma"
+        }
+      ],
+      "query": "guidance alpha",
+      "r_ids": [
+        "n3"
+      ],
+      "reason": "sql_extra_cards"
+    },
+    {
+      "budget": 120,
+      "case": 882,
+      "channel": "pull",
+      "ctx": [
+        "c1"
+      ],
+      "e_ids": [],
+      "nodes": [
+        {
+          "body": "guidance for gamma task rule 0",
+          "conditions": [
+            "c3"
+          ],
+          "edges": [],
+          "id": "n0",
+          "status": "VERIFIED",
+          "summary": "note n0 gamma"
+        },
+        {
+          "body": "guidance for gamma task rule 1",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n0"
+            }
+          ],
+          "id": "n1",
+          "status": "VERIFIED",
+          "summary": "note n1 gamma"
+        },
+        {
+          "body": "guidance for beta task rule 2",
+          "conditions": [
+            "c1"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n0"
+            },
+            {
+              "relation": "CONTRADICTS",
+              "target": "n1"
+            }
+          ],
+          "id": "n2",
+          "status": "VERIFIED",
+          "summary": "note n2 beta"
+        }
+      ],
+      "query": "guidance alpha",
+      "r_ids": [
+        "n2"
+      ],
+      "reason": "symmetric_diff"
+    }
+  ],
+  "mismatch_count": 2,
+  "mismatch_reasons": {
+    "sql_extra_cards": 1,
+    "symmetric_diff": 1
+  },
+  "n_cases": 1000,
+  "non_verified_leaks_in_sql": 0,
+  "sample_mismatches": [
+    {
+      "budget": 400,
+      "case": 574,
+      "channel": "pull",
+      "ctx": [
+        "c1",
+        "c3"
+      ],
+      "e_ids": [],
+      "inc_update_id": null,
+      "nodes": [
+        {
+          "body": "guidance for gamma task rule 0",
+          "conditions": [],
+          "edges": [],
+          "id": "n0",
+          "status": "VERIFIED",
+          "summary": "note n0 gamma"
+        },
+        {
+          "body": "guidance for alpha task rule 1",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n0"
+            }
+          ],
+          "id": "n1",
+          "status": "VERIFIED",
+          "summary": "note n1 alpha"
+        },
+        {
+          "body": "guidance for beta task rule 2",
+          "conditions": [
+            "c1",
+            "c3"
+          ],
+          "edges": [
+            {
+              "relation": "CONTRADICTS",
+              "target": "n1"
+            },
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n0"
+            }
+          ],
+          "id": "n2",
+          "status": "VERIFIED",
+          "summary": "note n2 beta"
+        },
+        {
+          "body": "guidance for gamma task rule 3",
+          "conditions": [
+            "c3"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n0"
+            },
+            {
+              "relation": "CONTRADICTS",
+              "target": "n1"
+            }
+          ],
+          "id": "n3",
+          "status": "VERIFIED",
+          "summary": "note n3 gamma"
+        }
+      ],
+      "query": "guidance alpha",
+      "r_ids": [
+        "n2",
+        "n3"
+      ],
+      "reason": "sql_extra_cards",
+      "tamper_target": null
+    },
+    {
+      "budget": 120,
+      "case": 882,
+      "channel": "pull",
+      "ctx": [
+        "c1"
+      ],
+      "e_ids": [
+        "n6"
+      ],
+      "inc_update_id": null,
+      "nodes": [
+        {
+          "body": "guidance for gamma task rule 0",
+          "conditions": [
+            "c3"
+          ],
+          "edges": [],
+          "id": "n0",
+          "status": "VERIFIED",
+          "summary": "note n0 gamma"
+        },
+        {
+          "body": "guidance for gamma task rule 1",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n0"
+            }
+          ],
+          "id": "n1",
+          "status": "VERIFIED",
+          "summary": "note n1 gamma"
+        },
+        {
+          "body": "guidance for beta task rule 2",
+          "conditions": [
+            "c1"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n0"
+            },
+            {
+              "relation": "CONTRADICTS",
+              "target": "n1"
+            }
+          ],
+          "id": "n2",
+          "status": "VERIFIED",
+          "summary": "note n2 beta"
+        },
+        {
+          "body": "guidance for beta task rule 3",
+          "conditions": [
+            "c2",
+            "c3"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n2"
+            }
+          ],
+          "id": "n3",
+          "status": "VERIFIED",
+          "summary": "note n3 beta"
+        },
+        {
+          "body": "guidance for beta task rule 4",
+          "conditions": [
+            "c1",
+            "c3"
+          ],
+          "edges": [],
+          "id": "n4",
+          "status": "UNCONFIRMED",
+          "summary": "note n4 beta"
+        },
+        {
+          "body": "guidance for beta task rule 5",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n3"
+            }
+          ],
+          "id": "n5",
+          "status": "VERIFIED",
+          "summary": "note n5 beta"
+        },
+        {
+          "body": "guidance for gamma task rule 6",
+          "conditions": [
+            "c1"
+          ],
+          "edges": [
+            {
+              "relation": "IMPROVES_ON",
+              "target": "n4"
+            }
+          ],
+          "id": "n6",
+          "status": "VERIFIED",
+          "summary": "note n6 gamma"
+        },
+        {
+          "body": "guidance for beta task rule 7",
+          "conditions": [],
+          "edges": [
+            {
+              "relation": "DEPENDS_ON",
+              "target": "n1"
+            }
+          ],
+          "id": "n7",
+          "status": "VERIFIED",
+          "summary": "note n7 beta"
+        }
+      ],
+      "query": "guidance alpha",
+      "r_ids": [
+        "n2"
+      ],
+      "reason": "symmetric_diff",
+      "tamper_target": null
+    }
+  ],
+  "schema": "squirel.sqlite_parity_1000.v1",
+  "seed": 20260303,
+  "tamper_detected_in_e": "242/242",
+  "tamper_detected_in_sql": "242/242"
+}

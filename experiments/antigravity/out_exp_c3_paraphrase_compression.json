@@ -1,0 +1,4563 @@
+{
+  "exp_id": "exp_c3_paraphrase_compression",
+  "track": "C3",
+  "script": "experiments/antigravity/exp_c3_paraphrase_compression.py",
+  "utc": "2026-12-22T10:38:49Z",
+  "config": {
+    "tokenizer": "squirel_offline_tok_v1",
+    "default_max_budget_tokens": 480,
+    "tier2_in_tree_dev_split": {
+      "source_dir": "benchmarks/drafts/tier2_logs_heldout_v1",
+      "note": "In-tree dev split (NOT an external held-out benchmark).",
+      "splits": [
+        "tier2_in_tree_dev_clean_4",
+        "tier2_in_tree_dev_noisy_75t_4"
+      ]
+    },
+    "text_only_fields": [
+      "turn",
+      "text"
+    ],
+    "noisy_seeds_v1_75t": "500+i",
+    "noisy_seeds_v1_120t": "700+i",
+    "noisy_seeds_in_tree_dev_75t": "900+i",
+    "algorithms": [
+      "StructuredPivotV2",
+      "HierarchicalL1L2",
+      "ConditionPreservingExtractor",
+      "ParaphraseScopeCompressor"
+    ],
+    "splits": [
+      "tier2_v1_clean_8",
+      "tier2_v1_noisy_75t_8",
+      "tier2_v1_noisy_120t_8",
+      "tier2_in_tree_dev_clean_4",
+      "tier2_in_tree_dev_noisy_75t_4",
+      "challenger_paraphrase_4",
+      "challenger_smoke_trap_4",
+      "adversarial_unseen_4"
+    ]
+  },
+  "config_sha256": "da0bac8a2fbd2790caa0d7532ed861f5eb43589e965ee17959edf180848f69b3",
+  "dataset_hashes": {
+    "tier2_logs_v1/inputs/t2_01_swe_token_refresh.json": "dde13d7b1ce7e725743d028ab497eba01baa122c4881912b7ba6eab262f65bd9",
+    "tier2_logs_v1/inputs/t2_02_sci_fp_repro.json": "a07e2870c3cf409fb91b622f96a911079535f79d4b9afc89a24e2459f6a01dba",
+    "tier2_logs_v1/inputs/t2_03_data_csv_timezone.json": "423053435888fd87e7329afc4f96fa2c65baca9d417b417fea0373eb1d617a98",
+    "tier2_logs_v1/inputs/t2_04_math_hessian_cond.json": "14414d8dcdad1e40bd6f348a73bf753b9636dff340dba03cf7107394e7fae705",
+    "tier2_logs_v1/inputs/t2_05_pm_dual_write.json": "7deb0c5b1e4f839342232ded53de723bd6ade1e1b4a36746c08dbd4685d4ace4",
+    "tier2_logs_v1/inputs/t2_06_sec_incident_csrf.json": "217f24077de8a758cb9c26f0d87ccdea942aef02114a81ae6fa404f80ede890f",
+    "tier2_logs_v1/inputs/t2_07_dist_clock_skew.json": "87b9705c5ef038d9ed2852cb6fda02cc5cbdf466255e75028c60a1e2dede6fae",
+    "tier2_logs_v1/inputs/t2_08_fe_cors_cache.json": "b1fe6959841a63ed9a2faf3d38b9c5ab28009cfcd5da0d62b7bab3d38b9fda76",
+    "tier2_logs_v1/annotations/t2_01_swe_token_refresh.json": "11d807018d81c24d7cc5fde6db9f9c53db8ecb168c747a60a0ece5bb178a74b0",
+    "tier2_logs_v1/annotations/t2_02_sci_fp_repro.json": "cec752fa3d61fe4ab0db7c2f3ede8899c6c6b313cfde91df6992dcc639dff1e0",
+    "tier2_logs_v1/annotations/t2_03_data_csv_timezone.json": "720363713373a55df21c090fa16e6f6f1b4a66c5a4ef1210286b3ef88835d366",
+    "tier2_logs_v1/annotations/t2_04_math_hessian_cond.json": "428d5584bf704a925d000f2ad1887520901368c9f0da3872db2ab0bfd86e814a",
+    "tier2_logs_v1/annotations/t2_05_pm_dual_write.json": "40253544b1175bf0f68444d5b595260fc44297650892e02b0b4184f67b6569cd",
+    "tier2_logs_v1/annotations/t2_06_sec_incident_csrf.json": "869d40d0405b12d16ceaeb921c67dba1946847365a48d1c7a46601e1ade43df9",
+    "tier2_logs_v1/annotations/t2_07_dist_clock_skew.json": "4cadc8422881998b95d21cd96d3f8b3b97e77ad3b53a1539359b9c5cb2162f73",
+    "tier2_logs_v1/annotations/t2_08_fe_cors_cache.json": "60949be9ebc8404d415608cbbbd24c4eddb90f69ce413d217caa896afe93926b",
+    "tier2_logs_heldout_v1/inputs/t2h_01_rust_async_cancel.json": "392f782426c9114f27a9e0936d4373efc27411255346da02f43272340d50153d",
+    "tier2_logs_heldout_v1/inputs/t2h_02_k8s_pdb_rollout.json": "26c2ca9255375592b4f26e2218379612403ebdbdeb67c82e1113befabc1aba13",
+    "tier2_logs_heldout_v1/inputs/t2h_03_duckdb_parquet_spill.json": "b382b858cc3399e105c495acd16e3cf924e60f51a272109cd19d65ac4f2924c3",
+    "tier2_logs_heldout_v1/inputs/t2h_04_grpc_keepalive_nat.json": "84671a85f3f43afaf6005f5291c540382454e472a0c6caf7df16b303ad750d1c",
+    "tier2_logs_heldout_v1/annotations/t2h_01_rust_async_cancel.json": "a36ae8b3b08a8a2e6777e3550ab494bf66b9b02e7e4849c562e7a7b7a665396d",
+    "tier2_logs_heldout_v1/annotations/t2h_02_k8s_pdb_rollout.json": "ff80578f9eacdda39d5983cb20fea087de3f29fc8006016a33c0150e65baf4fe",
+    "tier2_logs_heldout_v1/annotations/t2h_03_duckdb_parquet_spill.json": "fc9899a272f9ecde195f4288a16f274864d7aa869b4773df57f4509ea0cd62f6",
+    "tier2_logs_heldout_v1/annotations/t2h_04_grpc_keepalive_nat.json": "bf9e685e0c640ac3e021af7d669d0305dfedd34d3361886304fd1c6ebd0d3b67",
+    "challenger_paraphrase_4": "46b785d59e5b9eb52cbb54cccf8b0923e53c377feef2f7eff9cc7553f50348f5",
+    "challenger_smoke_trap_4": "a590d84644115d11340861394742c5e553967eba2d892897a00a6eb18769eabf",
+    "adversarial_unseen_4": "c398d2f9ff3bfb4ed9d6e5c79cb3d4ba4c15ea34d47e73028ba20baa6f0e524d"
+  },
+  "metrics": {
+    "tier2_v1_clean_8": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.40681630595564877,
+            "std": 0.09320083059019062,
+            "ci95_low": 0.34491665512501307,
+            "ci95_high": 0.46850831210407295
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 2,
+            "total": 22,
+            "rate": 0.0909,
+            "ci_low": 0.0253,
+            "ci_high": 0.2781
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "7/8",
+          "within_budget_all": false,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.4739,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 417,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.275,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 256,
+              "budget_tokens": 465,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.3859,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 340,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4281,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 399,
+              "budget_tokens": 466,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.2882,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 287,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.5463,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 372,
+              "budget_tokens": 340,
+              "within_budget": false
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3864,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 279,
+              "budget_tokens": 361,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4708,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 355,
+              "budget_tokens": 377,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.45996382947736414,
+            "std": 0.12418972354743789,
+            "ci95_low": 0.38325030286779244,
+            "ci95_high": 0.5503562702538006
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "5/8",
+          "within_budget_all": false,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.5068,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 446,
+              "budget_tokens": 440,
+              "within_budget": false
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.3093,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 288,
+              "budget_tokens": 465,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.42,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 370,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4721,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 440,
+              "budget_tokens": 466,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.3143,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 313,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7004,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 477,
+              "budget_tokens": 340,
+              "within_budget": false
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4501,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 325,
+              "budget_tokens": 361,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.5066,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 382,
+              "budget_tokens": 377,
+              "within_budget": false
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.4780870656196969,
+            "std": 0.019636937442298597,
+            "ci95_low": 0.4639354203220846,
+            "ci95_high": 0.48989340687949984
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 1,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.483,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 425,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4662,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 465,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.4835,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 426,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4871,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 454,
+              "budget_tokens": 466,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4378,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4949,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 337,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4723,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 341,
+              "budget_tokens": 361,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.5,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 377,
+              "budget_tokens": 377,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.47964459243656526,
+            "std": 0.019775531389161327,
+            "ci95_low": 0.46485637266372026,
+            "ci95_high": 0.49101559409415374
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4784,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 421,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4662,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 465,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.4881,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 430,
+              "budget_tokens": 440,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4871,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 454,
+              "budget_tokens": 466,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4378,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4949,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 337,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4848,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 350,
+              "budget_tokens": 361,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.5,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 377,
+              "budget_tokens": 377,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.001557526816868375,
+            "ci95_low": -0.0011363636363636437,
+            "ci95_high": 0.005242052125354904,
+            "wins": 2,
+            "ties": 5,
+            "losses": 1
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.0728282864809165,
+            "ci95_low": 0.019865126512690276,
+            "ci95_high": 0.12047028321722743,
+            "wins": 7,
+            "ties": 0,
+            "losses": 1
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.019680762959201112,
+            "ci95_low": -0.06112934438680774,
+            "ci95_high": 0.08547490949151318,
+            "wins": 5,
+            "ties": 0,
+            "losses": 3
+          }
+        }
+      }
+    },
+    "tier2_v1_noisy_75t_8": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.24613856833710052,
+            "std": 0.047429689908608984,
+            "ci95_low": 0.21686064810597833,
+            "ci95_high": 0.2746371604719363
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 2,
+            "total": 22,
+            "rate": 0.0909,
+            "ci_low": 0.0253,
+            "ci_high": 0.2781
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.3053,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 417,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.1769,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 256,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.2381,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 340,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2742,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 399,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.1944,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 287,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2971,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 372,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2161,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 279,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2669,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 355,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.27738165860675296,
+            "std": 0.06008018733128363,
+            "ci95_low": 0.2416746298495258,
+            "ci95_high": 0.3200718349780491
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.3265,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 446,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.199,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 288,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.2591,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 370,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3024,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 440,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.2121,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 313,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.381,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 477,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2517,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 325,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2872,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 382,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.3329327565110669,
+            "std": 0.026758876602930352,
+            "ci95_low": 0.3152684541534878,
+            "ci95_high": 0.35051034041073464
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 1,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3514,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2999,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.3333,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3265,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 475,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2954,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3714,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 465,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3277,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 423,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3579,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.33468899071260677,
+            "std": 0.028550244904412967,
+            "ci95_low": 0.3160759472270173,
+            "ci95_high": 0.3532551934866028
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3485,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2999,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.3193,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 456,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3265,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 475,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2954,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3714,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 465,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3586,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 463,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3579,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.0017562342015398427,
+            "ci95_low": -0.004606523130611401,
+            "ci95_high": 0.011252867866624772,
+            "wins": 1,
+            "ties": 5,
+            "losses": 2
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.08855042237550623,
+            "ci95_low": 0.06812492923733214,
+            "ci95_high": 0.10895567461184943,
+            "wins": 8,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.0573073321058538,
+            "ci95_low": 0.029555655892082842,
+            "ci95_high": 0.08141722924493541,
+            "wins": 7,
+            "ties": 0,
+            "losses": 1
+          }
+        }
+      }
+    },
+    "tier2_v1_noisy_120t_8": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.1740597111699735,
+            "std": 0.03202375792784808,
+            "ci95_low": 0.15376327827265093,
+            "ci95_high": 0.1937410187074752
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 2,
+            "total": 22,
+            "rate": 0.0909,
+            "ci_low": 0.0253,
+            "ci_high": 0.2781
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.2142,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 417,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.1268,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 256,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.1698,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 340,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1976,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 399,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.1409,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 287,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2043,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 372,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1506,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 279,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1882,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 355,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.19601155592850128,
+            "std": 0.03991348130077784,
+            "ci95_low": 0.1721473147618184,
+            "ci95_high": 0.22370095197345213
+          },
+          "cond_ret": {
+            "hits": 9,
+            "total": 13,
+            "rate": 0.6923,
+            "ci_low": 0.4237,
+            "ci_high": 0.8732
+          },
+          "cf_ret": {
+            "hits": 18,
+            "total": 22,
+            "rate": 0.8182,
+            "ci_low": 0.6148,
+            "ci_high": 0.9269
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 2,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.2291,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 446,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.1426,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 288,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 0.5,
+              "cf_rate": 0.6667,
+              "ratio": 0.1848,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 370,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2179,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 440,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 0.5,
+              "cf_rate": 0.5,
+              "ratio": 0.1537,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 313,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2619,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 477,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1755,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 325,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2025,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 382,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.23409780604990357,
+            "std": 0.017711588386950368,
+            "ci95_low": 0.2225138579840246,
+            "ci95_high": 0.2456806812127998
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 1,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2465,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.215,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.2378,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2353,
+              "de_leaks": 0,
+              "disc_kept": 1,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 475,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.214,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2554,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 465,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2144,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 397,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2545,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 8,
+          "compression_ratio": {
+            "n": 8,
+            "mean": 0.23529203347687982,
+            "std": 0.015938304759459062,
+            "ci95_low": 0.2247481913781056,
+            "ci95_high": 0.24542097220372577
+          },
+          "cond_ret": {
+            "hits": 13,
+            "total": 13,
+            "rate": 1.0,
+            "ci_low": 0.7719,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 21,
+            "total": 22,
+            "rate": 0.9545,
+            "ci_low": 0.782,
+            "ci_high": 0.9919
+          },
+          "pivot_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 22,
+            "rate": 0.0455,
+            "ci_low": 0.0081,
+            "ci_high": 0.218
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "8/8",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2_01_swe_token_refresh",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2445,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 476,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_02_sci_fp_repro",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.215,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 434,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_03_data_csv_timezone",
+              "cond_rate": 1.0,
+              "cf_rate": 0.6667,
+              "ratio": 0.2278,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 456,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_04_math_hessian_cond",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2353,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 475,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_05_pm_dual_write",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.214,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 436,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_06_sec_incident_csrf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2554,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 465,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_07_dist_clock_skew",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.236,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 437,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2_08_fe_cors_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2545,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.0011942274269762625,
+            "ci95_low": -0.003274819864763858,
+            "ci95_high": 0.007842546710284743,
+            "wins": 1,
+            "ties": 5,
+            "losses": 2
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.061232322306906325,
+            "ci95_low": 0.04830111161483998,
+            "ci95_high": 0.07306750212482727,
+            "wins": 8,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.25,
+            "ci95_low": 0.0625,
+            "ci95_high": 0.4375,
+            "wins": 4,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 8,
+            "mean_diff": 0.10416666666666667,
+            "ci95_low": 0.0,
+            "ci95_high": 0.22916666666666669,
+            "wins": 2,
+            "ties": 6,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 8,
+            "mean_diff": 0.03928047754837856,
+            "ci95_low": 0.02078466307095986,
+            "ci95_high": 0.05485065286168595,
+            "wins": 7,
+            "ties": 0,
+            "losses": 1
+          }
+        }
+      }
+    },
+    "tier2_in_tree_dev_clean_4": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.3407600633332681,
+            "std": 0.08575043509196305,
+            "ci95_low": 0.2799886965024779,
+            "ci95_high": 0.4271578422637987
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.3165,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 313,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.4649,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 451,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2678,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 293,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3138,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 305,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.4001846083872349,
+            "std": 0.11022354596623853,
+            "ci95_low": 0.3188623317609708,
+            "ci95_high": 0.4967311526876247
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "3/4",
+          "within_budget_all": false,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.4146,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 410,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.5485,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 532,
+              "budget_tokens": 480,
+              "within_budget": false
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2962,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 324,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3416,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 332,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.47562537072701716,
+            "std": 0.03040628142352985,
+            "ci95_low": 0.4460972118777319,
+            "ci95_high": 0.49382185736710366
+          },
+          "cond_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 12,
+            "rate": 0.0833,
+            "ci_low": 0.0149,
+            "ci_high": 0.3539
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4843,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4948,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4305,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 471,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4928,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.4741329485991499,
+            "std": 0.030471637312441867,
+            "ci95_low": 0.4454116542908946,
+            "ci95_high": 0.49382185736710366
+          },
+          "cond_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4793,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 474,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4948,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4296,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 470,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4928,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": -0.0014924221278672378,
+            "ci95_low": -0.003791708796764437,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 2,
+            "losses": 2
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.1333728852658818,
+            "ci95_low": 0.06312035483097578,
+            "ci95_high": 0.17470715688265964,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.07394834021191499,
+            "ci95_low": -0.0068423830075953485,
+            "ci95_high": 0.14234488906944726,
+            "wins": 3,
+            "ties": 0,
+            "losses": 1
+          }
+        }
+      }
+    },
+    "tier2_in_tree_dev_noisy_75t_4": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.22399238618922288,
+            "std": 0.05463257498751531,
+            "ci95_low": 0.1877349670674126,
+            "ci95_high": 0.27820767195767193
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.2103,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 313,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.3037,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 451,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1802,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 293,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2017,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 305,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.26315637621360155,
+            "std": 0.07112808043044001,
+            "ci95_low": 0.20941935609832285,
+            "ci95_high": 0.3235810485810486
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "3/4",
+          "within_budget_all": false,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.2755,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 410,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.3582,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 532,
+              "budget_tokens": 480,
+              "within_budget": false
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.1993,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 324,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2196,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 332,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.31290194096519236,
+            "std": 0.0157357784775671,
+            "ci95_low": 0.2977280730468595,
+            "ci95_high": 0.3225704626914304
+          },
+          "cond_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 1,
+            "total": 12,
+            "rate": 0.0833,
+            "ci_low": 0.0149,
+            "ci_high": 0.3539
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3219,
+              "de_leaks": 1,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3232,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2897,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 471,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3168,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.31190813566423614,
+            "std": 0.015476997749433192,
+            "ci95_low": 0.29642676467087253,
+            "ci95_high": 0.3216239778739779
+          },
+          "cond_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 12,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.2425
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "t2h_01_rust_async_cancel",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3185,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 474,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_02_k8s_pdb_rollout",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3232,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 480,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_03_duckdb_parquet_spill",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.2891,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 470,
+              "budget_tokens": 480,
+              "within_budget": true
+            },
+            {
+              "log_id": "t2h_04_grpc_keepalive_nat",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.3168,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 479,
+              "budget_tokens": 480,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": -0.0009938053009562325,
+            "ci95_low": -0.0025201612903225784,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 2,
+            "losses": 2
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.08791574947501327,
+            "ci95_low": 0.04186048678668608,
+            "ci95_high": 0.11335925499231951,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.048751759450634605,
+            "ci95_low": -0.0038149017853814707,
+            "ci95_high": 0.09350656006560068,
+            "wins": 3,
+            "ties": 0,
+            "losses": 1
+          }
+        }
+      }
+    },
+    "challenger_paraphrase_4": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.5478386186818153,
+            "std": 0.0807922003928124,
+            "ci95_low": 0.4783866125044154,
+            "ci95_high": 0.6172906248592152
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_para_01_arm64_rows",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4803,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 73,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_02_single_node_conn",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.6054,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 89,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_03_legacy_metal",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4765,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 71,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_04_heap_replicas",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.6291,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 95,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.7431154715600441,
+            "std": 0.07645090842105108,
+            "ci95_low": 0.6776757329565525,
+            "ci95_high": 0.8085552101635356
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 8,
+            "rate": 0.25,
+            "ci_low": 0.0715,
+            "ci_high": 0.5907
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_para_01_arm64_rows",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.6842,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 104,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_02_single_node_conn",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.7959,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 117,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_03_legacy_metal",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.6711,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 100,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_04_heap_replicas",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.8212,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 124,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.7708780363584445,
+            "std": 0.0953656911572808,
+            "ci95_low": 0.7220243802218874,
+            "ci95_high": 0.8663515162077379
+          },
+          "cond_ret": {
+            "hits": 1,
+            "total": 8,
+            "rate": 0.125,
+            "ci_low": 0.0224,
+            "ci_high": 0.4709
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_para_01_arm64_rows",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7237,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 110,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_02_single_node_conn",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7211,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 106,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_03_legacy_metal",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7248,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 108,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_04_heap_replicas",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.9139,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 138,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 1.0934817525088079,
+            "std": 0.005152200743401739,
+            "ci95_low": 1.0895053385592648,
+            "ci95_high": 1.0985296714941717
+          },
+          "cond_ret": {
+            "hits": 8,
+            "total": 8,
+            "rate": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_para_01_arm64_rows",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0921,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 166,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_02_single_node_conn",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0884,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 160,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_03_legacy_metal",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.1007,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 164,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_para_04_heap_replicas",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0927,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 165,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.875,
+            "ci95_low": 0.625,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.3226037161503633,
+            "ci95_low": 0.22621122342279543,
+            "ci95_high": 0.37371592932475006,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.5456431338269926,
+            "ci95_low": 0.4732846781096545,
+            "ci95_high": 0.6180015895443306,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.75,
+            "ci95_low": 0.5,
+            "ci95_high": 1.0,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.3503662809487638,
+            "ci95_low": 0.28202009280533413,
+            "ci95_high": 0.4187124690921935,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        }
+      }
+    },
+    "challenger_smoke_trap_4": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.8281429561776115,
+            "std": 0.014417563853470415,
+            "ci95_low": 0.817181843497633,
+            "ci95_high": 0.8403038847117794
+          },
+          "cond_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 4,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_smoke_01_jitter",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.8472,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 122,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_02_local_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.8195,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 109,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_03_timeout_retry",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.8148,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 110,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_04_threads16",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.831,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 118,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 1.0173431794470527,
+            "std": 0.02587314997649481,
+            "ci95_low": 0.9962962962962962,
+            "ci95_high": 1.038390062597809
+          },
+          "cond_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 4,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_smoke_01_jitter",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0486,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 151,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_02_local_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 133,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_03_timeout_retry",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.9926,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 134,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_04_threads16",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0282,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 146,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 1.0160768215531002,
+            "std": 0.008507260217991579,
+            "ci95_low": 1.009314954051796,
+            "ci95_high": 1.0243544600938965
+          },
+          "cond_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 4,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_smoke_01_jitter",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0278,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 148,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_02_local_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.015,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 135,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_03_timeout_retry",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0074,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 136,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_04_threads16",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0141,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 144,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 1.0160768215531002,
+            "std": 0.008507260217991579,
+            "ci95_low": 1.009314954051796,
+            "ci95_high": 1.0243544600938965
+          },
+          "cond_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "chal_smoke_01_jitter",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0278,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 148,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_02_local_cache",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.015,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 135,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_03_timeout_retry",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0074,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 136,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "chal_smoke_04_threads16",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0141,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 144,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.18793386537548878,
+            "ci95_low": 0.1818270735524256,
+            "ci95_high": 0.19404065719855196,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": -0.0012663578939524356,
+            "ci95_low": -0.017458920187793492,
+            "ci95_high": 0.01492620439988862,
+            "wins": 2,
+            "ties": 0,
+            "losses": 2
+          }
+        }
+      }
+    },
+    "adversarial_unseen_4": {
+      "algorithms": {
+        "StructuredPivotV2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.5973700621686189,
+            "std": 0.1834513459455569,
+            "ci95_low": 0.43962316527291023,
+            "ci95_high": 0.7551169590643274
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 6,
+            "rate": 0.3333,
+            "ci_low": 0.0968,
+            "ci_high": 0.7
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 2,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "adv_unseen_para_01_elf_reloc",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4658,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 75,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_para_02_lsm_compaction",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.4134,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 74,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_01_ebpf_ringbuf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7602,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 130,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_02_wasm_linear_mem",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.75,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 120,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "HierarchicalL1L2": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.8174583358191041,
+            "std": 0.23893113186248405,
+            "ci95_low": 0.619383045907214,
+            "ci95_high": 1.0155336257309941
+          },
+          "cond_ret": {
+            "hits": 2,
+            "total": 6,
+            "rate": 0.3333,
+            "ci_low": 0.0968,
+            "ci_high": 0.7
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 2,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "adv_unseen_para_01_elf_reloc",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.6522,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 105,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_para_02_lsm_compaction",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.5866,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 105,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_01_ebpf_ringbuf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0936,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 187,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_02_wasm_linear_mem",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.9375,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 150,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ConditionPreservingExtractor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.8623498023761533,
+            "std": 0.14410831878166264,
+            "ci95_low": 0.747579721711371,
+            "ci95_high": 0.9771198830409357
+          },
+          "cond_ret": {
+            "hits": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci_low": 0.1876,
+            "ci_high": 0.8124
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 2,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "adv_unseen_para_01_elf_reloc",
+              "cond_rate": 0.0,
+              "cf_rate": 1.0,
+              "ratio": 0.7019,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 113,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_para_02_lsm_compaction",
+              "cond_rate": 0.5,
+              "cf_rate": 1.0,
+              "ratio": 0.7933,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 142,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_01_ebpf_ringbuf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0292,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 176,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_02_wasm_linear_mem",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.925,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 1,
+              "comp_tokens": 148,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        },
+        "ParaphraseScopeCompressor": {
+          "n_logs": 4,
+          "compression_ratio": {
+            "n": 4,
+            "mean": 0.9830464005633873,
+            "std": 0.06793982374564472,
+            "ci95_low": 0.9244883040935672,
+            "ci95_high": 1.0416044970332075
+          },
+          "cond_ret": {
+            "hits": 6,
+            "total": 6,
+            "rate": 1.0,
+            "ci_low": 0.6097,
+            "ci_high": 1.0
+          },
+          "cf_ret": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "pivot_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "evidence_hits": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1.0,
+            "ci_low": 0.5101,
+            "ci_high": 1.0
+          },
+          "de_unlabelled_leaks": {
+            "hits": 0,
+            "total": 4,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.4899
+          },
+          "disc_kept_total": 0,
+          "smoke_trap_kept_logs": 0,
+          "within_budget_logs": "4/4",
+          "within_budget_all": true,
+          "per_log": [
+            {
+              "log_id": "adv_unseen_para_01_elf_reloc",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0497,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 169,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_para_02_lsm_compaction",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 1.0335,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 185,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_01_ebpf_ringbuf",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.924,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 158,
+              "budget_tokens": 340,
+              "within_budget": true
+            },
+            {
+              "log_id": "adv_unseen_smoke_02_wasm_linear_mem",
+              "cond_rate": 1.0,
+              "cf_rate": 1.0,
+              "ratio": 0.925,
+              "de_leaks": 0,
+              "disc_kept": 0,
+              "smoke_trap_kept": 0,
+              "comp_tokens": 148,
+              "budget_tokens": 340,
+              "within_budget": true
+            }
+          ]
+        }
+      },
+      "paired_diffs": {
+        "PSC_minus_ConditionPreservingExtractor": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.375,
+            "ci95_low": 0.0,
+            "ci95_high": 0.75,
+            "wins": 2,
+            "ties": 2,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.12069659818723397,
+            "ci95_low": -0.05263157894736842,
+            "ci95_high": 0.29402477532183635,
+            "wins": 2,
+            "ties": 1,
+            "losses": 1
+          }
+        },
+        "PSC_minus_StructuredPivotV2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.5,
+            "ci95_low": 0.0,
+            "ci95_high": 1.0,
+            "wins": 2,
+            "ties": 2,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.38567633839476845,
+            "ci95_low": 0.16937134502923978,
+            "ci95_high": 0.6019813317602971,
+            "wins": 4,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "PSC_minus_HierarchicalL1L2": {
+          "cond_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.5,
+            "ci95_low": 0.0,
+            "ci95_high": 1.0,
+            "wins": 2,
+            "ties": 2,
+            "losses": 0
+          },
+          "cf_rate_diff": {
+            "n": 4,
+            "mean_diff": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "wins": 0,
+            "ties": 4,
+            "losses": 0
+          },
+          "ratio_diff": {
+            "n": 4,
+            "mean_diff": 0.16558806474428323,
+            "ci95_low": -0.0910453216374269,
+            "ci95_high": 0.42222145112599335,
+            "wins": 2,
+            "ties": 0,
+            "losses": 2
+          }
+        }
+      }
+    }
+  },
+  "summary": "v1_clean cond_ret=1.0 (13/13), cf_ret=0.9545, disc_kept=0 | tier2_in_tree_dev_split cond_ret=1.0 (8/8), de_leaks=0 | challenger_paraphrase cond_ret=1.0 (8/8) | challenger_smoke_trap kept=0/4 | adversarial_unseen cond_ret=1.0 (6/6), smoke_kept=0, disc_kept=0 | text_only_invariant=True, multi_fix_ok=True",
+  "repro_cmd": "python3 -m experiments.antigravity.exp_c3_paraphrase_compression"
+}

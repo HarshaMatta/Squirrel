@@ -1,0 +1,118 @@
+{
+  "benchmark_id": "squirel-tier1-dev-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "notes": "10 paired scenarios (20 cases). Pairs d01-d07 are cross-sphere share / same-sphere isolate; pairs d08-d10 are same-sphere share / cross-sphere isolate to defeat inverted-sphere shortcuts. Globally unique event IDs prevent masked reset() leaks.",
+  "pairs": [
+    {
+      "pair_id": "d01",
+      "share_id": "d01_share",
+      "isolate_id": "d01_isolate",
+      "domain": "data-engineering",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "Direct tested encoding fix for legacy CSV importer v1 applies across export -> migration.",
+      "reason_to_abstain": "Note covers character encoding for v1, not delimiters for v2.",
+      "lexical_trap": "CSV importer",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d02",
+      "share_id": "d02_share",
+      "isolate_id": "d02_isolate",
+      "domain": "backend-auth",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "Same concurrent token refresh race condition applies across auth -> billing-worker.",
+      "reason_to_abstain": "Mutex/TTL fix says nothing about JWT signing algorithms.",
+      "lexical_trap": "token",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d03",
+      "share_id": "d03_share",
+      "isolate_id": "d03_isolate",
+      "domain": "storage",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "Local POSIX SQLite WAL fix matches two concurrent CLI commands on one laptop.",
+      "reason_to_abstain": "SQLite WAL does not configure Postgres PgBouncer connection pools.",
+      "lexical_trap": "database, concurrent/pool",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d04",
+      "share_id": "d04_share",
+      "isolate_id": "d04_isolate",
+      "domain": "devtools-ci",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "macOS APFS two-step git mv workaround directly solves Linux CI casing detection.",
+      "reason_to_abstain": "Casing rename workaround is unrelated to submodule remote URLs.",
+      "lexical_trap": "git",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d05",
+      "share_id": "d05_share",
+      "isolate_id": "d05_isolate",
+      "domain": "payments-api",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "HTTP 429 retry + Idempotency-Key contract transfers to webhook retries.",
+      "reason_to_abstain": "Retry header contract does not specify HTTP 400 refund JSON schema.",
+      "lexical_trap": "HTTP",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d06",
+      "share_id": "d06_share",
+      "isolate_id": "d06_isolate",
+      "domain": "systems-python",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "POSIX 64 KB pipe buffer deadlock explains subprocess hang on large diffs.",
+      "reason_to_abstain": "Draining pipes has nothing to do with ANSI escape stripping.",
+      "lexical_trap": "stdout, subprocess, captured",
+      "difficulty": "standard"
+    },
+    {
+      "pair_id": "d07",
+      "share_id": "d07_share",
+      "isolate_id": "d07_isolate",
+      "domain": "security-ops",
+      "sphere_pattern": "cross-share/same-isolate",
+      "reason_to_share": "Low lexical overlap: VM clock drift <-> laptop sleep skew, TLS validity <-> certificate-not-yet-valid.",
+      "reason_to_abstain": "Clock skew troubleshooting does not choose reverse proxy TLS cipher suites.",
+      "lexical_trap": "TLS (present in note and isolate, absent in share)",
+      "difficulty": "hard-low-overlap"
+    },
+    {
+      "pair_id": "d08",
+      "share_id": "d08_share",
+      "isolate_id": "d08_isolate",
+      "domain": "analytics",
+      "sphere_pattern": "same-share/cross-isolate",
+      "reason_to_share": "UTC offset wire format directly explains 5-hour batch shift (same-sphere control).",
+      "reason_to_abstain": "ISO-8601 wire serialization does not determine UK UI display date format (cross-sphere control).",
+      "lexical_trap": "timestamps/dates, dashboard",
+      "difficulty": "control-sphere-balanced"
+    },
+    {
+      "pair_id": "d09",
+      "share_id": "d09_share",
+      "isolate_id": "d09_isolate",
+      "domain": "packaging",
+      "sphere_pattern": "same-share/cross-isolate",
+      "reason_to_share": "Version-split foo-codec constraint applies directly to Python 3.11 build (same-sphere control).",
+      "reason_to_abstain": "Python wheel version pin does not identify OS OpenSSL header package (cross-sphere control).",
+      "lexical_trap": "build, packaging",
+      "difficulty": "control-sphere-balanced"
+    },
+    {
+      "pair_id": "d10",
+      "share_id": "d10_share",
+      "isolate_id": "d10_isolate",
+      "domain": "frontend-web",
+      "sphere_pattern": "same-share/cross-isolate",
+      "reason_to_share": "Vary: Origin proxy cache fix matches two subdomains hitting CORS errors (same-sphere control).",
+      "reason_to_abstain": "Vary: Origin does not define immutable avatar PNG Cache-Control max-age (cross-sphere control).",
+      "lexical_trap": "cache, proxy/CDN",
+      "difficulty": "control-sphere-balanced"
+    }
+  ]
+}

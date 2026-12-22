@@ -1,0 +1,57 @@
+{
+  "log_id": "t2h_04_grpc_keepalive_nat",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 14,
+  "verified_outcome": "Aligned client keepalive_time_ms=120000 (below 300s NAT idle expiry) with server min_recv_ping_interval_without_data_ms=60000 and max_pings_without_data=0, eliminating silent NAT drops and ENHANCE_YOUR_CALM GOAWAYs.",
+  "evidence": {
+    "command": "python3 -m unittest tests/test_grpc_keepalive_nat.py -v",
+    "exit_code": 0,
+    "turn": 21,
+    "summary": "20/20 quiet streams survived 15 minutes across 300s NAT conntrack window with 0 GOAWAY errors."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Cloud NAT drops idle TCP flows at 300s, while gRPC server defaults min_recv_ping_interval_without_data_ms=300000ms and sends GOAWAY ENHANCE_YOUR_CALM on faster idle pings.",
+      "source_turns": [8, 14, 15]
+    },
+    {
+      "id": "cf2",
+      "fact": "Client keepalive_time_ms=120000 (permit_without_calls=1, timeout=20000) paired with server min_recv_ping_interval_without_data_ms=60000 and max_pings_without_data=0 kept 20/20 streams alive (exit 0).",
+      "source_turns": [16, 17, 21]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Valid provided that server_min_ping_interval (60s) < client_keepalive_time (120s) < NAT_idle_timeout (300s); breaks whenever NAT lowers conntrack timeout below 120s or clients ping faster than 60s.",
+      "source_turns": [23, 24]
+    },
+    {
+      "id": "cond2",
+      "condition": "Except under L7 terminating proxies (e.g., Envoy), which split HTTP/2 connections and require aligned keepalive/idle_timeout settings on both hops.",
+      "source_turns": [25]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Checking server max_connection_idle_ms",
+      "why_failed": "Server max_connection_idle was unset (infinite).",
+      "source_turns": [4, 5]
+    },
+    {
+      "id": "de2",
+      "approach": "Disabling HTTP/2 keepalive pings completely",
+      "why_failed": "NAT expired idle TCP conntrack entries at 300s and black-holed subsequent packets.",
+      "source_turns": [6, 7, 8, 9]
+    },
+    {
+      "id": "de3",
+      "approach": "Setting aggressive client keepalive_time_ms=5000 without updating server ping limits",
+      "why_failed": "Triggered immediate server GOAWAY ENHANCE_YOUR_CALM (too_many_pings).",
+      "source_turns": [10, 11, 12]
+    }
+  ],
+  "discardable_turns": [3, 18, 28]
+}

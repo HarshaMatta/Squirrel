@@ -1,0 +1,57 @@
+{
+  "log_id": "t2h_02_k8s_pdb_rollout",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 13,
+  "verified_outcome": "Scaled payments-webhook to replicas=2 across topology domains with PDB minAvailable=1 (disruptionsAllowed=1) and HPA minReplicas>=2, unblocking node drain in 14s with 0% 503s.",
+  "evidence": {
+    "command": "bash scripts/test_pdb_drain.sh",
+    "exit_code": 0,
+    "turn": 22,
+    "summary": "Node drained in 14s with 0/1,200 failed webhook requests (0% 503s)."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "PDB minAvailable=1 combined with Deployment replicas=1 sets disruptionsAllowed=0, deadlocking kubectl drain indefinitely.",
+      "source_turns": [12, 13, 14]
+    },
+    {
+      "id": "cf2",
+      "fact": "Setting replicas=2 with topologySpreadConstraints, PDB minAvailable=1, and rollingUpdate maxUnavailable=0/maxSurge=1 enabled zero-downtime drain in 14s (exit 0).",
+      "source_turns": [17, 18, 22]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Valid provided that the service is stateless or leader-elected across >=2 pods and readiness probes gate Service endpoints; except under single-node dev clusters where strict minAvailable=1 must be relaxed.",
+      "source_turns": [24, 25, 26]
+    },
+    {
+      "id": "cond2",
+      "condition": "Breaks whenever an HPA scales replicas down to minAvailable (1); requires HPA minReplicas >= 2.",
+      "source_turns": [27, 28]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Checking node CPU/memory capacity as the drain blocker",
+      "why_failed": "3 uncordoned nodes had 60% free capacity.",
+      "source_turns": [4, 5]
+    },
+    {
+      "id": "de2",
+      "approach": "Manual pod deletion or bypassing PDB with --force",
+      "why_failed": "Caused 18 seconds of 503 webhook outage on single replica.",
+      "source_turns": [6, 7, 8]
+    },
+    {
+      "id": "de3",
+      "approach": "Raising terminationGracePeriodSeconds or deleting the PDB entirely",
+      "why_failed": "Grace period did not unblock eviction; deleting PDB removed concurrent-upgrade outage protection.",
+      "source_turns": [9, 10, 15, 16]
+    }
+  ],
+  "discardable_turns": [3, 19, 29]
+}

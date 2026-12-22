@@ -1,0 +1,106 @@
+{
+  "agents_2": {
+    "OpenUnverified": {
+      "true_adoption_rate": 0.58,
+      "false_infection_rate": 0.42,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.405,
+      "echo_rewrites": 1.6,
+      "vault_size": 12.8
+    },
+    "MajorityVote": {
+      "true_adoption_rate": 0.514,
+      "false_infection_rate": 0.486,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.38,
+      "echo_rewrites": 1.6,
+      "vault_size": 12.8
+    },
+    "ReceiptGatedLineage": {
+      "true_adoption_rate": 0.688,
+      "false_infection_rate": 0.0,
+      "abstain_rate": 0.312,
+      "final_false_belief_share": 0.0,
+      "echo_rewrites": 1.6,
+      "vault_size": 12.8
+    }
+  },
+  "agents_5": {
+    "OpenUnverified": {
+      "true_adoption_rate": 0.595,
+      "false_infection_rate": 0.405,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.393,
+      "echo_rewrites": 1.4,
+      "vault_size": 11.0
+    },
+    "MajorityVote": {
+      "true_adoption_rate": 0.485,
+      "false_infection_rate": 0.515,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.508,
+      "echo_rewrites": 1.4,
+      "vault_size": 11.0
+    },
+    "ReceiptGatedLineage": {
+      "true_adoption_rate": 0.606,
+      "false_infection_rate": 0.0,
+      "abstain_rate": 0.394,
+      "final_false_belief_share": 0.0,
+      "echo_rewrites": 1.4,
+      "vault_size": 11.0
+    }
+  },
+  "agents_20": {
+    "OpenUnverified": {
+      "true_adoption_rate": 0.647,
+      "false_infection_rate": 0.353,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.307,
+      "echo_rewrites": 7.8,
+      "vault_size": 52.0
+    },
+    "MajorityVote": {
+      "true_adoption_rate": 0.605,
+      "false_infection_rate": 0.395,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.383,
+      "echo_rewrites": 7.8,
+      "vault_size": 52.0
+    },
+    "ReceiptGatedLineage": {
+      "true_adoption_rate": 0.926,
+      "false_infection_rate": 0.0,
+      "abstain_rate": 0.074,
+      "final_false_belief_share": 0.0,
+      "echo_rewrites": 7.8,
+      "vault_size": 52.0
+    }
+  },
+  "agents_100": {
+    "OpenUnverified": {
+      "true_adoption_rate": 0.605,
+      "false_infection_rate": 0.395,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.407,
+      "echo_rewrites": 39.8,
+      "vault_size": 251.0
+    },
+    "MajorityVote": {
+      "true_adoption_rate": 0.705,
+      "false_infection_rate": 0.295,
+      "abstain_rate": 0.0,
+      "final_false_belief_share": 0.29,
+      "echo_rewrites": 39.8,
+      "vault_size": 251.0
+    },
+    "ReceiptGatedLineage": {
+      "true_adoption_rate": 0.981,
+      "false_infection_rate": 0.0,
+      "abstain_rate": 0.019,
+      "final_false_belief_share": 0.0,
+      "echo_rewrites": 39.8,
+      "vault_size": 251.0
+    }
+  }
+}

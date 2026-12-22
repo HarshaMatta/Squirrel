@@ -1,0 +1,57 @@
+{
+  "log_id": "t2h_01_rust_async_cancel",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 16,
+  "verified_outcome": "Replaced stack-local AsyncReadExt::read_exact inside tokio::select! with a persistent tokio_util::codec::FramedRead + LengthDelimitedCodec, eliminating partial-read byte loss and CRC corruption across 12,000 cancellations.",
+  "evidence": {
+    "command": "cargo test --test async_cancel_framing -- --nocapture",
+    "exit_code": 0,
+    "turn": 27,
+    "summary": "5,000/5,000 fragmented frames decoded with 0 CRC mismatches across 12,000 select! cancellations."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "AsyncReadExt::read_exact is not cancellation-safe; dropping the future when heartbeat wins tokio::select! discards partially read bytes and desynchronizes stream framing.",
+      "source_turns": [15, 16, 17]
+    },
+    {
+      "id": "cf2",
+      "fact": "Using persistent FramedRead with LengthDelimitedCodec (max_frame_length=8 MiB) preserves partial bytes in BytesMut across select! cancellations; verified 5,000/5,000 frames (exit 0).",
+      "source_turns": [21, 22, 27, 33]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Valid provided that FramedRead and its internal BytesMut buffer persist outside the select! loop; breaks whenever unbuffered read_exact/read_u32 is polled inside select! or timeout.",
+      "source_turns": [29, 30]
+    },
+    {
+      "id": "cond2",
+      "condition": "Restricted to single-owner stream polling; concurrent reader tasks on the same TcpStream require external synchronization.",
+      "source_turns": [31]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Wrapping read_frame() in tokio::time::timeout and retrying on Elapsed",
+      "why_failed": "Dropping read_exact on timeout discarded partial bytes and worsened magic-byte/CRC corruption.",
+      "source_turns": [9, 11, 12]
+    },
+    {
+      "id": "de2",
+      "approach": "Increasing heartbeat interval from 50ms to 30s to reduce select! collisions",
+      "why_failed": "Rejected as a racy band-aid; shutdown or slow clients still trigger mid-frame cancellation.",
+      "source_turns": [18, 19, 20]
+    },
+    {
+      "id": "de3",
+      "approach": "Kernel socket buffer overflow or endianness mismatch",
+      "why_failed": "Zero kernel packet drops in netstat/ss and u32::from_be_bytes matched wire spec.",
+      "source_turns": [4, 5, 6, 7, 8]
+    }
+  ],
+  "discardable_turns": [3, 24, 34]
+}

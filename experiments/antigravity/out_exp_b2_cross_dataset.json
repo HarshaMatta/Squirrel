@@ -1,0 +1,154 @@
+{
+  "RawBM25": {
+    "platt_params": {
+      "a": 1.15,
+      "b": -2.881
+    },
+    "eval_at_p0.5": {
+      "dev_in_sample": {
+        "recall": 0.5,
+        "boundary": 0.8,
+        "brier": 0.133,
+        "ece": 0.1182
+      },
+      "expanded_ood": {
+        "recall": 0.464,
+        "boundary": 1.0,
+        "brier": 0.1601,
+        "ece": 0.0718
+      },
+      "expanded_1600d_ood": {
+        "recall": 0.821,
+        "boundary": 0.036,
+        "brier": 0.4421,
+        "ece": 0.4873
+      },
+      "hard_traps_ood": {
+        "recall": 1.0,
+        "boundary": 0.0,
+        "brier": 0.4373,
+        "ece": 0.4579
+      },
+      "procedural_50_ood": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.1741,
+        "ece": 0.1333
+      }
+    }
+  },
+  "SizeAwareBM25": {
+    "platt_params": {
+      "a": 1.535,
+      "b": -2.788
+    },
+    "eval_at_p0.5": {
+      "dev_in_sample": {
+        "recall": 0.5,
+        "boundary": 0.8,
+        "brier": 0.1327,
+        "ece": 0.12
+      },
+      "expanded_ood": {
+        "recall": 0.464,
+        "boundary": 1.0,
+        "brier": 0.1605,
+        "ece": 0.0709
+      },
+      "expanded_1600d_ood": {
+        "recall": 0.536,
+        "boundary": 0.964,
+        "brier": 0.1583,
+        "ece": 0.0571
+      },
+      "hard_traps_ood": {
+        "recall": 1.0,
+        "boundary": 0.0,
+        "brier": 0.4328,
+        "ece": 0.4542
+      },
+      "procedural_50_ood": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.1798,
+        "ece": 0.1391
+      }
+    }
+  },
+  "QueryCov": {
+    "platt_params": {
+      "a": 2.442,
+      "b": -1.078
+    },
+    "eval_at_p0.5": {
+      "dev_in_sample": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.1919,
+        "ece": 0.1281
+      },
+      "expanded_ood": {
+        "recall": 0.25,
+        "boundary": 1.0,
+        "brier": 0.1996,
+        "ece": 0.1938
+      },
+      "expanded_1600d_ood": {
+        "recall": 0.25,
+        "boundary": 1.0,
+        "brier": 0.2098,
+        "ece": 0.181
+      },
+      "hard_traps_ood": {
+        "recall": 1.0,
+        "boundary": 0.25,
+        "brier": 0.2008,
+        "ece": 0.3271
+      },
+      "procedural_50_ood": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.1648,
+        "ece": 0.0481
+      }
+    }
+  },
+  "HybridCovMargin": {
+    "platt_params": {
+      "a": 2.361,
+      "b": -1.057
+    },
+    "eval_at_p0.5": {
+      "dev_in_sample": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.1943,
+        "ece": 0.1293
+      },
+      "expanded_ood": {
+        "recall": 0.214,
+        "boundary": 1.0,
+        "brier": 0.2043,
+        "ece": 0.1203
+      },
+      "expanded_1600d_ood": {
+        "recall": 0.107,
+        "boundary": 1.0,
+        "brier": 0.2145,
+        "ece": 0.0604
+      },
+      "hard_traps_ood": {
+        "recall": 1.0,
+        "boundary": 0.25,
+        "brier": 0.2017,
+        "ece": 0.3483
+      },
+      "procedural_50_ood": {
+        "recall": 0.0,
+        "boundary": 1.0,
+        "brier": 0.117,
+        "ece": 0.1518
+      }
+    }
+  }
+}

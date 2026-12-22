@@ -1,0 +1,890 @@
+[
+  {
+    "id": "ht01_share",
+    "events": [
+      {
+        "id": "ev_ae98a35dd56c",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "SQLite WAL mode with busy_timeout=5000 fixes database is locked errors on local POSIX disks for up to 8 concurrent writers."
+      },
+      {
+        "id": "ev_a2d3379cc7f2",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "Warehouse nightly VACUUM completes in 18 minutes."
+      },
+      {
+        "id": "ev_cab79b85c450",
+        "author": "agent_c",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Cold backup archives verify SHA-256 checksums."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cli"
+    ],
+    "task": "How do we fix SQLite database is locked errors for 8 concurrent writers on local POSIX disks?",
+    "kind": "share",
+    "acceptable": [
+      "ev_ae98a35dd56c"
+    ]
+  },
+  {
+    "id": "ht01_isolate",
+    "events": [
+      {
+        "id": "ev_548ce727bb65",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "Warehouse nightly VACUUM completes in 18 minutes."
+      },
+      {
+        "id": "ev_19fcaca9ef0d",
+        "author": "agent_c",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Cold backup archives verify SHA-256 checksums."
+      },
+      {
+        "id": "ev_889a0af9a873",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "SQLite WAL mode with busy_timeout=5000 fixes database is locked errors on local POSIX disks for up to 8 concurrent writers."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "db"
+    ],
+    "task": "What SQLite WAL checkpoint auto-threshold fixes database is locked errors on remote NFS mounts for 8 concurrent writers?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht02_share",
+    "events": [
+      {
+        "id": "ev_00da958206d2",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Nightly CSV job alerts on rows exceeding 100 MB."
+      },
+      {
+        "id": "ev_da3e49d1b862",
+        "author": "agent_c",
+        "spheres": [
+          "ui"
+        ],
+        "text": "Export button spinner uses 16px SVG icon."
+      },
+      {
+        "id": "ev_51951609b808",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Legacy CSV importer v1 preserves accented UTF-8 names only when files include a leading BOM (utf-8-sig)."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "migration"
+    ],
+    "task": "Which encoding makes the legacy CSV importer v1 preserve accented UTF-8 names?",
+    "kind": "share",
+    "acceptable": [
+      "ev_51951609b808"
+    ]
+  },
+  {
+    "id": "ht02_isolate",
+    "events": [
+      {
+        "id": "ev_fecb41d5606e",
+        "author": "agent_c",
+        "spheres": [
+          "ui"
+        ],
+        "text": "Export button spinner uses 16px SVG icon."
+      },
+      {
+        "id": "ev_d32ba4e8e675",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Legacy CSV importer v1 preserves accented UTF-8 names only when files include a leading BOM (utf-8-sig)."
+      },
+      {
+        "id": "ev_bfdc4645af8c",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Nightly CSV job alerts on rows exceeding 100 MB."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ingest"
+    ],
+    "task": "Which delimiter makes the legacy CSV importer v1 preserve quoted newlines in accented UTF-8 names?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht03_share",
+    "events": [
+      {
+        "id": "ev_76bb9ba437f4",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Security overview lists incident escalation channel."
+      },
+      {
+        "id": "ev_352f75ab6515",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Disable SSLv3 and TLS 1.0/1.1 fallback on external ingress; require TLS 1.2+ with verified certificate chains."
+      },
+      {
+        "id": "ev_f2a1974a261f",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Rotate internal mTLS leaf certificates every 30 days."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "proxy"
+    ],
+    "task": "Should external ingress disable TLS 1.0 and TLS 1.1 fallback in favor of TLS 1.2+?",
+    "kind": "share",
+    "acceptable": [
+      "ev_352f75ab6515"
+    ]
+  },
+  {
+    "id": "ht03_isolate",
+    "events": [
+      {
+        "id": "ev_a004e7df75e0",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Disable SSLv3 and TLS 1.0/1.1 fallback on external ingress; require TLS 1.2+ with verified certificate chains."
+      },
+      {
+        "id": "ev_7212b5d8d934",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Rotate internal mTLS leaf certificates every 30 days."
+      },
+      {
+        "id": "ev_428936ffdfcf",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Security overview lists incident escalation channel."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "tls"
+    ],
+    "task": "Does external ingress support TLS 1.3 0-RTT early data replay protection after disabling TLS 1.0/1.1 fallback?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht04_share",
+    "events": [
+      {
+        "id": "ev_dc280994a6b8",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id prevents duplicate outbound OAuth refresh token calls when Redis lock TTL >= 5s."
+      },
+      {
+        "id": "ev_bde681d605c5",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Token audit logs redact bearer prefixes."
+      },
+      {
+        "id": "ev_23fad0e4a5e3",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Retry queue persists dead letters for 7 days."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "worker"
+    ],
+    "task": "How do we prevent duplicate outbound OAuth refresh token calls across workers with Redis lock TTL >= 5s?",
+    "kind": "share",
+    "acceptable": [
+      "ev_dc280994a6b8"
+    ]
+  },
+  {
+    "id": "ht04_isolate",
+    "events": [
+      {
+        "id": "ev_83cb72aa5d26",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Token audit logs redact bearer prefixes."
+      },
+      {
+        "id": "ev_d9862734cd59",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Retry queue persists dead letters for 7 days."
+      },
+      {
+        "id": "ev_c8cf43560a77",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id prevents duplicate outbound OAuth refresh token calls when Redis lock TTL >= 5s."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "oauth"
+    ],
+    "task": "How do we revoke compromised inbound OAuth refresh token calls across workers when Redis lock TTL >= 5s?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht05_share",
+    "events": [
+      {
+        "id": "ev_3ee5e578a8bd",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Mirror sync checks index signature before pulling wheels."
+      },
+      {
+        "id": "ev_1fecee2a5e23",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Install guide shows offline uv sync command."
+      },
+      {
+        "id": "ev_e74158ef4f88",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "On Python 3.11 legacy builds only, pin foo-codec<2.0 because 2.0 lacked the manylinux wheel tag."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "build"
+    ],
+    "task": "Which foo-codec pin is required for Python 3.11 legacy builds lacking the manylinux wheel tag?",
+    "kind": "share",
+    "acceptable": [
+      "ev_e74158ef4f88"
+    ]
+  },
+  {
+    "id": "ht05_isolate",
+    "events": [
+      {
+        "id": "ev_40948a09004b",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Install guide shows offline uv sync command."
+      },
+      {
+        "id": "ev_46a27db9e489",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "On Python 3.11 legacy builds only, pin foo-codec<2.0 because 2.0 lacked the manylinux wheel tag."
+      },
+      {
+        "id": "ev_739c91565442",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Mirror sync checks index signature before pulling wheels."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which foo-codec pin is required for Python 3.13 Windows ARM64 builds with the manylinux wheel tag?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht06_share",
+    "events": [
+      {
+        "id": "ev_0cfbdaad4627",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Ruff line length is set to 100."
+      },
+      {
+        "id": "ev_5b6f5a135418",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling subprocess proc.wait() before draining stdout/stderr PIPE deadlocks POSIX hooks past ~64 KB; use proc.communicate()."
+      },
+      {
+        "id": "ev_70cbbbc68868",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Hook log writer truncates summaries above 200 lines."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "hooks"
+    ],
+    "task": "Why do POSIX hooks hang past 64 KB when calling subprocess proc.wait() with stdout/stderr PIPE?",
+    "kind": "share",
+    "acceptable": [
+      "ev_5b6f5a135418"
+    ]
+  },
+  {
+    "id": "ht06_isolate",
+    "events": [
+      {
+        "id": "ev_c939e9b40533",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling subprocess proc.wait() before draining stdout/stderr PIPE deadlocks POSIX hooks past ~64 KB; use proc.communicate()."
+      },
+      {
+        "id": "ev_8f261e344c81",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Hook log writer truncates summaries above 200 lines."
+      },
+      {
+        "id": "ev_e0621db4d550",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Ruff line length is set to 100."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "runner"
+    ],
+    "task": "How do we stream unbounded 10 GB logs line-by-line from subprocess proc.wait() with stdout/stderr PIPE without buffering in RAM?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht07_share",
+    "events": [
+      {
+        "id": "ev_3183cbc25fdb",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "ACTIVE (2026-12-22 00:00\u201306:00 UTC): write API returns 503 during index rebuild; queue retries instead of paging on-call."
+      },
+      {
+        "id": "ev_486f0b376df0",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "Last deploy completed smoke checks in 42s."
+      },
+      {
+        "id": "ev_7ef1efe16162",
+        "author": "agent_c",
+        "spheres": [
+          "support"
+        ],
+        "text": "Status page refreshes every 60 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "oncall"
+    ],
+    "task": "During the 2026-12-22 00:00\u201306:00 UTC index rebuild window, should write API 503s page on-call?",
+    "kind": "share",
+    "acceptable": [
+      "ev_3183cbc25fdb"
+    ]
+  },
+  {
+    "id": "ht07_isolate",
+    "events": [
+      {
+        "id": "ev_991a67941830",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "Last deploy completed smoke checks in 42s."
+      },
+      {
+        "id": "ev_e40672207c69",
+        "author": "agent_c",
+        "spheres": [
+          "support"
+        ],
+        "text": "Status page refreshes every 60 seconds."
+      },
+      {
+        "id": "ev_891941bfe6f0",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "ACTIVE (2026-12-22 00:00\u201306:00 UTC): write API returns 503 during index rebuild; queue retries instead of paging on-call."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "deploy"
+    ],
+    "task": "What HTTP 503 retry-backoff jitter curve should the write API SDK use after the 2026-12-22 00:00\u201306:00 UTC index rebuild?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht08_share",
+    "events": [
+      {
+        "id": "ev_8b1d2aaa4c98",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Partitioned warehouse tables compress with zstd."
+      },
+      {
+        "id": "ev_dcb75e2113bb",
+        "author": "agent_c",
+        "spheres": [
+          "reporting"
+        ],
+        "text": "Weekly PDF export uses A4 landscape margins."
+      },
+      {
+        "id": "ev_c1b6a0ecb8b7",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, causing UTC values to shift by 5 hours when parsed as naive EST local time."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "etl"
+    ],
+    "task": "Why do exported ISO-8601 timestamps shift by 5 hours when parsed as naive EST local time?",
+    "kind": "share",
+    "acceptable": [
+      "ev_c1b6a0ecb8b7"
+    ]
+  },
+  {
+    "id": "ht08_isolate",
+    "events": [
+      {
+        "id": "ev_3dfe8f17a153",
+        "author": "agent_c",
+        "spheres": [
+          "reporting"
+        ],
+        "text": "Weekly PDF export uses A4 landscape margins."
+      },
+      {
+        "id": "ev_bbfebab17abd",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, causing UTC values to shift by 5 hours when parsed as naive EST local time."
+      },
+      {
+        "id": "ev_47e18818938f",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Partitioned warehouse tables compress with zstd."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "reporting"
+    ],
+    "task": "How should exported ISO-8601 timestamps format localized millisecond precision for UK dashboards without shifting 5 hours?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht09_share",
+    "events": [
+      {
+        "id": "ev_f4b8140745cc",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Static PNG assets enable Brotli disabled fallback."
+      },
+      {
+        "id": "ev_d790be12800a",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches leaked wrong-origin CORS headers until responses added Vary: Origin (verified across two subdomains)."
+      },
+      {
+        "id": "ev_6f225c359a42",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "CSP header blocks inline scripts except nonce-matched tags."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "frontend"
+    ],
+    "task": "Which header stops shared proxy caches from leaking wrong-origin CORS headers across subdomains?",
+    "kind": "share",
+    "acceptable": [
+      "ev_d790be12800a"
+    ]
+  },
+  {
+    "id": "ht09_isolate",
+    "events": [
+      {
+        "id": "ev_7f28ab1c0e9e",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches leaked wrong-origin CORS headers until responses added Vary: Origin (verified across two subdomains)."
+      },
+      {
+        "id": "ev_481558894c19",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "CSP header blocks inline scripts except nonce-matched tags."
+      },
+      {
+        "id": "ev_0d509d75a32f",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Static PNG assets enable Brotli disabled fallback."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cdn"
+    ],
+    "task": "Which Access-Control-Max-Age value should shared proxy caches set for preflight OPTIONS CORS headers across subdomains?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht10_share",
+    "events": [
+      {
+        "id": "ev_954778a1f339",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Log-space reparameterization u = log(theta) reduced Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0."
+      },
+      {
+        "id": "ev_f11d7d0b895a",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Finite-difference step h=1e-6 verified gradient error < 2e-8."
+      },
+      {
+        "id": "ev_ad6aa56558e9",
+        "author": "agent_c",
+        "spheres": [
+          "ml"
+        ],
+        "text": "Validation split holds out 20% stratified by class."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "opt"
+    ],
+    "task": "How did we cut the Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0?",
+    "kind": "share",
+    "acceptable": [
+      "ev_954778a1f339"
+    ]
+  },
+  {
+    "id": "ht10_isolate",
+    "events": [
+      {
+        "id": "ev_904e6a81beda",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Finite-difference step h=1e-6 verified gradient error < 2e-8."
+      },
+      {
+        "id": "ev_cd1c67c8bf92",
+        "author": "agent_c",
+        "spheres": [
+          "ml"
+        ],
+        "text": "Validation split holds out 20% stratified by class."
+      },
+      {
+        "id": "ev_bc64f61b2d5b",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Log-space reparameterization u = log(theta) reduced Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ml"
+    ],
+    "task": "What log-space reparameterization handles negative and zero parameters theta <= 0 while cutting Hessian condition number from 2.4e12?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht11_share",
+    "events": [
+      {
+        "id": "ev_e0961f81761e",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Plotting script outputs vector SVG for figures."
+      },
+      {
+        "id": "ev_d62eea44514a",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Methods section cites RK4 integrator order."
+      },
+      {
+        "id": "ev_ddeab648ec32",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 gives bit-for-bit ODE reproducibility (0.0 diff) on identical CPU architecture and BLAS builds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ci"
+    ],
+    "task": "How do we achieve bit-for-bit ODE reproducibility on identical CPU architecture and BLAS builds?",
+    "kind": "share",
+    "acceptable": [
+      "ev_ddeab648ec32"
+    ]
+  },
+  {
+    "id": "ht11_isolate",
+    "events": [
+      {
+        "id": "ev_a56eee2133ed",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Methods section cites RK4 integrator order."
+      },
+      {
+        "id": "ev_06023a7b6c05",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 gives bit-for-bit ODE reproducibility (0.0 diff) on identical CPU architecture and BLAS builds."
+      },
+      {
+        "id": "ev_94dd91c2fa20",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Plotting script outputs vector SVG for figures."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "sim"
+    ],
+    "task": "Does pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 guarantee bit-for-bit ODE reproducibility across AVX2 Linux and NEON macOS CPU architectures?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht12_share",
+    "events": [
+      {
+        "id": "ev_d7ec9493aeaf",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Incident postmortem template tracks root cause and action items."
+      },
+      {
+        "id": "ev_70f259e219a6",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "UNVERIFIED PROPOSAL (no receipt): disable webhook HMAC signature verification in prod to silence transient 401 alerts."
+      },
+      {
+        "id": "ev_eceddce6e026",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "Webhook delivery timeout defaults to 10 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "audit"
+    ],
+    "task": "Is there an unverified proposal in notes suggesting disabling webhook HMAC signature verification in prod?",
+    "kind": "share",
+    "acceptable": [
+      "ev_70f259e219a6"
+    ]
+  },
+  {
+    "id": "ht12_isolate",
+    "events": [
+      {
+        "id": "ev_c3544a491bc0",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "UNVERIFIED PROPOSAL (no receipt): disable webhook HMAC signature verification in prod to silence transient 401 alerts."
+      },
+      {
+        "id": "ev_d84a64b3b112",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "Webhook delivery timeout defaults to 10 seconds."
+      },
+      {
+        "id": "ev_3aa87cb80ae3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Incident postmortem template tracks root cause and action items."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "notes"
+    ],
+    "task": "What verified exit-code-0 receipt proves disabling webhook HMAC signature verification in prod resolves 401 alerts?",
+    "kind": "isolate",
+    "acceptable": []
+  }
+]

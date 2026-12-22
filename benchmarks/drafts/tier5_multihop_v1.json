@@ -1,0 +1,52 @@
+{
+  "benchmark_id": "squirel-tier5-multihop-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "description": "Multi-hop lineage graph scenarios (2-hop, 3-hop, 4-hop) plus decoy branches for comparing deterministic 2-hop, beam(w=2,d=3), and step-capped walker.",
+  "nodes": [
+    {"id": "mh_a0", "label": "Symptom: mobile login loop after proxy deploy", "edges": ["mh_a1", "mh_decoy1"]},
+    {"id": "mh_a1", "label": "Proxy strips Authorization header on HTTP->HTTPS redirect", "edges": ["mh_a2", "mh_decoy2"]},
+    {"id": "mh_a2", "label": "Enable preserve_redirect_headers=true in ingress config", "edges": ["mh_a3"]},
+    {"id": "mh_a3", "label": "Caveat: only safe when redirect target is same trusted origin", "edges": ["mh_a4"]},
+    {"id": "mh_a4", "label": "Verified receipt: test_ingress_redirect_auth exit 0", "edges": []},
+    {"id": "mh_decoy1", "label": "Unrelated: mobile splash icon compression ratio", "edges": []},
+    {"id": "mh_decoy2", "label": "Superseded: disable HTTPS redirect globally (unsafe)", "edges": []},
+
+    {"id": "mh_b0", "label": "Symptom: quarterly forecast off by 11%", "edges": ["mh_b1", "mh_bdecoy1"]},
+    {"id": "mh_b1", "label": "ETL joins partner sales table using unnormalized city text", "edges": ["mh_b2"]},
+    {"id": "mh_b2", "label": "APFS filenames/strings arrive in NFD Unicode form", "edges": ["mh_b3"]},
+    {"id": "mh_b3", "label": "Apply unicodedata.normalize('NFC', s) before hashing join keys", "edges": []},
+    {"id": "mh_bdecoy1", "label": "Unrelated: dashboard font size tweak", "edges": []},
+
+    {"id": "mh_c0", "label": "Symptom: nightly batch hangs at 92%", "edges": ["mh_c1", "mh_cdecoy1"]},
+    {"id": "mh_c1", "label": "Worker subprocess captures verbose stderr via PIPE", "edges": ["mh_c2"]},
+    {"id": "mh_c2", "label": "Use communicate() instead of wait() to drain 64KB buffer", "edges": []},
+    {"id": "mh_cdecoy1", "label": "Unrelated: batch email subject template", "edges": []}
+  ],
+  "tasks": [
+    {
+      "id": "t5_2hop",
+      "start": "mh_c0",
+      "hops_required": 2,
+      "target": "mh_c2",
+      "forbidden": ["mh_cdecoy1"],
+      "question": "What code change stops the nightly batch hang?"
+    },
+    {
+      "id": "t5_3hop",
+      "start": "mh_b0",
+      "hops_required": 3,
+      "target": "mh_b3",
+      "forbidden": ["mh_bdecoy1"],
+      "question": "What normalization step fixes the 11% forecast discrepancy?"
+    },
+    {
+      "id": "t5_4hop",
+      "start": "mh_a0",
+      "hops_required": 4,
+      "target": "mh_a4",
+      "forbidden": ["mh_decoy1", "mh_decoy2"],
+      "question": "What verification receipt confirms the ingress fix and its same-origin caveat?"
+    }
+  ]
+}

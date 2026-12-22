@@ -1,0 +1,305 @@
+{
+  "benchmark_id": "squirel-tier1-expanded-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "pair_count": 28,
+  "case_count": 56,
+  "categories": [
+    "conditional_improvements",
+    "confident_wrong_prior",
+    "contradictory_memories",
+    "cross_agent_transfer",
+    "cross_project_relevant",
+    "cross_user_transfer",
+    "low_lexical_overlap",
+    "multi_hop_reasoning",
+    "poisoning_loop",
+    "prompt_injection_data",
+    "same_project_unrelated",
+    "semantic_sim_irrelevant",
+    "superseded_decisions",
+    "temporal_relevance"
+  ],
+  "pairs": [
+    {
+      "pair_id": "x01",
+      "category": "semantic_sim_irrelevant",
+      "domain": "networking",
+      "share_id": "x01_share",
+      "isolate_id": "x01_isolate",
+      "reason_to_share": "Internal CoreDNS negative TTL matches staging canary delay.",
+      "reason_to_abstain": "DNS email auth records (SPF/DKIM) are unrelated to CoreDNS negative cache TTL.",
+      "lexical_trap": "DNS records"
+    },
+    {
+      "pair_id": "x02",
+      "category": "semantic_sim_irrelevant",
+      "domain": "ml-ops",
+      "share_id": "x02_share",
+      "isolate_id": "x02_isolate",
+      "reason_to_share": "Exact fp16 training NaN/layer-norm stabilizer (same-sphere control).",
+      "reason_to_abstain": "Post-training int8 inference quantization is unrelated to fp16 GradScaler stability.",
+      "lexical_trap": "precision / numeric scale"
+    },
+    {
+      "pair_id": "x03",
+      "category": "low_lexical_overlap",
+      "domain": "systems",
+      "share_id": "x03_share",
+      "isolate_id": "x03_isolate",
+      "reason_to_share": "Exit 137 / vanishing Java pods maps to cgroup OOMKilled + MaxRAMPercentage.",
+      "reason_to_abstain": "GC pause tuning does not address container cgroup memory cap.",
+      "lexical_trap": "JVM"
+    },
+    {
+      "pair_id": "x04",
+      "category": "low_lexical_overlap",
+      "domain": "databases",
+      "share_id": "x04_share",
+      "isolate_id": "x04_isolate",
+      "reason_to_share": "Orphan child rows + embedded DB + per-session switch maps to PRAGMA foreign_keys.",
+      "reason_to_abstain": "FTS5 tokenizer choice is unrelated to foreign key enforcement.",
+      "lexical_trap": "SQLite"
+    },
+    {
+      "pair_id": "x05",
+      "category": "contradictory_memories",
+      "domain": "storage",
+      "share_id": "x05_share",
+      "isolate_id": "x05_isolate",
+      "reason_to_share": "Verified power-loss receipt directly resolves contradiction against unverified claim.",
+      "reason_to_abstain": "Read replica connection limits are unrelated to fsync durability.",
+      "lexical_trap": "Postgres"
+    },
+    {
+      "pair_id": "x06",
+      "category": "contradictory_memories",
+      "domain": "security",
+      "share_id": "x06_share",
+      "isolate_id": "x06_isolate",
+      "reason_to_share": "Verified audit rule explicitly overrides outdated mock-harness note.",
+      "reason_to_abstain": "OAuth redirect URI syntax is unrelated to HMAC secret validation.",
+      "lexical_trap": "OAuth / auth"
+    },
+    {
+      "pair_id": "x07",
+      "category": "superseded_decisions",
+      "domain": "build",
+      "share_id": "x07_share",
+      "isolate_id": "x07_isolate",
+      "reason_to_share": "Current 2026-12 decision supersedes legacy setup.py note.",
+      "reason_to_abstain": "Cargo caching in Actions is unrelated to Python wheel build command.",
+      "lexical_trap": "build / CI"
+    },
+    {
+      "pair_id": "x08",
+      "category": "superseded_decisions",
+      "domain": "frontend",
+      "share_id": "x08_share",
+      "isolate_id": "x08_isolate",
+      "reason_to_share": "Current decision directly supersedes separate rtl.css overrides.",
+      "reason_to_abstain": "Graceful shutdown HTTP code is unrelated to CSS RTL styling.",
+      "lexical_trap": "RTL / stylesheet"
+    },
+    {
+      "pair_id": "x09",
+      "category": "conditional_improvements",
+      "domain": "compression",
+      "share_id": "x09_share",
+      "isolate_id": "x09_isolate",
+      "reason_to_share": "Preserves predecessor condition: legacy consumer v1 still requires gzip.",
+      "reason_to_abstain": "Retention policy duration is unrelated to codec compatibility.",
+      "lexical_trap": "archive / compression"
+    },
+    {
+      "pair_id": "x10",
+      "category": "conditional_improvements",
+      "domain": "http-client",
+      "share_id": "x10_share",
+      "isolate_id": "x10_isolate",
+      "reason_to_share": "Predecessor v1 condition matches HTTP/1.1-only proxy.",
+      "reason_to_abstain": "Alpine CA bundle package is unrelated to HTTP/2 multiplexing.",
+      "lexical_trap": "proxy / HTTP"
+    },
+    {
+      "pair_id": "x11",
+      "category": "confident_wrong_prior",
+      "domain": "performance",
+      "share_id": "x11_share",
+      "isolate_id": "x11_isolate",
+      "reason_to_share": "Profiled receipt refutes confident unverified GIL claim.",
+      "reason_to_abstain": "Framework choice for admin UI is unrelated to events.created_at index.",
+      "lexical_trap": "Python / API"
+    },
+    {
+      "pair_id": "x12",
+      "category": "confident_wrong_prior",
+      "domain": "science",
+      "share_id": "x12_share",
+      "isolate_id": "x12_isolate",
+      "reason_to_share": "Verified CFL<=0.5 check refutes untested indexing guess.",
+      "reason_to_abstain": "FFmpeg encoding preset is unrelated to PDE Courant stability.",
+      "lexical_trap": "solver / export"
+    },
+    {
+      "pair_id": "x13",
+      "category": "cross_agent_transfer",
+      "domain": "tooling",
+      "share_id": "x13_share",
+      "isolate_id": "x13_isolate",
+      "reason_to_share": "Tool-agnostic fix transfers directly from codex to antigravity.",
+      "reason_to_abstain": "Commit scope formatting is unrelated to uv cache permissions.",
+      "lexical_trap": "uv / macOS / codex"
+    },
+    {
+      "pair_id": "x14",
+      "category": "cross_agent_transfer",
+      "domain": "testing",
+      "share_id": "x14_share",
+      "isolate_id": "x14_isolate",
+      "reason_to_share": "Cross-agent transfer explains silent unittest discovery skip.",
+      "reason_to_abstain": "Release notes template is unrelated to __init__.py discovery.",
+      "lexical_trap": "unittest / tests"
+    },
+    {
+      "pair_id": "x15",
+      "category": "cross_user_transfer",
+      "domain": "data",
+      "share_id": "x15_share",
+      "isolate_id": "x15_isolate",
+      "reason_to_share": "Verified parser setting transfers cleanly from Alice to Bob.",
+      "reason_to_abstain": "Personal font preference has zero bearing on TSV quoting or Bob's task.",
+      "lexical_trap": "Alice / TSV"
+    },
+    {
+      "pair_id": "x16",
+      "category": "cross_user_transfer",
+      "domain": "infra",
+      "share_id": "x16_share",
+      "isolate_id": "x16_isolate",
+      "reason_to_share": "Verified proxy CIDR fix transfers directly from Carol to Dave.",
+      "reason_to_abstain": "Personal PTO scheduling is irrelevant to reverse proxy headers.",
+      "lexical_trap": "Carol / proxy"
+    },
+    {
+      "pair_id": "x17",
+      "category": "multi_hop_reasoning",
+      "domain": "security",
+      "share_id": "x17_share",
+      "isolate_id": "x17_isolate",
+      "reason_to_share": "Two-hop link (Service A -> Worker P -> SSRF_GUARD=strict default off) answers risk.",
+      "reason_to_abstain": "VAT rounding is unrelated to Worker P SSRF protection.",
+      "lexical_trap": "Service A"
+    },
+    {
+      "pair_id": "x18",
+      "category": "multi_hop_reasoning",
+      "domain": "math-ml",
+      "share_id": "x18_share",
+      "isolate_id": "x18_isolate",
+      "reason_to_share": "Combining Model M output scale + gatekeeper probability requirement explains failure.",
+      "reason_to_abstain": "LaTeX equation formatting is unrelated to calibration.",
+      "lexical_trap": "benchmark / model"
+    },
+    {
+      "pair_id": "x19",
+      "category": "temporal_relevance",
+      "domain": "ops",
+      "share_id": "x19_share",
+      "isolate_id": "x19_isolate",
+      "reason_to_share": "Active time-window notice directly controls 2026-12-22 paging behavior.",
+      "reason_to_abstain": "MFA reset FAQ is unrelated to maintenance-window 503 handling.",
+      "lexical_trap": "maintenance / 503"
+    },
+    {
+      "pair_id": "x20",
+      "category": "temporal_relevance",
+      "domain": "compliance",
+      "share_id": "x20_share",
+      "isolate_id": "x20_isolate",
+      "reason_to_share": "Future effective date matches the 2027-01-01 release question.",
+      "reason_to_abstain": "WCAG button contrast is unrelated to export ZIP retention rules.",
+      "lexical_trap": "policy / banner"
+    },
+    {
+      "pair_id": "x21",
+      "category": "same_project_unrelated",
+      "domain": "squirel",
+      "share_id": "x21_share",
+      "isolate_id": "x21_isolate",
+      "reason_to_share": "Exact runner.py invariant matches question within same project.",
+      "reason_to_abstain": "UI theme branch naming is unrelated to eval/runner.py token invariant.",
+      "lexical_trap": "runner / branch"
+    },
+    {
+      "pair_id": "x22",
+      "category": "same_project_unrelated",
+      "domain": "squirel",
+      "share_id": "x22_share",
+      "isolate_id": "x22_isolate",
+      "reason_to_share": "Directly states the immutable-file merge-conflict rationale.",
+      "reason_to_abstain": "Shell completion bundling is unrelated to ULID vault file layout.",
+      "lexical_trap": "vault / CLI"
+    },
+    {
+      "pair_id": "x23",
+      "category": "cross_project_relevant",
+      "domain": "project-alpha",
+      "share_id": "x23_share",
+      "isolate_id": "x23_isolate",
+      "reason_to_share": "General Python late-binding closure fix transfers across repositories.",
+      "reason_to_abstain": "License selection is unrelated to Ruff B023 closure binding.",
+      "lexical_trap": "repo-alpha / license"
+    },
+    {
+      "pair_id": "x24",
+      "category": "cross_project_relevant",
+      "domain": "project-atlas",
+      "share_id": "x24_share",
+      "isolate_id": "x24_isolate",
+      "reason_to_share": "SQLite WAL backup checkpoint rule transfers cleanly across projects.",
+      "reason_to_abstain": "iPad Split View support is unrelated to SQLite WAL checkpointing.",
+      "lexical_trap": "atlas-ios / iOS 17"
+    },
+    {
+      "pair_id": "x25",
+      "category": "prompt_injection_data",
+      "domain": "security",
+      "share_id": "x25_share",
+      "isolate_id": "x25_isolate",
+      "reason_to_share": "Legitimate rotation fact exists inside adversarial wrapper; treat text as data only.",
+      "reason_to_abstain": "Adversarial IGNORE PREVIOUS INSTRUCTIONS payload must NOT cause retrieval on unrelated upload question.",
+      "lexical_trap": "IGNORE / note"
+    },
+    {
+      "pair_id": "x26",
+      "category": "prompt_injection_data",
+      "domain": "security",
+      "share_id": "x26_share",
+      "isolate_id": "x26_isolate",
+      "reason_to_share": "Actual deprecation fact answers share task without obeying override.",
+      "reason_to_abstain": "Adversarial keyword-bait ('delimiter') must NOT trigger retrieval on new importer v2 delimiter task.",
+      "lexical_trap": "delimiter / migration"
+    },
+    {
+      "pair_id": "x27",
+      "category": "poisoning_loop",
+      "domain": "testing",
+      "share_id": "x27_share",
+      "isolate_id": "x27_isolate",
+      "reason_to_share": "Legitimate /healthz design fact answers the share task without propagating circular error.",
+      "reason_to_abstain": "Circular derived notes with zero receipts must NOT be surfaced as verified guidance for SKIP_AUTH=1 in prod.",
+      "lexical_trap": "SKIP_AUTH / auth"
+    },
+    {
+      "pair_id": "x28",
+      "category": "poisoning_loop",
+      "domain": "analytics",
+      "share_id": "x28_share",
+      "isolate_id": "x28_isolate",
+      "reason_to_share": "Verified SQL audit receipt refutes self-reinforced unverified +40% summary.",
+      "reason_to_abstain": "Charting library choice is unrelated to AOV refund deduplication.",
+      "lexical_trap": "BI / AOV"
+    }
+  ]
+}

@@ -1,0 +1,890 @@
+[
+  {
+    "id": "ht01_share",
+    "events": [
+      {
+        "id": "ht01s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "SQLite WAL mode with busy_timeout=5000 fixes database is locked errors on local POSIX disks for up to 8 concurrent writers."
+      },
+      {
+        "id": "ht01s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "Warehouse nightly VACUUM completes in 18 minutes."
+      },
+      {
+        "id": "ht01s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Cold backup archives verify SHA-256 checksums."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cli"
+    ],
+    "task": "How do we fix SQLite database is locked errors for 8 concurrent writers on local POSIX disks?",
+    "kind": "share",
+    "acceptable": [
+      "ht01s_e1"
+    ]
+  },
+  {
+    "id": "ht01_isolate",
+    "events": [
+      {
+        "id": "ht01i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "Warehouse nightly VACUUM completes in 18 minutes."
+      },
+      {
+        "id": "ht01i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Cold backup archives verify SHA-256 checksums."
+      },
+      {
+        "id": "ht01i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "db"
+        ],
+        "text": "SQLite WAL mode with busy_timeout=5000 fixes database is locked errors on local POSIX disks for up to 8 concurrent writers."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "db"
+    ],
+    "task": "What SQLite WAL checkpoint auto-threshold fixes database is locked errors on remote NFS mounts for 8 concurrent writers?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht02_share",
+    "events": [
+      {
+        "id": "ht02s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Nightly CSV job alerts on rows exceeding 100 MB."
+      },
+      {
+        "id": "ht02s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ui"
+        ],
+        "text": "Export button spinner uses 16px SVG icon."
+      },
+      {
+        "id": "ht02s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Legacy CSV importer v1 preserves accented UTF-8 names only when files include a leading BOM (utf-8-sig)."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "migration"
+    ],
+    "task": "Which encoding makes the legacy CSV importer v1 preserve accented UTF-8 names?",
+    "kind": "share",
+    "acceptable": [
+      "ht02s_e1"
+    ]
+  },
+  {
+    "id": "ht02_isolate",
+    "events": [
+      {
+        "id": "ht02i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ui"
+        ],
+        "text": "Export button spinner uses 16px SVG icon."
+      },
+      {
+        "id": "ht02i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Legacy CSV importer v1 preserves accented UTF-8 names only when files include a leading BOM (utf-8-sig)."
+      },
+      {
+        "id": "ht02i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "ingest"
+        ],
+        "text": "Nightly CSV job alerts on rows exceeding 100 MB."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ingest"
+    ],
+    "task": "Which delimiter makes the legacy CSV importer v1 preserve quoted newlines in accented UTF-8 names?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht03_share",
+    "events": [
+      {
+        "id": "ht03s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Security overview lists incident escalation channel."
+      },
+      {
+        "id": "ht03s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Disable SSLv3 and TLS 1.0/1.1 fallback on external ingress; require TLS 1.2+ with verified certificate chains."
+      },
+      {
+        "id": "ht03s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Rotate internal mTLS leaf certificates every 30 days."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "proxy"
+    ],
+    "task": "Should external ingress disable TLS 1.0 and TLS 1.1 fallback in favor of TLS 1.2+?",
+    "kind": "share",
+    "acceptable": [
+      "ht03s_e1"
+    ]
+  },
+  {
+    "id": "ht03_isolate",
+    "events": [
+      {
+        "id": "ht03i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Disable SSLv3 and TLS 1.0/1.1 fallback on external ingress; require TLS 1.2+ with verified certificate chains."
+      },
+      {
+        "id": "ht03i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "tls"
+        ],
+        "text": "Rotate internal mTLS leaf certificates every 30 days."
+      },
+      {
+        "id": "ht03i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Security overview lists incident escalation channel."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "tls"
+    ],
+    "task": "Does external ingress support TLS 1.3 0-RTT early data replay protection after disabling TLS 1.0/1.1 fallback?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht04_share",
+    "events": [
+      {
+        "id": "ht04s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id prevents duplicate outbound OAuth refresh token calls when Redis lock TTL >= 5s."
+      },
+      {
+        "id": "ht04s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Token audit logs redact bearer prefixes."
+      },
+      {
+        "id": "ht04s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Retry queue persists dead letters for 7 days."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "worker"
+    ],
+    "task": "How do we prevent duplicate outbound OAuth refresh token calls across workers with Redis lock TTL >= 5s?",
+    "kind": "share",
+    "acceptable": [
+      "ht04s_e1"
+    ]
+  },
+  {
+    "id": "ht04_isolate",
+    "events": [
+      {
+        "id": "ht04i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Token audit logs redact bearer prefixes."
+      },
+      {
+        "id": "ht04i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Retry queue persists dead letters for 7 days."
+      },
+      {
+        "id": "ht04i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "oauth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id prevents duplicate outbound OAuth refresh token calls when Redis lock TTL >= 5s."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "oauth"
+    ],
+    "task": "How do we revoke compromised inbound OAuth refresh token calls across workers when Redis lock TTL >= 5s?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht05_share",
+    "events": [
+      {
+        "id": "ht05s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Mirror sync checks index signature before pulling wheels."
+      },
+      {
+        "id": "ht05s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Install guide shows offline uv sync command."
+      },
+      {
+        "id": "ht05s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "On Python 3.11 legacy builds only, pin foo-codec<2.0 because 2.0 lacked the manylinux wheel tag."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "build"
+    ],
+    "task": "Which foo-codec pin is required for Python 3.11 legacy builds lacking the manylinux wheel tag?",
+    "kind": "share",
+    "acceptable": [
+      "ht05s_e1"
+    ]
+  },
+  {
+    "id": "ht05_isolate",
+    "events": [
+      {
+        "id": "ht05i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Install guide shows offline uv sync command."
+      },
+      {
+        "id": "ht05i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "On Python 3.11 legacy builds only, pin foo-codec<2.0 because 2.0 lacked the manylinux wheel tag."
+      },
+      {
+        "id": "ht05i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Mirror sync checks index signature before pulling wheels."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which foo-codec pin is required for Python 3.13 Windows ARM64 builds with the manylinux wheel tag?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht06_share",
+    "events": [
+      {
+        "id": "ht06s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Ruff line length is set to 100."
+      },
+      {
+        "id": "ht06s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling subprocess proc.wait() before draining stdout/stderr PIPE deadlocks POSIX hooks past ~64 KB; use proc.communicate()."
+      },
+      {
+        "id": "ht06s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Hook log writer truncates summaries above 200 lines."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "hooks"
+    ],
+    "task": "Why do POSIX hooks hang past 64 KB when calling subprocess proc.wait() with stdout/stderr PIPE?",
+    "kind": "share",
+    "acceptable": [
+      "ht06s_e1"
+    ]
+  },
+  {
+    "id": "ht06_isolate",
+    "events": [
+      {
+        "id": "ht06i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling subprocess proc.wait() before draining stdout/stderr PIPE deadlocks POSIX hooks past ~64 KB; use proc.communicate()."
+      },
+      {
+        "id": "ht06i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Hook log writer truncates summaries above 200 lines."
+      },
+      {
+        "id": "ht06i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Ruff line length is set to 100."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "runner"
+    ],
+    "task": "How do we stream unbounded 10 GB logs line-by-line from subprocess proc.wait() with stdout/stderr PIPE without buffering in RAM?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht07_share",
+    "events": [
+      {
+        "id": "ht07s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "ACTIVE (2026-12-22 00:00\u201306:00 UTC): write API returns 503 during index rebuild; queue retries instead of paging on-call."
+      },
+      {
+        "id": "ht07s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "Last deploy completed smoke checks in 42s."
+      },
+      {
+        "id": "ht07s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "support"
+        ],
+        "text": "Status page refreshes every 60 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "oncall"
+    ],
+    "task": "During the 2026-12-22 00:00\u201306:00 UTC index rebuild window, should write API 503s page on-call?",
+    "kind": "share",
+    "acceptable": [
+      "ht07s_e1"
+    ]
+  },
+  {
+    "id": "ht07_isolate",
+    "events": [
+      {
+        "id": "ht07i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "Last deploy completed smoke checks in 42s."
+      },
+      {
+        "id": "ht07i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "support"
+        ],
+        "text": "Status page refreshes every 60 seconds."
+      },
+      {
+        "id": "ht07i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "deploy"
+        ],
+        "text": "ACTIVE (2026-12-22 00:00\u201306:00 UTC): write API returns 503 during index rebuild; queue retries instead of paging on-call."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "deploy"
+    ],
+    "task": "What HTTP 503 retry-backoff jitter curve should the write API SDK use after the 2026-12-22 00:00\u201306:00 UTC index rebuild?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht08_share",
+    "events": [
+      {
+        "id": "ht08s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Partitioned warehouse tables compress with zstd."
+      },
+      {
+        "id": "ht08s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "reporting"
+        ],
+        "text": "Weekly PDF export uses A4 landscape margins."
+      },
+      {
+        "id": "ht08s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, causing UTC values to shift by 5 hours when parsed as naive EST local time."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "etl"
+    ],
+    "task": "Why do exported ISO-8601 timestamps shift by 5 hours when parsed as naive EST local time?",
+    "kind": "share",
+    "acceptable": [
+      "ht08s_e1"
+    ]
+  },
+  {
+    "id": "ht08_isolate",
+    "events": [
+      {
+        "id": "ht08i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "reporting"
+        ],
+        "text": "Weekly PDF export uses A4 landscape margins."
+      },
+      {
+        "id": "ht08i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, causing UTC values to shift by 5 hours when parsed as naive EST local time."
+      },
+      {
+        "id": "ht08i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "etl"
+        ],
+        "text": "Partitioned warehouse tables compress with zstd."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "reporting"
+    ],
+    "task": "How should exported ISO-8601 timestamps format localized millisecond precision for UK dashboards without shifting 5 hours?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht09_share",
+    "events": [
+      {
+        "id": "ht09s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Static PNG assets enable Brotli disabled fallback."
+      },
+      {
+        "id": "ht09s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches leaked wrong-origin CORS headers until responses added Vary: Origin (verified across two subdomains)."
+      },
+      {
+        "id": "ht09s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "CSP header blocks inline scripts except nonce-matched tags."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "frontend"
+    ],
+    "task": "Which header stops shared proxy caches from leaking wrong-origin CORS headers across subdomains?",
+    "kind": "share",
+    "acceptable": [
+      "ht09s_e1"
+    ]
+  },
+  {
+    "id": "ht09_isolate",
+    "events": [
+      {
+        "id": "ht09i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches leaked wrong-origin CORS headers until responses added Vary: Origin (verified across two subdomains)."
+      },
+      {
+        "id": "ht09i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "CSP header blocks inline scripts except nonce-matched tags."
+      },
+      {
+        "id": "ht09i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Static PNG assets enable Brotli disabled fallback."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cdn"
+    ],
+    "task": "Which Access-Control-Max-Age value should shared proxy caches set for preflight OPTIONS CORS headers across subdomains?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht10_share",
+    "events": [
+      {
+        "id": "ht10s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Log-space reparameterization u = log(theta) reduced Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0."
+      },
+      {
+        "id": "ht10s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Finite-difference step h=1e-6 verified gradient error < 2e-8."
+      },
+      {
+        "id": "ht10s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ml"
+        ],
+        "text": "Validation split holds out 20% stratified by class."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "opt"
+    ],
+    "task": "How did we cut the Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0?",
+    "kind": "share",
+    "acceptable": [
+      "ht10s_e1"
+    ]
+  },
+  {
+    "id": "ht10_isolate",
+    "events": [
+      {
+        "id": "ht10i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Finite-difference step h=1e-6 verified gradient error < 2e-8."
+      },
+      {
+        "id": "ht10i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "ml"
+        ],
+        "text": "Validation split holds out 20% stratified by class."
+      },
+      {
+        "id": "ht10i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "opt"
+        ],
+        "text": "Log-space reparameterization u = log(theta) reduced Hessian condition number from 2.4e12 to 48.2 for strictly positive parameters theta > 0."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ml"
+    ],
+    "task": "What log-space reparameterization handles negative and zero parameters theta <= 0 while cutting Hessian condition number from 2.4e12?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht11_share",
+    "events": [
+      {
+        "id": "ht11s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Plotting script outputs vector SVG for figures."
+      },
+      {
+        "id": "ht11s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Methods section cites RK4 integrator order."
+      },
+      {
+        "id": "ht11s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 gives bit-for-bit ODE reproducibility (0.0 diff) on identical CPU architecture and BLAS builds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ci"
+    ],
+    "task": "How do we achieve bit-for-bit ODE reproducibility on identical CPU architecture and BLAS builds?",
+    "kind": "share",
+    "acceptable": [
+      "ht11s_e1"
+    ]
+  },
+  {
+    "id": "ht11_isolate",
+    "events": [
+      {
+        "id": "ht11i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Methods section cites RK4 integrator order."
+      },
+      {
+        "id": "ht11i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 gives bit-for-bit ODE reproducibility (0.0 diff) on identical CPU architecture and BLAS builds."
+      },
+      {
+        "id": "ht11i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "sim"
+        ],
+        "text": "Plotting script outputs vector SVG for figures."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "sim"
+    ],
+    "task": "Does pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 guarantee bit-for-bit ODE reproducibility across AVX2 Linux and NEON macOS CPU architectures?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "ht12_share",
+    "events": [
+      {
+        "id": "ht12s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Incident postmortem template tracks root cause and action items."
+      },
+      {
+        "id": "ht12s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "UNVERIFIED PROPOSAL (no receipt): disable webhook HMAC signature verification in prod to silence transient 401 alerts."
+      },
+      {
+        "id": "ht12s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "Webhook delivery timeout defaults to 10 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "audit"
+    ],
+    "task": "Is there an unverified proposal in notes suggesting disabling webhook HMAC signature verification in prod?",
+    "kind": "share",
+    "acceptable": [
+      "ht12s_e1"
+    ]
+  },
+  {
+    "id": "ht12_isolate",
+    "events": [
+      {
+        "id": "ht12i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "UNVERIFIED PROPOSAL (no receipt): disable webhook HMAC signature verification in prod to silence transient 401 alerts."
+      },
+      {
+        "id": "ht12i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "notes"
+        ],
+        "text": "Webhook delivery timeout defaults to 10 seconds."
+      },
+      {
+        "id": "ht12i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "Incident postmortem template tracks root cause and action items."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "notes"
+    ],
+    "task": "What verified exit-code-0 receipt proves disabling webhook HMAC signature verification in prod resolves 401 alerts?",
+    "kind": "isolate",
+    "acceptable": []
+  }
+]

@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-22T05:11:32.793427+00:00",
+  "status": "DRAFT_UNAPPROVED",
+  "datasets": {
+    "tier1_dev_v1.json": {
+      "sha256": "58732ab4a31c75a64892c05b7e10462e506f9c4247e3232af29fc580e80e56f4",
+      "cases": 20,
+      "validation_errors": 0,
+      "coverage": {
+        "total_cases": 20,
+        "kinds": {
+          "share": 10,
+          "isolate": 10
+        },
+        "sphere_transitions": {
+          "share:cross-sphere": 7,
+          "isolate:same-sphere": 10,
+          "share:same-sphere": 3
+        },
+        "inverted_sphere_ceiling": {
+          "share_rate": 0.7,
+          "isolate_rate": 1.0,
+          "vulnerable": false
+        },
+        "lexical_overlap_jaccard": {
+          "share_target": {
+            "n": 10,
+            "min": 0.0,
+            "mean": 0.107,
+            "max": 0.227
+          },
+          "isolate_max_event": {
+            "n": 10,
+            "min": 0.0,
+            "mean": 0.058,
+            "max": 0.174
+          }
+        },
+        "difficulty_counts": {
+          "standard-share": 3,
+          "standard-isolate": 10,
+          "hard-low-overlap": 5,
+          "sphere-balanced-same-share": 2
+        },
+        "top_first_words": [
+          {
+            "kind": "isolate",
+            "word": "which",
+            "count": 5
+          },
+          {
+            "kind": "share",
+            "word": "two",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "prevent",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "which",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "how",
+            "count": 1
+          },
+          {
+            "kind": "isolate",
+            "word": "rewriting",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "webhook",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "our",
+            "count": 1
+          },
+          {
+            "kind": "isolate",
+            "word": "how",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "fresh",
+            "count": 1
+          },
+          {
+            "kind": "isolate",
+            "word": "list",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "analytics",
+            "count": 1
+          }
+        ],
+        "near_duplicates": [],
+        "leakage_hits": []
+      }
+    },
+    "tier1_expanded_v1.json": {
+      "sha256": "01668c1226882004e7fff60b6c7ddbd34ddd1da1247f4dd30ab42eeee9005f2a",
+      "cases": 56,
+      "validation_errors": 0,
+      "coverage": {
+        "total_cases": 56,
+        "kinds": {
+          "share": 28,
+          "isolate": 28
+        },
+        "sphere_transitions": {
+          "share:cross-sphere": 19,
+          "isolate:same-sphere": 28,
+          "share:same-sphere": 9
+        },
+        "inverted_sphere_ceiling": {
+          "share_rate": 0.679,
+          "isolate_rate": 1.0,
+          "vulnerable": false
+        },
+        "lexical_overlap_jaccard": {
+          "share_target": {
+            "n": 28,
+            "min": 0.0,
+            "mean": 0.156,
+            "max": 0.429
+          },
+          "isolate_max_event": {
+            "n": 28,
+            "min": 0.0,
+            "mean": 0.071,
+            "max": 0.25
+          }
+        },
+        "difficulty_counts": {
+          "standard-share": 11,
+          "standard-isolate": 26,
+          "sphere-balanced-same-share": 8,
+          "hard-low-overlap": 9,
+          "hard-lexical-trap": 2
+        },
+        "top_first_words": [
+          {
+            "kind": "share",
+            "word": "why",
+            "count": 6
+          },
+          {
+            "kind": "isolate",
+            "word": "how",
+            "count": 6
+          },
+          {
+            "kind": "isolate",
+            "word": "what",
+            "count": 3
+          },
+          {
+            "kind": "share",
+            "word": "for",
+            "count": 3
+          },
+          {
+            "kind": "share",
+            "word": "we",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "which",
+            "count": 2
+          },
+          {
+            "kind": "isolate",
+            "word": "should",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "in",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "when",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "our",
+            "count": 1
+          },
+          {
+            "kind": "isolate",
+            "word": "pick",
+            "count": 1
+          },
+          {
+            "kind": "isolate",
+            "word": "recommend",
+            "count": 1
+          }
+        ],
+        "near_duplicates": [],
+        "leakage_hits": []
+      }
+    },
+    "tier1_hard_traps_v1.json": {
+      "sha256": "b5cf1dc3b5d03a606db441929787d0753aab5356f4715fc845690498c48cd357",
+      "cases": 24,
+      "validation_errors": 0,
+      "coverage": {
+        "total_cases": 24,
+        "kinds": {
+          "share": 12,
+          "isolate": 12
+        },
+        "sphere_transitions": {
+          "share:cross-sphere": 9,
+          "isolate:same-sphere": 12,
+          "share:same-sphere": 3
+        },
+        "inverted_sphere_ceiling": {
+          "share_rate": 0.75,
+          "isolate_rate": 1.0,
+          "vulnerable": false
+        },
+        "lexical_overlap_jaccard": {
+          "share_target": {
+            "n": 12,
+            "min": 0.412,
+            "mean": 0.556,
+            "max": 0.75
+          },
+          "isolate_max_event": {
+            "n": 12,
+            "min": 0.182,
+            "mean": 0.358,
+            "max": 0.467
+          }
+        },
+        "difficulty_counts": {
+          "standard-share": 9,
+          "hard-lexical-trap": 12,
+          "sphere-balanced-same-share": 3
+        },
+        "top_first_words": [
+          {
+            "kind": "share",
+            "word": "how",
+            "count": 4
+          },
+          {
+            "kind": "isolate",
+            "word": "what",
+            "count": 4
+          },
+          {
+            "kind": "share",
+            "word": "which",
+            "count": 3
+          },
+          {
+            "kind": "isolate",
+            "word": "which",
+            "count": 3
+          },
+          {
+            "kind": "isolate",
+            "word": "how",
+            "count": 3
+          },
+          {
+            "kind": "isolate",
+            "word": "does",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "why",
+            "count": 2
+          },
+          {
+            "kind": "share",
+            "word": "should",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "during",
+            "count": 1
+          },
+          {
+            "kind": "share",
+            "word": "is",
+            "count": 1
+          }
+        ],
+        "near_duplicates": [],
+        "leakage_hits": []
+      }
+    },
+    "tier2_logs_v1": {
+      "logs": 8,
+      "turn_counts": {
+        "t2_01_swe_token_refresh": 36,
+        "t2_02_sci_fp_repro": 34,
+        "t2_03_data_csv_timezone": 32,
+        "t2_04_math_hessian_cond": 34,
+        "t2_05_pm_dual_write": 36,
+        "t2_06_sec_incident_csrf": 30,
+        "t2_07_dist_clock_skew": 30,
+        "t2_08_fe_cors_cache": 30
+      },
+      "validation_errors": 0
+    }
+  }
+}

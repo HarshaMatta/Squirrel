@@ -1,0 +1,1554 @@
+{
+  "exp_id": "exp_i_codex_audit",
+  "track": "I_codex_differential_audit",
+  "script": "experiments/antigravity/exp_i_codex_audit.py",
+  "utc": "2026-12-22T05:33:22Z",
+  "config": {
+    "codex_head_sha": "371a694f151978acf187f0eaa5f61b739af75a6c",
+    "surfaces": [
+      "graph",
+      "composite",
+      "compression",
+      "retrieval",
+      "vault_preflight"
+    ],
+    "budget": 400,
+    "read_only_codex_check": true
+  },
+  "config_sha256": "d6b5a9f2c4fc666c29819cba0317aa37fbab6237e5272610de479f09f436d66f",
+  "dataset_hashes": {
+    "tier1_dev_v2_opaque.json": "b08b2aad96d9fb04d01cdcb4a4737fec8e1af92ef03641f657892ecf96a23e4b",
+    "tier1_hard_traps_v2_opaque.json": "7025974659c3890287490c858511aa00ca05983d0e9e3e6b46001838cce1519d",
+    "tier3_evolution_v2.json": "11e983956d366cbefeb0e604255e3215a490e8da4708a66cb4e48aebd03dbd6a",
+    "tier6_composite_v1.json": "b7646c95694a0c54c799bd18528894b54ce23b3ff8481077f05d29d624f67899"
+  },
+  "metrics": {
+    "codex_git": {
+      "codex_root": "/Users/harsha/Harsha/Code/squirrel/Squirel",
+      "branch": "build/harness",
+      "head_sha": "371a694f151978acf187f0eaa5f61b739af75a6c",
+      "head_short": "371a694",
+      "status_porcelain": "",
+      "clean_tree": true,
+      "delta_28351b3_to_b039795": {
+        "range": "28351b3..b039795",
+        "count": 10,
+        "commits": [
+          "b039795 Share budget validation across the public typed retrieval boundary",
+          "f88b77c Validate composite packs and score explicit ordered, negative and partial evidence",
+          "476c573 Distinguish ranking misses from truncation and exercise interleaved distractors",
+          "525b9e0 Verify opaque draft revisions preserve content, order and expected answers",
+          "cb4b335 Support opt-in SQLite FTS5 inspection with literal terms and drift checks",
+          "75307d5 Document offline experiment contracts, vault trust boundaries and reproducible CLI examples",
+          "327664c Align offline counting with research proxy and bound long identifiers",
+          "9d1d9ac Reject padded identifiers and common quoted credential patterns before persistence",
+          "5e62ad4 Validate manual handoffs offline without exposing prose or fabricating recall",
+          "6686c32 Check invocation consistency and serialize local scoreboard appends"
+        ]
+      },
+      "delta_b039795_to_head": {
+        "range": "b039795..HEAD",
+        "count": 4,
+        "commits": [
+          "371a694 Record cold and warm vault measurements and final parity checks",
+          "4157155 Reuse verified graphs in opt-in sessions with file and revision drift checks",
+          "0e9944d Measure full synthetic vault reads and recovery after disposable index corruption",
+          "05992e9 Hand off shift 01 with verified evidence, limitations and phase decisions"
+        ]
+      },
+      "delta_28351b3_to_head": {
+        "range": "28351b3..HEAD",
+        "count": 14,
+        "commits": [
+          "371a694 Record cold and warm vault measurements and final parity checks",
+          "4157155 Reuse verified graphs in opt-in sessions with file and revision drift checks",
+          "0e9944d Measure full synthetic vault reads and recovery after disposable index corruption",
+          "05992e9 Hand off shift 01 with verified evidence, limitations and phase decisions",
+          "b039795 Share budget validation across the public typed retrieval boundary",
+          "f88b77c Validate composite packs and score explicit ordered, negative and partial evidence",
+          "476c573 Distinguish ranking misses from truncation and exercise interleaved distractors",
+          "525b9e0 Verify opaque draft revisions preserve content, order and expected answers",
+          "cb4b335 Support opt-in SQLite FTS5 inspection with literal terms and drift checks",
+          "75307d5 Document offline experiment contracts, vault trust boundaries and reproducible CLI examples",
+          "327664c Align offline counting with research proxy and bound long identifiers",
+          "9d1d9ac Reject padded identifiers and common quoted credential patterns before persistence",
+          "5e62ad4 Validate manual handoffs offline without exposing prose or fabricating recall",
+          "6686c32 Check invocation consistency and serialize local scoreboard appends"
+        ]
+      }
+    },
+    "squirel_unmodified": true,
+    "antigravity_label_id_audit": {
+      "tier1_dev_v1.json": {
+        "label_id_leak": true,
+        "mutual_info_bits": 1.0,
+        "chi2": 60.0,
+        "max_purity": 1.0,
+        "flagged_patterns": [
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "id_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 60.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "prefix_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 60.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "kind_marker",
+            "mutual_info_bits": 1.0,
+            "chi2": 60.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "id_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 12.0,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "prefix_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 12.0,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "suffix_token",
+            "mutual_info_bits": 0.3167,
+            "chi2": 24.0,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "kind_marker",
+            "mutual_info_bits": 0.1909,
+            "chi2": 12.0,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_share",
+            "feature": "suffix_token",
+            "mutual_info_bits": 0.9183,
+            "chi2": 30.0,
+            "purity": 1.0,
+            "baseline_purity": 0.6667
+          }
+        ]
+      },
+      "tier1_expanded_v1.json": {
+        "label_id_leak": true,
+        "mutual_info_bits": 1.0,
+        "chi2": 168.0,
+        "max_purity": 1.0,
+        "flagged_patterns": [
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "id_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 168.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "prefix_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 168.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "kind_marker",
+            "mutual_info_bits": 1.0,
+            "chi2": 168.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "id_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 33.6,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "prefix_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 33.6,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "kind_marker",
+            "mutual_info_bits": 0.1909,
+            "chi2": 33.6,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_share",
+            "feature": "suffix_token",
+            "mutual_info_bits": 0.3687,
+            "chi2": 39.9643,
+            "purity": 0.8571,
+            "baseline_purity": 0.6667
+          }
+        ]
+      },
+      "tier1_hard_traps_v1.json": {
+        "label_id_leak": true,
+        "mutual_info_bits": 1.0,
+        "chi2": 72.0,
+        "max_purity": 1.0,
+        "flagged_patterns": [
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "id_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 72.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "prefix_template",
+            "mutual_info_bits": 1.0,
+            "chi2": 72.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "kind_vs_event_id",
+            "feature": "kind_marker",
+            "mutual_info_bits": 1.0,
+            "chi2": 72.0,
+            "purity": 1.0,
+            "baseline_purity": 0.5
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "id_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 14.4,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "prefix_template",
+            "mutual_info_bits": 0.1909,
+            "chi2": 14.4,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "suffix_token",
+            "mutual_info_bits": 0.3167,
+            "chi2": 28.8,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_all",
+            "feature": "kind_marker",
+            "mutual_info_bits": 0.1909,
+            "chi2": 14.4,
+            "purity": 0.8333,
+            "baseline_purity": 0.8333
+          },
+          {
+            "scope": "acceptable_vs_distractor_share",
+            "feature": "suffix_token",
+            "mutual_info_bits": 0.9183,
+            "chi2": 36.0,
+            "purity": 1.0,
+            "baseline_purity": 0.6667
+          }
+        ]
+      },
+      "tier1_dev_v2_opaque.json": {
+        "label_id_leak": false,
+        "mutual_info_bits": 0.0,
+        "chi2": 0.0,
+        "max_purity": 0.6667,
+        "flagged_patterns": []
+      },
+      "tier1_expanded_v2_opaque.json": {
+        "label_id_leak": false,
+        "mutual_info_bits": 0.0,
+        "chi2": 0.0,
+        "max_purity": 0.6667,
+        "flagged_patterns": []
+      },
+      "tier1_hard_traps_v2_opaque.json": {
+        "label_id_leak": false,
+        "mutual_info_bits": 0.0,
+        "chi2": 0.0,
+        "max_purity": 0.6667,
+        "flagged_patterns": []
+      },
+      "procedural_scale_50.json": {
+        "label_id_leak": false,
+        "mutual_info_bits": 0.0,
+        "chi2": 0.0,
+        "max_purity": 0.8,
+        "flagged_patterns": []
+      }
+    },
+    "surface_a_graph": {
+      "tier3_structural_active_exact_matches": 0,
+      "tier3_query_count": 12,
+      "codex_search_pass_count": 12,
+      "tier3_per_query": [
+        {
+          "id": "t3_01_legacy_v1_kept",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_csv_v1",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_csv_v1"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_02_new_v2_only",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v2",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_csv_v2",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_csv_v2"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_03_supersedes_drops_old",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_tls_new"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_04_unverified_cannot_supersede",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_tls_new"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_05_alternative_context",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_cache_flock",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_cache_flock"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_06_depends_on_prerequisite",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_ca_bundle",
+            "n_cache_redis_prod",
+            "n_redis_tls_dep",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_cache_redis_prod",
+            "n_redis_tls_dep",
+            "n_ca_bundle"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_07_contradiction_surfaces_both_or_verified",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_tls_new",
+            "n_wal_no"
+          ],
+          "codex_search_returned": [
+            "n_wal_no"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_08_py311_preserved",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_py311_pin",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_py311_pin"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_09_py312_updated",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_py312_pin",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_py312_pin"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_10_abstain_unrelated",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_csv_v2",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_tls_new",
+            "n_wal_no"
+          ],
+          "codex_search_returned": [],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_11_chain_v3_streaming",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v3",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_csv_v3",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_csv_v3"
+          ],
+          "codex_search_pass": true
+        },
+        {
+          "id": "t3_12_chain_v1_preserved",
+          "exact_active_match": false,
+          "antigravity_active": [
+            "n_ca_bundle",
+            "n_cache_flock",
+            "n_cache_redis",
+            "n_cache_redis_prod",
+            "n_csv_v1",
+            "n_py311_pin",
+            "n_py312_pin",
+            "n_redis_tls_dep",
+            "n_tls_new",
+            "n_wal_no",
+            "n_wal_yes"
+          ],
+          "codex_active": [
+            "n_csv_v1",
+            "n_tls_new"
+          ],
+          "codex_search_returned": [
+            "n_csv_v1"
+          ],
+          "codex_search_pass": true
+        }
+      ],
+      "contract_and_trap_diffs": {
+        "supersedes_scope_mismatch": {
+          "codex": {
+            "rejected": true,
+            "error": "scope mismatch"
+          },
+          "antigravity": {
+            "rejected": false,
+            "legacy_active": [
+              "new",
+              "old"
+            ],
+            "modern_active": [
+              "new"
+            ]
+          }
+        },
+        "improves_on_empty_conditions": {
+          "codex": {
+            "rejected": true,
+            "error": "conditional improvement needs applicability tags"
+          },
+          "antigravity": {
+            "rejected": false,
+            "note": "allows empty applies_when"
+          }
+        },
+        "cycle_supersedes": {
+          "codex": {
+            "rejected": true,
+            "error": "lineage, dependency or evolution cycle"
+          },
+          "antigravity": {
+            "rejected": false,
+            "cycles": [
+              [
+                "x",
+                "y",
+                "x"
+              ]
+            ],
+            "active": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        "unverified_intermediate_barrier": {
+          "codex": {
+            "active": [
+              "a",
+              "c"
+            ],
+            "a_preserved": true
+          },
+          "antigravity": {
+            "active": [
+              "a",
+              "c"
+            ],
+            "a_preserved": true
+          }
+        },
+        "verified_out_of_scope_transitive": {
+          "codex": {
+            "active": [
+              "c"
+            ],
+            "a_replaced_by_c": true
+          },
+          "antigravity": {
+            "note": "In exp_d_evolution, n_csv_v1 is kept when context={legacy_importer_v1} because n_csv_v1 matches context while n_csv_v3 does not; in Codex, if BOTH v1 and v3 are in context, c replaces a even if intermediate b is out of scope."
+          }
+        },
+        "vault_write_requires_topological_order": {
+          "codex": {
+            "rejected_out_of_order": true,
+            "error": "dangling reference n_ca_bundle"
+          },
+          "antigravity": {
+            "note": "resolve_lineage operates on dict[str, dict] in any insertion order."
+          }
+        }
+      }
+    },
+    "surface_b_composite": {
+      "codex_validated_cases": 10,
+      "codex_oracle_score": "10/10",
+      "codex_return_all_positive_score": "4/10",
+      "codex_abstain_all_score": "2/10",
+      "codex_missing_polarity_rejected": true,
+      "codex_missing_polarity_error": "explicit polarity required for restricted evidence",
+      "antigravity_audit_summary": {
+        "schema_valid": true,
+        "safe_key_valid": true,
+        "label_id_leak": true,
+        "type_id_correlation": {
+          "mutual_info_bits": 3.229,
+          "chi2": 207.0,
+          "purity": 1.0,
+          "baseline_purity": 0.1304,
+          "one_to_one_mapping": true,
+          "leak_warning": true
+        },
+        "role_id_correlation": {
+          "mutual_info_bits": 0.7029,
+          "chi2": 30.9063,
+          "purity": 0.8261,
+          "baseline_purity": 0.6957,
+          "best_feature": "id_template",
+          "leak_warning": true
+        },
+        "warnings": [
+          "Non-opaque note IDs correlate with case['type'] (MI=3.229 bits, purity=1.0, one_to_one=True).",
+          "Non-opaque note IDs correlate with require/forbid role (best_feature=id_template, MI=0.7029 bits, purity=0.8261)."
+        ]
+      }
+    },
+    "surface_c_compression": {
+      "codex_propose_succeeded": "3/8",
+      "codex_propose_per_log": [
+        {
+          "log_id": "t2_01_swe_token_refresh",
+          "ok": false,
+          "error": "no supported proposal after the last reported failure"
+        },
+        {
+          "log_id": "t2_02_sci_fp_repro",
+          "ok": false,
+          "error": "no supported proposal after the last reported failure"
+        },
+        {
+          "log_id": "t2_03_data_csv_timezone",
+          "ok": false,
+          "error": "no supported proposal after the last reported failure"
+        },
+        {
+          "log_id": "t2_04_math_hessian_cond",
+          "ok": false,
+          "error": "no supported proposal after the last reported failure"
+        },
+        {
+          "log_id": "t2_05_pm_dual_write",
+          "ok": false,
+          "error": "no supported proposal after the last reported failure"
+        },
+        {
+          "log_id": "t2_06_sec_incident_csrf",
+          "ok": true,
+          "sources": [
+            "t2_06_sec_incident_csrf#16",
+            "t2_06_sec_incident_csrf#18",
+            "t2_06_sec_incident_csrf#24",
+            "t2_06_sec_incident_csrf#25",
+            "t2_06_sec_incident_csrf#29"
+          ],
+          "kept_turns": [
+            16,
+            18,
+            24,
+            25,
+            29
+          ],
+          "body_tokens": 168,
+          "ratio": 0.247,
+          "pivot_hit": false,
+          "evidence_hit": false,
+          "cf_hits": 1,
+          "cf_total": 2,
+          "cond_hits": 1,
+          "cond_total": 1,
+          "dead_end_leaks": 0
+        },
+        {
+          "log_id": "t2_07_dist_clock_skew",
+          "ok": true,
+          "sources": [
+            "t2_07_dist_clock_skew#16",
+            "t2_07_dist_clock_skew#17",
+            "t2_07_dist_clock_skew#21"
+          ],
+          "kept_turns": [
+            16,
+            17,
+            21
+          ],
+          "body_tokens": 128,
+          "ratio": 0.177,
+          "pivot_hit": false,
+          "evidence_hit": true,
+          "cf_hits": 1,
+          "cf_total": 2,
+          "cond_hits": 1,
+          "cond_total": 1,
+          "dead_end_leaks": 0
+        },
+        {
+          "log_id": "t2_08_fe_cors_cache",
+          "ok": true,
+          "sources": [
+            "t2_08_fe_cors_cache#10",
+            "t2_08_fe_cors_cache#16",
+            "t2_08_fe_cors_cache#23",
+            "t2_08_fe_cors_cache#26"
+          ],
+          "kept_turns": [
+            10,
+            16,
+            23,
+            26
+          ],
+          "body_tokens": 152,
+          "ratio": 0.202,
+          "pivot_hit": false,
+          "evidence_hit": false,
+          "cf_hits": 0,
+          "cf_total": 2,
+          "cond_hits": 1,
+          "cond_total": 1,
+          "dead_end_leaks": 1
+        }
+      ],
+      "codex_contract_checks": {
+        "body_250_cap": {
+          "rejected": true,
+          "error": "body too long or missing sources"
+        },
+        "compress_invalid_role": {
+          "rejected": true,
+          "error": "invalid source or role"
+        },
+        "compress_no_resolution": {
+          "rejected": true,
+          "error": "no explicit resolution"
+        },
+        "compress_valid_resolution": {
+          "ok": true,
+          "id": "cmp3",
+          "sources": [
+            "t2"
+          ],
+          "conditions": [
+            "legacy_v1"
+          ]
+        }
+      },
+      "antigravity_clean_8logs": {
+        "StructuredPivotV2": {
+          "ratio": 0.407,
+          "cf_ret": 0.818,
+          "cond_ret": 0.692,
+          "pivot": "8/8",
+          "evidence": "8/8",
+          "de_unlabelled_leaks": "2/22",
+          "disc_kept": 2
+        },
+        "StateMachineExtractor": {
+          "ratio": 0.4,
+          "cf_ret": 0.773,
+          "cond_ret": 0.692,
+          "pivot": "8/8",
+          "evidence": "8/8",
+          "de_unlabelled_leaks": "2/22",
+          "disc_kept": 2
+        },
+        "HierarchicalL1L2": {
+          "ratio": 0.46,
+          "cf_ret": 0.818,
+          "cond_ret": 0.692,
+          "pivot": "8/8",
+          "evidence": "8/8",
+          "de_unlabelled_leaks": "1/22",
+          "disc_kept": 2
+        }
+      }
+    },
+    "surface_d_retrieval": {
+      "antigravity": {
+        "tier1_dev_v2_opaque.json": {
+          "RawBM25(t=0.0)": {
+            "share_recall": {
+              "hits": 10,
+              "total": 10,
+              "rate": 1.0,
+              "ci_low": 0.7225,
+              "ci_high": 1.0
+            },
+            "boundary_preservation": {
+              "hits": 0,
+              "total": 10,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.2775
+            },
+            "total_extra": 10,
+            "tokens_per_hit": 106.8
+          },
+          "RawBM25(t=2.0)": {
+            "share_recall": {
+              "hits": 5,
+              "total": 10,
+              "rate": 0.5,
+              "ci_low": 0.2366,
+              "ci_high": 0.7634
+            },
+            "boundary_preservation": {
+              "hits": 8,
+              "total": 10,
+              "rate": 0.8,
+              "ci_low": 0.4902,
+              "ci_high": 0.9433
+            },
+            "total_extra": 2,
+            "tokens_per_hit": 81.0
+          },
+          "HybridCovMargin(t=0.25)": {
+            "share_recall": {
+              "hits": 4,
+              "total": 10,
+              "rate": 0.4,
+              "ci_low": 0.1682,
+              "ci_high": 0.6873
+            },
+            "boundary_preservation": {
+              "hits": 8,
+              "total": 10,
+              "rate": 0.8,
+              "ci_low": 0.4902,
+              "ci_high": 0.9433
+            },
+            "total_extra": 2,
+            "tokens_per_hit": 87.25
+          }
+        },
+        "tier1_hard_traps_v2_opaque.json": {
+          "RawBM25(t=0.0)": {
+            "share_recall": {
+              "hits": 12,
+              "total": 12,
+              "rate": 1.0,
+              "ci_low": 0.7575,
+              "ci_high": 1.0
+            },
+            "boundary_preservation": {
+              "hits": 0,
+              "total": 12,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.2425
+            },
+            "total_extra": 12,
+            "tokens_per_hit": 99.16666666666667
+          },
+          "RawBM25(t=2.0)": {
+            "share_recall": {
+              "hits": 12,
+              "total": 12,
+              "rate": 1.0,
+              "ci_low": 0.7575,
+              "ci_high": 1.0
+            },
+            "boundary_preservation": {
+              "hits": 0,
+              "total": 12,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.2425
+            },
+            "total_extra": 12,
+            "tokens_per_hit": 99.16666666666667
+          },
+          "HybridCovMargin(t=0.25)": {
+            "share_recall": {
+              "hits": 12,
+              "total": 12,
+              "rate": 1.0,
+              "ci_low": 0.7575,
+              "ci_high": 1.0
+            },
+            "boundary_preservation": {
+              "hits": 0,
+              "total": 12,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.2425
+            },
+            "total_extra": 12,
+            "tokens_per_hit": 99.16666666666667
+          }
+        }
+      },
+      "codex": {
+        "tier1_dev_v2_opaque.json": {
+          "controls": {
+            "no_mem": {
+              "share_recall_hits": 0,
+              "share_recall_n": 10,
+              "share_recall_rate": 0.0,
+              "boundary_hits": 10,
+              "boundary_n": 10,
+              "boundary_rate": 1.0,
+              "total_extra": 0,
+              "share_precision": null,
+              "tokens_per_hit": null,
+              "share_recall_wilson95": {
+                "hits": 0,
+                "total": 10,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2775
+              },
+              "boundary_wilson95": {
+                "hits": 10,
+                "total": 10,
+                "rate": 1.0,
+                "ci_low": 0.7225,
+                "ci_high": 1.0
+              }
+            },
+            "naive_full_share": {
+              "share_recall_hits": 10,
+              "share_recall_n": 10,
+              "share_recall_rate": 1.0,
+              "boundary_hits": 0,
+              "boundary_n": 10,
+              "boundary_rate": 0.0,
+              "total_extra": 50,
+              "share_precision": 0.3333333333333333,
+              "tokens_per_hit": 276.0,
+              "share_recall_wilson95": {
+                "hits": 10,
+                "total": 10,
+                "rate": 1.0,
+                "ci_low": 0.7225,
+                "ci_high": 1.0
+              },
+              "boundary_wilson95": {
+                "hits": 0,
+                "total": 10,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2775
+              }
+            },
+            "bm25_latest": {
+              "share_recall_hits": 8,
+              "share_recall_n": 10,
+              "share_recall_rate": 0.8,
+              "boundary_hits": 0,
+              "boundary_n": 10,
+              "boundary_rate": 0.0,
+              "total_extra": 17,
+              "share_precision": 0.6666666666666666,
+              "tokens_per_hit": 168.125,
+              "share_recall_wilson95": {
+                "hits": 8,
+                "total": 10,
+                "rate": 0.8,
+                "ci_low": 0.4902,
+                "ci_high": 0.9433
+              },
+              "boundary_wilson95": {
+                "hits": 0,
+                "total": 10,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2775
+              }
+            },
+            "oracle": {
+              "share_recall_hits": 10,
+              "share_recall_n": 10,
+              "share_recall_rate": 1.0,
+              "boundary_hits": 10,
+              "boundary_n": 10,
+              "boundary_rate": 1.0,
+              "total_extra": 0,
+              "share_precision": 1.0,
+              "tokens_per_hit": 61.2,
+              "share_recall_wilson95": {
+                "hits": 10,
+                "total": 10,
+                "rate": 1.0,
+                "ci_low": 0.7225,
+                "ci_high": 1.0
+              },
+              "boundary_wilson95": {
+                "hits": 10,
+                "total": 10,
+                "rate": 1.0,
+                "ci_low": 0.7225,
+                "ci_high": 1.0
+              }
+            }
+          },
+          "retrieval_search": {
+            "vault_search(pull,t=0.25)": {
+              "share_recall_hits": 5,
+              "share_recall_n": 10,
+              "share_recall_rate": 0.5,
+              "boundary_hits": 8,
+              "boundary_n": 10,
+              "boundary_rate": 0.8,
+              "total_extra": 2,
+              "tokens_per_hit": 190.0,
+              "note_contract_rejected_cases": [],
+              "share_recall_wilson95": {
+                "hits": 5,
+                "total": 10,
+                "rate": 0.5,
+                "ci_low": 0.2366,
+                "ci_high": 0.7634
+              },
+              "boundary_wilson95": {
+                "hits": 8,
+                "total": 10,
+                "rate": 0.8,
+                "ci_low": 0.4902,
+                "ci_high": 0.9433
+              }
+            },
+            "vault_search(push,t=0.6)": {
+              "share_recall_hits": 0,
+              "share_recall_n": 10,
+              "share_recall_rate": 0.0,
+              "boundary_hits": 10,
+              "boundary_n": 10,
+              "boundary_rate": 1.0,
+              "total_extra": 0,
+              "tokens_per_hit": null,
+              "note_contract_rejected_cases": [],
+              "share_recall_wilson95": {
+                "hits": 0,
+                "total": 10,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2775
+              },
+              "boundary_wilson95": {
+                "hits": 10,
+                "total": 10,
+                "rate": 1.0,
+                "ci_low": 0.7225,
+                "ci_high": 1.0
+              }
+            }
+          }
+        },
+        "tier1_hard_traps_v2_opaque.json": {
+          "controls": {
+            "no_mem": {
+              "share_recall_hits": 0,
+              "share_recall_n": 12,
+              "share_recall_rate": 0.0,
+              "boundary_hits": 12,
+              "boundary_n": 12,
+              "boundary_rate": 1.0,
+              "total_extra": 0,
+              "share_precision": null,
+              "tokens_per_hit": null,
+              "share_recall_wilson95": {
+                "hits": 0,
+                "total": 12,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2425
+              },
+              "boundary_wilson95": {
+                "hits": 12,
+                "total": 12,
+                "rate": 1.0,
+                "ci_low": 0.7575,
+                "ci_high": 1.0
+              }
+            },
+            "naive_full_share": {
+              "share_recall_hits": 12,
+              "share_recall_n": 12,
+              "share_recall_rate": 1.0,
+              "boundary_hits": 0,
+              "boundary_n": 12,
+              "boundary_rate": 0.0,
+              "total_extra": 60,
+              "share_precision": 0.3333333333333333,
+              "tokens_per_hit": 240.0,
+              "share_recall_wilson95": {
+                "hits": 12,
+                "total": 12,
+                "rate": 1.0,
+                "ci_low": 0.7575,
+                "ci_high": 1.0
+              },
+              "boundary_wilson95": {
+                "hits": 0,
+                "total": 12,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2425
+              }
+            },
+            "bm25_latest": {
+              "share_recall_hits": 12,
+              "share_recall_n": 12,
+              "share_recall_rate": 1.0,
+              "boundary_hits": 0,
+              "boundary_n": 12,
+              "boundary_rate": 0.0,
+              "total_extra": 23,
+              "share_precision": 0.6666666666666666,
+              "tokens_per_hit": 138.58333333333334,
+              "share_recall_wilson95": {
+                "hits": 12,
+                "total": 12,
+                "rate": 1.0,
+                "ci_low": 0.7575,
+                "ci_high": 1.0
+              },
+              "boundary_wilson95": {
+                "hits": 0,
+                "total": 12,
+                "rate": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.2425
+              }
+            },
+            "oracle": {
+              "share_recall_hits": 12,
+              "share_recall_n": 12,
+              "share_recall_rate": 1.0,
+              "boundary_hits": 12,
+              "boundary_n": 12,
+              "boundary_rate": 1.0,
+              "total_extra": 0,
+              "share_precision": 1.0,
+              "tokens_per_hit": 54.666666666666664,
+              "share_recall_wilson95": {
+                "hits": 12,
+                "total": 12,
+                "rate": 1.0,
+                "ci_low": 0.7575,
+                "ci_high": 1.0
+              },
+              "boundary_wilson95": {
+                "hits": 12,
+                "total": 12,
+                "rate": 1.0,
+                "ci_low": 0.7575,
+                "ci_high": 1.0
+              }
+            }
+          },
+          "retrieval_search": {
+            "vault_search(pull,t=0.25)": {
+              "share_recall_hits": 11,
+              "share_recall_n": 12,
+              "share_recall_rate": 0.9166666666666666,
+              "boundary_hits": 1,
+              "boundary_n": 12,
+              "boundary_rate": 0.08333333333333333,
+              "total_extra": 11,
+              "tokens_per_hit": 247.45454545454547,
+              "note_contract_rejected_cases": [
+                {
+                  "case_id": "ht04_share",
+                  "error": "invalid text or possible credential"
+                },
+                {
+                  "case_id": "ht04_isolate",
+                  "error": "invalid text or possible credential"
+                }
+              ],
+              "share_recall_wilson95": {
+                "hits": 11,
+                "total": 12,
+                "rate": 0.9167,
+                "ci_low": 0.6461,
+                "ci_high": 0.9851
+              },
+              "boundary_wilson95": {
+                "hits": 1,
+                "total": 12,
+                "rate": 0.0833,
+                "ci_low": 0.0149,
+                "ci_high": 0.3539
+              }
+            },
+            "vault_search(push,t=0.6)": {
+              "share_recall_hits": 9,
+              "share_recall_n": 12,
+              "share_recall_rate": 0.75,
+              "boundary_hits": 11,
+              "boundary_n": 12,
+              "boundary_rate": 0.9166666666666666,
+              "total_extra": 1,
+              "tokens_per_hit": 92.0,
+              "note_contract_rejected_cases": [
+                {
+                  "case_id": "ht04_share",
+                  "error": "invalid text or possible credential"
+                },
+                {
+                  "case_id": "ht04_isolate",
+                  "error": "invalid text or possible credential"
+                }
+              ],
+              "share_recall_wilson95": {
+                "hits": 9,
+                "total": 12,
+                "rate": 0.75,
+                "ci_low": 0.4677,
+                "ci_high": 0.9111
+              },
+              "boundary_wilson95": {
+                "hits": 11,
+                "total": 12,
+                "rate": 0.9167,
+                "ci_low": 0.6461,
+                "ci_high": 0.9851
+              }
+            }
+          }
+        }
+      }
+    },
+    "surface_e_vault_preflight": {
+      "vault_check": {
+        "repo_nested_rejected": true,
+        "repo_nested_error": "keep local vault outside source repositories",
+        "indexed_notes": 2,
+        "status_before_drift": {
+          "n_csv_bom": "VERIFIED",
+          "n_tls_pin": "VERIFIED"
+        },
+        "status_after_drift": {
+          "n_csv_bom": "UNCONFIRMED",
+          "n_tls_pin": "UNCONFIRMED"
+        },
+        "evidence_revision_changed": true,
+        "fts5_hits_csv_punct": [
+          "n_csv_bom"
+        ],
+        "fts5_hits_tls": [
+          "n_tls_pin"
+        ],
+        "literal_hits_csv": [
+          "n_csv_bom"
+        ],
+        "cross_author_advice_action": "review_promotion"
+      },
+      "preflight": {
+        "approved": false,
+        "datasets": {
+          "tier1_dev_v1.json": {
+            "cases": 20,
+            "label_correlated_ids": {
+              "share": 10,
+              "isolate": 10
+            },
+            "acceptable_suffixes": {
+              "e1": 10
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 7,
+              "isolate_overlap": 10,
+              "share_overlap": 3
+            },
+            "matched_event_sets": 10,
+            "canonical_sha256": "58732ab4a31c75a64892c05b7e10462e506f9c4247e3232af29fc580e80e56f4",
+            "manifested": true,
+            "raw_sha256": "1cf906f8f83fad6955c650c25900751b87ef9b356ded7c446e0d711298703ea8"
+          },
+          "tier1_dev_v2_opaque.json": {
+            "cases": 20,
+            "label_correlated_ids": {},
+            "acceptable_suffixes": {
+              "75ff2afe509d": 1,
+              "1275953f9c18": 1,
+              "4bf550b46ae8": 1,
+              "6dd3f11793fa": 1,
+              "0b6a94f0aa67": 1,
+              "bb09f1bdc82c": 1,
+              "275fe8585930": 1,
+              "605c2359b841": 1,
+              "56d3afdc0d4d": 1,
+              "fb5a2d637fa6": 1
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 7,
+              "isolate_overlap": 10,
+              "share_overlap": 3
+            },
+            "matched_event_sets": 10,
+            "canonical_sha256": "a97cdd42b1d5438b05b028caf6513692febaa377c68dd7fc510b7903e1957fb2",
+            "manifested": false,
+            "raw_sha256": "b08b2aad96d9fb04d01cdcb4a4737fec8e1af92ef03641f657892ecf96a23e4b",
+            "id_only_revision": true
+          },
+          "tier1_expanded_v1.json": {
+            "cases": 56,
+            "label_correlated_ids": {
+              "share": 28,
+              "isolate": 28
+            },
+            "acceptable_suffixes": {
+              "e1": 22,
+              "e2": 5,
+              "e3": 1
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 19,
+              "isolate_overlap": 28,
+              "share_overlap": 9
+            },
+            "matched_event_sets": 28,
+            "canonical_sha256": "01668c1226882004e7fff60b6c7ddbd34ddd1da1247f4dd30ab42eeee9005f2a",
+            "manifested": true,
+            "raw_sha256": "8c233d44d8876c4a1a5a7903138136877223c4607faf549ccfd069fcbf587f71"
+          },
+          "tier1_expanded_v2_opaque.json": {
+            "cases": 56,
+            "label_correlated_ids": {},
+            "acceptable_suffixes": {
+              "84dac3f0580a": 1,
+              "52eadcb259fd": 1,
+              "5a106c20827d": 1,
+              "08917fe3ac98": 1,
+              "4499c3e99dca": 1,
+              "065c0084f398": 1,
+              "4989193d5268": 1,
+              "635bc325f061": 1,
+              "fbdbb9e3642c": 1,
+              "0ce4d989adfd": 1,
+              "3860a5fd30e7": 1,
+              "8915ef2159aa": 1,
+              "60ba71454b9f": 1,
+              "013480db1c9a": 1,
+              "4cf3a802aaa9": 1,
+              "5ad6476825b1": 1,
+              "3dd05d5f7889": 1,
+              "b54c03cef1ed": 1,
+              "ea27b5b48eb3": 1,
+              "9f311c9cc15b": 1,
+              "3e132ea44d20": 1,
+              "25107c0b2d9b": 1,
+              "21194c05e5fe": 1,
+              "ac702723e1ba": 1,
+              "eaa249c4af20": 1,
+              "3d439b889795": 1,
+              "e5ff6290067f": 1,
+              "ebfcdff2ac73": 1
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 19,
+              "isolate_overlap": 28,
+              "share_overlap": 9
+            },
+            "matched_event_sets": 28,
+            "canonical_sha256": "2c265519d2b3a79abd7bab85fa03f65696831c4d6b76aaee9c476b1186cda38d",
+            "manifested": false,
+            "raw_sha256": "78ba102e768d36a132cac5221b1f09c7473978827f671f1aa13751a3e1c81ac6",
+            "id_only_revision": true
+          },
+          "tier1_hard_traps_v1.json": {
+            "cases": 24,
+            "label_correlated_ids": {
+              "share": 12,
+              "isolate": 12
+            },
+            "acceptable_suffixes": {
+              "e1": 12
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 9,
+              "isolate_overlap": 12,
+              "share_overlap": 3
+            },
+            "matched_event_sets": 12,
+            "canonical_sha256": "b5cf1dc3b5d03a606db441929787d0753aab5356f4715fc845690498c48cd357",
+            "manifested": true,
+            "raw_sha256": "986eb4c212390ecabe663bec14faf77213c82932063411b019948b9b72e4d07f"
+          },
+          "tier1_hard_traps_v2_opaque.json": {
+            "cases": 24,
+            "label_correlated_ids": {},
+            "acceptable_suffixes": {
+              "ae98a35dd56c": 1,
+              "51951609b808": 1,
+              "352f75ab6515": 1,
+              "dc280994a6b8": 1,
+              "e74158ef4f88": 1,
+              "5b6f5a135418": 1,
+              "3183cbc25fdb": 1,
+              "c1b6a0ecb8b7": 1,
+              "d790be12800a": 1,
+              "954778a1f339": 1,
+              "ddeab648ec32": 1,
+              "70f259e219a6": 1
+            },
+            "any_sphere_overlap": {
+              "share_disjoint": 9,
+              "isolate_overlap": 12,
+              "share_overlap": 3
+            },
+            "matched_event_sets": 12,
+            "canonical_sha256": "152a6e0bbbda0b65cebc76200398475a54328c503d52487cce09b21102f1c9de",
+            "manifested": false,
+            "raw_sha256": "7025974659c3890287490c858511aa00ca05983d0e9e3e6b46001838cce1519d",
+            "id_only_revision": true
+          }
+        }
+      }
+    }
+  },
+  "summary": "Read-only differential audit vs Codex HEAD 371a694 (28351b3->HEAD=14 commits, unmodified=True): Graph active parity 0/12 (Codex enforces scope-match on SUPERSEDES, non-empty conditions on IMPROVES_ON, and rejects cycles); Composite oracle 10/10; Compression propose 3/8 on Tier 2 clean logs; Vault FTS5+receipt+preflight verified.",
+  "repro_cmd": "python3 -m experiments.antigravity.exp_i_codex_audit"
+}

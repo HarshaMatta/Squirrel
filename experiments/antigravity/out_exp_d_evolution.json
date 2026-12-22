@@ -1,0 +1,16 @@
+{
+  "passed": "10/11",
+  "checks": {
+    "t3_12_single_hop_drops_v3": false,
+    "t3_12_transitive_drops_v3": true,
+    "anti_prop_branch_barrier": true,
+    "anti_prop_unverified_barrier": true,
+    "cycle_detected_and_preserved": true,
+    "rollback_restores_v1": true,
+    "evidence_invalidation_unconfirmed": true,
+    "temporal_window_filter": true,
+    "duplicate_reconciliation": true,
+    "promotion_and_3strike_demotion": true,
+    "conditional_supersession_keeps_legacy": true
+  }
+}

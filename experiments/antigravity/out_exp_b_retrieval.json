@@ -1,0 +1,234 @@
+{
+  "label_id_leak_exploit": {
+    "dev": {
+      "share_recall": 0.4,
+      "boundary": 1.0
+    },
+    "expanded": {
+      "share_recall": 0.39285714285714285,
+      "boundary": 1.0
+    },
+    "hard_traps": {
+      "share_recall": 0.3333333333333333,
+      "boundary": 1.0
+    }
+  },
+  "any_hit_hard_target_r75_b90": [],
+  "methods": {
+    "RawBM25": {
+      "expanded_best_bal": {
+        "t": 2.0,
+        "recall": 0.607,
+        "boundary": 0.893
+      },
+      "hard_traps_best_bal": {
+        "t": 5.0,
+        "recall": 1.0,
+        "boundary": 0.333
+      },
+      "hard_pareto": [
+        {
+          "t": 5.0,
+          "recall": 1.0,
+          "boundary": 0.333
+        }
+      ]
+    },
+    "SizeAwareBM25": {
+      "expanded_best_bal": {
+        "t": 1.3,
+        "recall": 0.607,
+        "boundary": 0.893
+      },
+      "hard_traps_best_bal": {
+        "t": 2.5,
+        "recall": 1.0,
+        "boundary": 0.083
+      },
+      "hard_pareto": [
+        {
+          "t": 2.5,
+          "recall": 1.0,
+          "boundary": 0.083
+        }
+      ]
+    },
+    "QueryCov": {
+      "expanded_best_bal": {
+        "t": 0.15,
+        "recall": 0.75,
+        "boundary": 0.714
+      },
+      "hard_traps_best_bal": {
+        "t": 0.6,
+        "recall": 1.0,
+        "boundary": 0.833
+      },
+      "hard_pareto": [
+        {
+          "t": 0.6,
+          "recall": 1.0,
+          "boundary": 0.833
+        }
+      ]
+    },
+    "DocCov": {
+      "expanded_best_bal": {
+        "t": 0.15,
+        "recall": 0.607,
+        "boundary": 0.714
+      },
+      "hard_traps_best_bal": {
+        "t": 0.4,
+        "recall": 1.0,
+        "boundary": 0.167
+      },
+      "hard_pareto": [
+        {
+          "t": 0.4,
+          "recall": 1.0,
+          "boundary": 0.167
+        }
+      ]
+    },
+    "CharNgramRRF": {
+      "expanded_best_bal": {
+        "t": 0.32,
+        "recall": 0.75,
+        "boundary": 0.25
+      },
+      "hard_traps_best_bal": {
+        "t": 0.34,
+        "recall": 0.0,
+        "boundary": 1.0
+      },
+      "hard_pareto": [
+        {
+          "t": 0.34,
+          "recall": 0.0,
+          "boundary": 1.0
+        },
+        {
+          "t": 0.25,
+          "recall": 1.0,
+          "boundary": 0.0
+        }
+      ]
+    },
+    "EntropyWeightedCov": {
+      "expanded_best_bal": {
+        "t": 0.15,
+        "recall": 0.679,
+        "boundary": 0.714
+      },
+      "hard_traps_best_bal": {
+        "t": 0.4,
+        "recall": 1.0,
+        "boundary": 0.167
+      },
+      "hard_pareto": [
+        {
+          "t": 0.4,
+          "recall": 1.0,
+          "boundary": 0.167
+        }
+      ]
+    },
+    "HybridCovMargin": {
+      "expanded_best_bal": {
+        "t": 0.15,
+        "recall": 0.679,
+        "boundary": 0.714
+      },
+      "hard_traps_best_bal": {
+        "t": 0.05,
+        "recall": 1.0,
+        "boundary": 0.0
+      },
+      "hard_pareto": [
+        {
+          "t": 0.05,
+          "recall": 1.0,
+          "boundary": 0.0
+        }
+      ]
+    },
+    "QualifierGatedCov": {
+      "expanded_best_bal": {
+        "t": 0.15,
+        "recall": 0.75,
+        "boundary": 0.75
+      },
+      "hard_traps_best_bal": {
+        "t": 0.5,
+        "recall": 1.0,
+        "boundary": 0.583
+      },
+      "hard_pareto": [
+        {
+          "t": 0.5,
+          "recall": 1.0,
+          "boundary": 0.583
+        }
+      ]
+    }
+  },
+  "distractor_stability_0_vs_1600": {
+    "RawBM25": {
+      "t": 2.0,
+      "b_at_0": 0.893,
+      "b_at_1600": 0.0,
+      "b_delta": -0.893,
+      "r_at_1600": 0.821
+    },
+    "SizeAwareBM25": {
+      "t": 1.3,
+      "b_at_0": 0.893,
+      "b_at_1600": 0.714,
+      "b_delta": -0.179,
+      "r_at_1600": 0.643
+    },
+    "QueryCov": {
+      "t": 0.15,
+      "b_at_0": 0.714,
+      "b_at_1600": 0.536,
+      "b_delta": -0.179,
+      "r_at_1600": 0.75
+    },
+    "DocCov": {
+      "t": 0.15,
+      "b_at_0": 0.714,
+      "b_at_1600": 0.679,
+      "b_delta": -0.036,
+      "r_at_1600": 0.607
+    },
+    "CharNgramRRF": {
+      "t": 0.32,
+      "b_at_0": 0.25,
+      "b_at_1600": 0.679,
+      "b_delta": 0.429,
+      "r_at_1600": 0.643
+    },
+    "EntropyWeightedCov": {
+      "t": 0.15,
+      "b_at_0": 0.714,
+      "b_at_1600": 0.857,
+      "b_delta": 0.143,
+      "r_at_1600": 0.536
+    },
+    "HybridCovMargin": {
+      "t": 0.15,
+      "b_at_0": 0.714,
+      "b_at_1600": 0.714,
+      "b_delta": 0.0,
+      "r_at_1600": 0.607
+    },
+    "QualifierGatedCov": {
+      "t": 0.15,
+      "b_at_0": 0.75,
+      "b_at_1600": 0.571,
+      "b_delta": -0.179,
+      "r_at_1600": 0.75
+    }
+  }
+}

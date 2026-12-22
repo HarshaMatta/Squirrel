@@ -1,0 +1,87 @@
+{
+  "FlatSearch": {
+    "passed": "1/10",
+    "rate": 0.1,
+    "checks": {
+      "atomic_lookup": true,
+      "supersession_drops_old": false,
+      "unverified_cannot_supersede": false,
+      "conditional_v1_preserved": false,
+      "transitive_chain_v3": false,
+      "branch_anti_propagation": false,
+      "rollback_restores_v1": false,
+      "temporal_expiration": false,
+      "evidence_invalidation": false,
+      "multi_hop_dependency": false
+    },
+    "complexity_note": "Lowest (0 metadata, 0 edges)"
+  },
+  "EventSourcedAppend": {
+    "passed": "4/10",
+    "rate": 0.4,
+    "checks": {
+      "atomic_lookup": true,
+      "supersession_drops_old": true,
+      "unverified_cannot_supersede": false,
+      "conditional_v1_preserved": false,
+      "transitive_chain_v3": false,
+      "branch_anti_propagation": false,
+      "rollback_restores_v1": true,
+      "temporal_expiration": true,
+      "evidence_invalidation": false,
+      "multi_hop_dependency": false
+    },
+    "complexity_note": "Low (timestamps + append-only)"
+  },
+  "TemporalKG": {
+    "passed": "7/10",
+    "rate": 0.7,
+    "checks": {
+      "atomic_lookup": true,
+      "supersession_drops_old": true,
+      "unverified_cannot_supersede": false,
+      "conditional_v1_preserved": true,
+      "transitive_chain_v3": true,
+      "branch_anti_propagation": false,
+      "rollback_restores_v1": true,
+      "temporal_expiration": true,
+      "evidence_invalidation": false,
+      "multi_hop_dependency": true
+    },
+    "complexity_note": "Medium (validity windows + typed expiry)"
+  },
+  "ReceiptFlatNoGraph": {
+    "passed": "7/10",
+    "rate": 0.7,
+    "checks": {
+      "atomic_lookup": true,
+      "supersession_drops_old": false,
+      "unverified_cannot_supersede": true,
+      "conditional_v1_preserved": true,
+      "transitive_chain_v3": false,
+      "branch_anti_propagation": true,
+      "rollback_restores_v1": true,
+      "temporal_expiration": true,
+      "evidence_invalidation": true,
+      "multi_hop_dependency": false
+    },
+    "complexity_note": "Low-Medium (receipts + hashes + dates, NO edges)"
+  },
+  "TypedLineageHybrid": {
+    "passed": "10/10",
+    "rate": 1.0,
+    "checks": {
+      "atomic_lookup": true,
+      "supersession_drops_old": true,
+      "unverified_cannot_supersede": true,
+      "conditional_v1_preserved": true,
+      "transitive_chain_v3": true,
+      "branch_anti_propagation": true,
+      "rollback_restores_v1": true,
+      "temporal_expiration": true,
+      "evidence_invalidation": true,
+      "multi_hop_dependency": true
+    },
+    "complexity_note": "Medium-High (receipts + hashes + dates + 5 typed edges)"
+  }
+}

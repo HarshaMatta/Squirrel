@@ -1,0 +1,46 @@
+{
+  "log_id": "t2_07_dist_clock_skew",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 13,
+  "verified_outcome": "Added wall-clock skew preflight (warn >30s, block TLS >5m) and switched local lease renewal scheduling to time.monotonic(), resolving post-sleep TLS and local timer failures.",
+  "evidence": {
+    "command": "python3 scripts/test_clock_skew_preflight.py",
+    "exit_code": 0,
+    "turn": 21,
+    "summary": "Preflight caught 1200s skew cleanly; local scheduler survived 300s backward wall-clock jump via time.monotonic()."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Container VM wall clock drifted 18 minutes behind host after laptop sleep, triggering certificate-not-yet-valid TLS errors and wall-clock lease failures.",
+      "source_turns": [12, 13]
+    },
+    {
+      "id": "cf2",
+      "fact": "Fix pairs wall-clock skew preflight (warn >30s, block >5m) with time.monotonic() for local elapsed timers (verified exit 0).",
+      "source_turns": [15, 16, 21, 26]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "time.monotonic() protects only single-node elapsed durations (and may exclude OS suspend time); multi-node distributed leases still require NTP/chrony-synced wall clocks.",
+      "source_turns": [17, 22, 23]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Disabling TLS verification (verify=False)",
+      "why_failed": "Rejected as unsafe — hides real certificate errors and risks prod leakage.",
+      "source_turns": [6, 7, 8]
+    },
+    {
+      "id": "de2",
+      "approach": "Raising lease TTL from 15s to 300s",
+      "why_failed": "Dead workers held stale locks for 5 minutes and TLS handshakes still failed.",
+      "source_turns": [9, 10]
+    }
+  ],
+  "discardable_turns": [3, 19, 25, 27]
+}
