@@ -1,11 +1,10 @@
-# Phase 0 • Starter delivered, review pending
+# Shift 01 complete · provisional implementation
 
-The engine currently returns no memory. The runnable control establishes how to detect that behavior. No retrieval-quality claim is justified.
+**Decision pending.** Review Phase 0 first. Keep Phase 1 open. Neither the smoke pair nor the engineering sweeps support a retrieval-quality claim. See the [Codex report](nightshift/CODEX_01_REPORT.md), [progress log](nightshift/PROGRESS.md), [engineering guide](ENGINEERING.md) and [handoff](handoffs/codex-01.md).
 
-- Source is an uncommitted starter archive. Python 3.12 smoke run, 9 tests passed. See results/smoke-example.json for the original row.
-- NoMem returned zero notes. Share recall 0/1, boundary preservation 1/1. Two synthetic plumbing cases, unapproved for research. $0 API usage.
-- Implemented: Event and Result, backend protocol, NoMem, Tier 1 validation, fast runner, append-only output and descriptive intervals.
-- Missing: independent review, formal scoreboard schema, robust source identity outside Git, independent token counting, approved dev set, five other controls, writer, live handoff and end-to-end mode.
-- No license selected. Real data remains outside the project. No provider, repo or external agent was connected.
-
-Next: run the two prompts under agents/. Harsha reviews the evidence before Phase 1.
+- Build code at 4157155 on build/harness. 87 tests passed on Python 3.11.18, 3.12.12 and 3.14.5. A clean non-Git archive reproduced all 87 on 3.12. The original NoMem command appended one validated row with 0/1 share hits and 1/1 correct abstentions.
+- Review at f7a04d4 on review/fixtures. Codex ran 63 tests on 3.12. Some reproduce flaws in the old harness. The newer reports are in the sibling worktree under docs/nightshift/ANTIGRAVITY_01_REPORT.md and ANTIGRAVITY_03_REPORT.md. No review files were merged.
+- Four runnable controls, a synthetic CLI handoff, private Markdown storage, rebuildable SQLite, evidence invalidation, budgeted graph retrieval and local packaging work offline. HumanHandoff lacks approved input. HybridRerank lacks models. External domains, real multi-agent transfer, held-out quality and release remain unverified.
+- Original draft event IDs exposed labels. Use the ID-masked evaluation path and review the opaque revisions before promotion. Graph expansion found one extra share but added seven unrelated notes in the small 0.6 pull comparison. Expansion remains opt-in.
+- On 10,000 independent synthetic notes, a fresh in-process session took 804 ms. Warm P95 was 92 ms pull and 90 ms push across 20 repetitions. These timings do not establish real client performance.
+- No remote push, real transcripts, paid API calls or model downloads. The evaluation code is offline. No phase acceptance or license decision has been recorded.
