@@ -18,3 +18,6 @@
 - 4adaff9, 3f38391, d4e2a5d. Local isolated archive test, robust resumed-row reconstruction, normalized paired task scorer. 60 tests total. Optional Ruff/Pyright executables absent.
 - Independent review work appeared separately on review/fixtures through 11fcf17 despite the rejected follow-up launch here. Ran 51 reviewer tests on Python 3.12. The local report and draft manifest supersede the earlier partial inventory. No merge or draft scoring by Codex.
 - 7f3964d, 54114eb, 973f7d8. All three Tier 1 canonical digests match. 100/100 cases encode class in event IDs. All 50 isolates overlap at least one event sphere. Masked comparison IDs, tracked micro precision and checked transitive version-specific improvements. 65 build tests passed. Recommend revising the draft ID convention before approval.
+
+- 7c9202c through 9d1d9ac. Added explicit evidence file binding, raw synthetic log proposals, command validation, POSIX append locks, human note inspection, and regressions for quoted credential fields and padded IDs. 74 tests.
+- 327664c. Initial counter charged one unit for 1,600 ASCII letters. Replaced with pinned research proxy (320 units). Cross-checked 1,000 seeded synthetic strings against the separate reviewer implementation. Retained results/units-v1 and results/units-v2 with incompatible units clearly separated. 75 tests passed.

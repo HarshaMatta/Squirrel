@@ -4,6 +4,18 @@
 
 Imagine Codex discovers why a legacy importer mangles accented names. Antigravity later gets a migration ticket. Squirel should surface the tested encoding fix in two lines, preserve its limits, and stay silent if the ticket asks about delimiters. If Antigravity improves the fix for a particular version, the older fix must still reach callers running the original version.
 
+## Local engineering build
+
+The original gate remains available. The build also includes model-free controls, a private Markdown vault, and synthetic graph checks. Results are provisional. Start with the [engineering guide](docs/ENGINEERING.md) and [shift report](docs/nightshift/CODEX_01_REPORT.md).
+
+```sh
+python3 -m unittest -v
+python3 -m eval.handoff
+python3 -m memengine --help
+```
+
+The handoff demo uses temporary synthetic data. The local vault CLI requires an explicit directory outside source repositories. Keep real transcripts and private credentials out of all experiments.
+
 ## First five minutes
 
 Open a terminal inside the extracted Squirel directory. Python 3.11+ is enough. Python 3.12 is the reference version.
@@ -21,9 +33,9 @@ uv run --offline python -m eval.runner --backend no_mem --tier 1 --mode fast
 
 Expect 0/1 useful notes found and 1/1 correct abstentions. Each run appends one local line to results/experiments.jsonl. These two synthetic cases exercise the wiring only. Nothing leaves the machine. No accounts, downloads, models or paid services are needed for the smoke test.
 
-## Start the two agents
+## Start the two agents on a fresh extraction
 
-Use two separate working copies. For a fresh extraction outside an existing repo, these optional commands create local branches after you review the staged files and have a Git identity configured.
+Skip Git initialization in an existing checkout. Use two separate working copies. For a fresh extraction outside an existing repo, these optional commands create local branches after you review the staged files and have a Git identity configured.
 
 ```sh
 git init -b main
