@@ -1,28 +1,28 @@
-# Antigravity Overnight Shift 01 — Progress Log
+# Antigravity Overnight Shift — Progress Log
 
 Branch: `review/fixtures` (worktree: `/Users/harsha/Harsha/Code/squirrel/Squirel-review`)
-Base HEAD at start of shift: `f867704` (`Preserve Antigravity Phase 0 audit probes and draft coverage unchanged`)
-Owned paths: `review/`, `research/`, `benchmarks/drafts/`, `benchmarks/tools/`, `tests/test_review_*.py`, `docs/handoffs/antigravity-*`, `docs/nightshift/ANTIGRAVITY_01_REPORT.md`
-Budget: `$0` incremental spend, no paid APIs, no model downloads, no real transcripts, no remote pushes.
+Base HEAD at start of Nightshift 03: `11fcf17` -> Wave 1 (`6827f24`) -> Wave 2 (`f7a04d4`) -> Wave 3 (this commit)
+Owned paths: `research/`, `review/`, `benchmarks/`, `experiments/antigravity/`, `tests/test_review_*`, `docs/nightshift/`, `docs/handoffs/antigravity-*`
+Budget: `$0` incremental spend, no paid APIs, no model downloads, no real transcripts, no remote pushes, Codex worktree `/Users/harsha/Harsha/Code/squirrel/Squirel` (`build/harness`, `371a694`) read-only/unmodified.
 
-## Queue Status
+## Nightshift 03 Status
 
-- [x] P0 — Independent evaluation audit (`tests/test_review_audit.py` 9/9, `tests/test_review_probes.py` 18/18, `tests/test_runner.py` 9/9 -> 36/36 passed; `review/REPORT.md` present)
-- [x] P1 — Foundational benchmark dataset (20 atomic Tier 1 dev pairs + 5 Tier 2 32–36 turn logs across SWE, scientific research, data analysis, math, PM)
-- [x] P2 — Expanded experimental dev bank (56 distinct cases / 28 pairs across 14 categories + Tier 3 & Tier 5 packs + `MANIFEST.json`)
-- [x] P3 — Benchmark engineering tools (`validate_fixtures.py`, `audit_quality.py`, `distractors.py`, `report.py`, `red_team.py`)
-- [x] P4 — External verification + `research/RESEARCH_REPORT.md`
-- [x] P5 — Red-team review + `review/RED_TEAM.md` + dataset self-critique & tightening (gold rotation + `"Which"` phrasing de-biasing)
-- [x] Phase 2 prototype — Compression evaluator + 3 deterministic compression strategies run on Tier 2 logs
-- [x] Phase 3 prototype — Ontology representation & relation ablation + traversal bake-off on Tier 3/5
-- [x] Phase 4 prototype — Abstention calibration, threshold sweep, cost-ratio analysis, distractor-sweep IDF collapse discovery, failure taxonomy
-- [x] Final deliverable — `docs/nightshift/ANTIGRAVITY_01_REPORT.md` (all 12 required sections)
+- [x] **Wave 1 (`6827f24`):** Tracks A–H initial prototypes & evaluations (`exp_a`–`exp_h`, `tier6_composite_v1`, `procedural_gen.py`, `squirel_offline_tok_v1`).
+- [x] **Wave 2 (`f7a04d4`):** Opaque IDs (`tier1_*_v2_opaque`), adversarial falsification (`A2`, `B2`, `E2`, `G2` RSS), `54/54` -> `63/63` tests, initial `ANTIGRAVITY_03_REPORT.md`.
+- [x] **Wave 3 (Gate 1 `72/72` PASS + 3-shard Gate 2 PASS):**
+  - `W3-0` `rigor_utils.py`: deterministic `sha256_obj`/`sha256_file`, `wilson_ci`, `mean_std_ci`, `paired_bootstrap_diff`, `record_experiment` (`ledger_path=None` default, `allow_nan=False`, dedup).
+  - `W3-1` `audit_quality.py` (`audit_label_id_correlation`, `audit_tier6_composite`) + `exp_i_codex_audit.py` + `docs/handoffs/antigravity-codex-diff.md` (read-only audit against Codex `371a694` incl. `4157155` & `0e9944d`).
+  - `W3-2` `exp_g3_fts_cte_lineage.py`: SQLite 3.54.1 FTS5 + pre-`LIMIT` tombstones + recursive-CTE lineage (`65/65` equivalence including comma/quote IDs & `applies_when` defaults, `0.419 ms` 100k cold-start, `157.67 MB` RSS, rollback & WAL verified).
+  - `W3-3` `tier6_composite_v2_opaque.json` (`n=30`) + `exp_f_tier6_scorer.py` (`26/30` `ContradictionAwareHybrid`, `atomic_invariant_holds=True` across 49 checks; `4/6` challenger, `0.083` Tier 1 hard-trap boundary honestly recorded).
+  - `W3-4` `exp_b3_calibration_rrf_cost.py` (`RRF_SizeAwareGate` rescues `0.1314 -> 0.7125` OOF F1; OOF asymmetric cost + temp scaling; L1 > L2 under tight budgets).
+  - `W3-5` `exp_a3_portfolio_traversal.py` (equal-budget portfolio `0.6448` vs `anti_hub` `0.7542` negative result) + `exp_e3_multiagent_forged_vocab.py` (3 attacks, `colluding_compromised` `0.017`, `AliasGlossaryBridge`, `ReceiptPlusFairReverifyQueue`).
+  - `W3-6` `tier2_logs_heldout_v1/` (unexposed freshly-authored in-tree dev split, NOT external held-out) + `exp_c2_condition_compression.py` (`1.000` explicit condition retention; `0.125` paraphrase / `4/4` smoke-trap challenger gaps) + `exp_d2_evolution_order.py` (`50/50` canonical invariance & rollback).
+  - `W3-7` `tests/test_review_wave3.py` (`9` tests -> `72/72` total suite passing).
+- [ ] **Wave 4+ (Next):** Mine Wave 3 failures (`hard_traps_v2` `0.083` boundary, `challenger` `ordered_evidence` `0/2`, `colluding_compromised` `0.017` / `cov=0.75` `0.085` false beliefs, `challenger_paraphrase_4` `0.125`, dynamic `anti_hub`->`sem` switch, unified SQLite engine with drift/corruption recovery).
 
 ## Recovery Checkpoints
-
-- `2026-12-22 00:02 EST`: Shift started from `f867704`.
-- `commit 2c9351b`: P1 foundational Tier 1/2 draft fixtures and P3 benchmark tools.
-- `commit c7fe296`: P2 expanded 56-case bank, Tier 3/5 packs, phrasing de-biasing, and manifest.
-- `commit 3992bf3`: Phase 2-4 research prototypes, P4 report, P5 red-team review, and 45/45 verification suite.
-- Final commit: `docs/nightshift/ANTIGRAVITY_01_REPORT.md` and completed `review/PROGRESS.md`.
-- `Nightshift 03` (`2026-12-22 00:14:32 -0500`): Completed Waves 1 & 2 (Tracks A–H, A2, B2, E2, G2, opaque v2 IDs, `tier6_composite_v1`, `procedural_gen.py`, pinned `squirel_offline_tok_v1`, `ANTIGRAVITY_03_REPORT.md`).
+- `2026-12-22 00:14 EST` (`05:14Z`): Nightshift 03 started (`11fcf17`).
+- `commit 1ba4ec0`: Wave 1 Tracks A–C.
+- `commit 6827f24`: Wave 1 Tracks D–H.
+- `commit f7a04d4`: Wave 2 + opaque v2 + RSS + report.
+- `2026-12-22 10:26Z`: Wave 3 Gate 1 (`72/72`) & Gate 2 (3 independent shards, post-fix) PASSED; Wave 3 ledger/report/commit landing now.

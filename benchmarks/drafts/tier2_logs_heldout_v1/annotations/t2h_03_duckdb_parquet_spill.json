@@ -1,0 +1,57 @@
+{
+  "log_id": "t2h_03_duckdb_parquet_spill",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 14,
+  "verified_outcome": "Moved DuckDB temp_directory from 1 GiB /tmp tmpfs to 200 GiB NVMe, capped memory_limit='10GB' with threads=4, and set preserve_insertion_order=false, completing the 36GB Parquet join-and-sort at 10.7 GiB peak RSS.",
+  "evidence": {
+    "command": "python3 scripts/verify_duckdb_spill.py --cgroup-limit 16G",
+    "exit_code": 0,
+    "turn": 23,
+    "summary": "Completed in 41s at 10.7 GiB peak RSS (22.4 GiB NVMe spill) with exact reference checksum match."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Two compounding causes triggered OOM: preserve_insertion_order=true buffered parallel row-order metadata in RAM, and /tmp was a 1 GiB in-memory tmpfs instead of disk-backed NVMe.",
+      "source_turns": [12, 13, 14]
+    },
+    {
+      "id": "cf2",
+      "fact": "Configuring memory_limit='10GB', threads=4, temp_directory='/nvme_scratch/duckdb_tmp', max_temp_directory_size='120GB', and preserve_insertion_order=false kept peak RSS at 10.7 GiB (exit 0).",
+      "source_turns": [19, 23]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "preserve_insertion_order=false is restricted to queries with explicit ORDER BY or order-independent outputs (do not use when callers depend on input file row order).",
+      "source_turns": [25]
+    },
+    {
+      "id": "cond2",
+      "condition": "Out-of-core spill breaks whenever temp_directory points to RAM-backed tmpfs or a disk smaller than ~2x intermediate state; 10GB memory_limit assumes no concurrent heavy process in the 16GB cgroup.",
+      "source_turns": [26, 27]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Suspecting Parquet row-group corruption",
+      "why_failed": "All row groups scanned cleanly (~64MB) with SELECT COUNT(*).",
+      "source_turns": [4, 5]
+    },
+    {
+      "id": "de2",
+      "approach": "Raising DuckDB threads to 16",
+      "why_failed": "Multiplied per-thread sort/hash buffers and triggered OOM 3x earlier.",
+      "source_turns": [6, 7, 8]
+    },
+    {
+      "id": "de3",
+      "approach": "Shrinking VARCHAR columns alone or disabling temp_directory",
+      "why_failed": "Column shrinking saved only 6% RSS (still OOM at 15.8GB); disabling temp_directory blocks out-of-core spill.",
+      "source_turns": [9, 10, 16, 17, 18]
+    }
+  ],
+  "discardable_turns": [3, 20, 31]
+}

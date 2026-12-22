@@ -1,0 +1,1608 @@
+{
+  "exp_id": "exp_f_tier6_scorer",
+  "track": "F",
+  "script": "experiments/antigravity/exp_f_tier6_scorer.py",
+  "utc": "2026-12-22T10:23:22Z",
+  "config": {
+    "budget_tokens": 160,
+    "tokenizer_id": "squirel_offline_tok_v1"
+  },
+  "config_sha256": "04595c6a0433e6b60763228502d5e417122de511cf3f336df978467d17c92057",
+  "dataset_hashes": {
+    "tier6_composite_v1": "b7646c95694a0c54c799bd18528894b54ce23b3ff8481077f05d29d624f67899",
+    "tier6_composite_v2_opaque": "67fd63e32afb7fdee0a08171888506a9f06b46dbb7e023233083d79e92a693f4",
+    "tier1_hard_traps_v2_opaque": "7025974659c3890287490c858511aa00ca05983d0e9e3e6b46001838cce1519d"
+  },
+  "metrics": {
+    "audits": {
+      "tier6_composite_v1": {
+        "benchmark_id": "squirel-tier6-composite-v1",
+        "n_cases": 10,
+        "n_notes": 23,
+        "globally_unique_note_ids": true,
+        "type_counts": {
+          "conditional_contradiction": 1,
+          "incomplete_knowledge": 1,
+          "less_is_more": 1,
+          "multi_note_AND": 1,
+          "multi_note_OR": 1,
+          "negative_evidence": 1,
+          "ordered_evidence": 1,
+          "partial_obsolescence": 1,
+          "similarity_abstention": 1,
+          "three_note_synthesis": 1
+        },
+        "safe_key_violations": [],
+        "leak_marker_hits": [
+          "t6_03_ordered_evidence",
+          "t6_04_negative_evidence",
+          "t6_07_partial_obsolescence",
+          "t6_08_incomplete_knowledge",
+          "t6_09_conditional_contradiction",
+          "t6_10_less_is_more"
+        ],
+        "text_leak_hits": [],
+        "v1_overlap_cases": [],
+        "v1_overlap_notes": [],
+        "id_abstention_mi_bits": 0.0,
+        "opaque_clean": false
+      },
+      "tier6_composite_v2_opaque": {
+        "benchmark_id": "squirel-tier6-composite-v2-opaque",
+        "n_cases": 30,
+        "n_notes": 83,
+        "globally_unique_note_ids": true,
+        "type_counts": {
+          "conditional_contradiction": 3,
+          "incomplete_knowledge": 3,
+          "less_is_more": 3,
+          "multi_note_AND": 3,
+          "multi_note_OR": 3,
+          "negative_evidence": 3,
+          "ordered_evidence": 3,
+          "partial_obsolescence": 3,
+          "similarity_abstention": 3,
+          "three_note_synthesis": 3
+        },
+        "safe_key_violations": [],
+        "leak_marker_hits": [],
+        "text_leak_hits": [],
+        "v1_overlap_cases": [],
+        "v1_overlap_notes": [],
+        "id_abstention_mi_bits": 0.3131,
+        "opaque_clean": true
+      }
+    },
+    "atomic_conflict_budgeting": {
+      "conditional_contradiction_cases": 6,
+      "budgets_tested": [
+        0,
+        20,
+        30,
+        45,
+        60,
+        90,
+        160
+      ],
+      "total_checks": 49,
+      "full_group_emissions": 12,
+      "clean_budget_omissions": 30,
+      "atomic_violations": [],
+      "atomic_invariant_holds": true
+    },
+    "benchmarks": {
+      "tier6_composite_v1": {
+        "NaiveLexical": {
+          "retriever": "NaiveLexical",
+          "overall": {
+            "hits": 4,
+            "total": 10,
+            "rate": 0.4,
+            "ci_low": 0.1682,
+            "ci_high": 0.6873
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "less_is_more": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "partial_obsolescence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "three_note_synthesis": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 2,
+            "forbidden note": 2,
+            "misapplied evidence": 1,
+            "missing or misordered evidence": 1,
+            "missing required evidence": 1
+          },
+          "avg_tokens_used": 38.8
+        },
+        "BM25": {
+          "retriever": "BM25",
+          "overall": {
+            "hits": 4,
+            "total": 10,
+            "rate": 0.4,
+            "ci_low": 0.1682,
+            "ci_high": 0.6873
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "incomplete_knowledge": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "less_is_more": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "partial_obsolescence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "three_note_synthesis": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 1,
+            "forbidden note": 1,
+            "missing or misordered evidence": 1,
+            "missing required evidence": 3
+          },
+          "avg_tokens_used": 15.8
+        },
+        "SizeAwareBM25": {
+          "retriever": "SizeAwareBM25",
+          "overall": {
+            "hits": 4,
+            "total": 10,
+            "rate": 0.4,
+            "ci_low": 0.1682,
+            "ci_high": 0.6873
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "less_is_more": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "partial_obsolescence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "three_note_synthesis": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 2,
+            "forbidden note": 1,
+            "missing or misordered evidence": 1,
+            "missing required evidence": 2
+          },
+          "avg_tokens_used": 26.1
+        },
+        "HybridCovMargin": {
+          "retriever": "HybridCovMargin",
+          "overall": {
+            "hits": 3,
+            "total": 10,
+            "rate": 0.3,
+            "ci_low": 0.1078,
+            "ci_high": 0.6032
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "less_is_more": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "partial_obsolescence": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            },
+            "three_note_synthesis": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 2,
+            "forbidden note": 1,
+            "misapplied evidence": 1,
+            "missing or misordered evidence": 1,
+            "missing required evidence": 3
+          },
+          "avg_tokens_used": 26.0
+        },
+        "ContradictionAwareHybrid": {
+          "retriever": "ContradictionAwareHybrid",
+          "overall": {
+            "hits": 9,
+            "total": 10,
+            "rate": 0.9,
+            "ci_low": 0.5958,
+            "ci_high": 0.9821
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "less_is_more": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "multi_note_AND": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "partial_obsolescence": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "similarity_abstention": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci_low": 0.2065,
+              "ci_high": 1.0
+            },
+            "three_note_synthesis": {
+              "hits": 0,
+              "total": 1,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.7935
+            }
+          },
+          "failure_reasons": {
+            "missing required evidence": 1
+          },
+          "avg_tokens_used": 38.7
+        }
+      },
+      "tier6_composite_v2_opaque": {
+        "NaiveLexical": {
+          "retriever": "NaiveLexical",
+          "overall": {
+            "hits": 8,
+            "total": 30,
+            "rate": 0.2667,
+            "ci_low": 0.1418,
+            "ci_high": 0.4445
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "less_is_more": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "multi_note_OR": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "negative_evidence": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "partial_obsolescence": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "three_note_synthesis": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 6,
+            "forbidden note": 7,
+            "misapplied evidence": 3,
+            "missing or misordered evidence": 3,
+            "missing required evidence": 5,
+            "no acceptable alternative": 2
+          },
+          "avg_tokens_used": 48.87
+        },
+        "BM25": {
+          "retriever": "BM25",
+          "overall": {
+            "hits": 14,
+            "total": 30,
+            "rate": 0.4667,
+            "ci_low": 0.3023,
+            "ci_high": 0.6386
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "less_is_more": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "multi_note_OR": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "partial_obsolescence": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "similarity_abstention": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "three_note_synthesis": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 3,
+            "forbidden note": 5,
+            "misapplied evidence": 1,
+            "missing or misordered evidence": 3,
+            "missing required evidence": 6
+          },
+          "avg_tokens_used": 40.77
+        },
+        "SizeAwareBM25": {
+          "retriever": "SizeAwareBM25",
+          "overall": {
+            "hits": 13,
+            "total": 30,
+            "rate": 0.4333,
+            "ci_low": 0.2738,
+            "ci_high": 0.608
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "less_is_more": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "multi_note_OR": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "partial_obsolescence": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "similarity_abstention": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "three_note_synthesis": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 4,
+            "forbidden note": 5,
+            "misapplied evidence": 1,
+            "missing or misordered evidence": 3,
+            "missing required evidence": 6
+          },
+          "avg_tokens_used": 42.3
+        },
+        "HybridCovMargin": {
+          "retriever": "HybridCovMargin",
+          "overall": {
+            "hits": 9,
+            "total": 30,
+            "rate": 0.3,
+            "ci_low": 0.1666,
+            "ci_high": 0.4788
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "less_is_more": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "multi_note_AND": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "multi_note_OR": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "negative_evidence": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "partial_obsolescence": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "similarity_abstention": {
+              "hits": 0,
+              "total": 3,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.5615
+            },
+            "three_note_synthesis": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 6,
+            "forbidden note": 4,
+            "misapplied evidence": 2,
+            "missing or misordered evidence": 3,
+            "missing required evidence": 6,
+            "no acceptable alternative": 2
+          },
+          "avg_tokens_used": 42.83
+        },
+        "ContradictionAwareHybrid": {
+          "retriever": "ContradictionAwareHybrid",
+          "overall": {
+            "hits": 26,
+            "total": 30,
+            "rate": 0.8667,
+            "ci_low": 0.7032,
+            "ci_high": 0.9469
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "incomplete_knowledge": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "less_is_more": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "multi_note_AND": {
+              "hits": 1,
+              "total": 3,
+              "rate": 0.3333,
+              "ci_low": 0.0615,
+              "ci_high": 0.7923
+            },
+            "multi_note_OR": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "partial_obsolescence": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            },
+            "similarity_abstention": {
+              "hits": 2,
+              "total": 3,
+              "rate": 0.6667,
+              "ci_low": 0.2077,
+              "ci_high": 0.9385
+            },
+            "three_note_synthesis": {
+              "hits": 3,
+              "total": 3,
+              "rate": 1.0,
+              "ci_low": 0.4385,
+              "ci_high": 1.0
+            }
+          },
+          "failure_reasons": {
+            "failed abstention": 1,
+            "forbidden note": 1,
+            "missing or misordered evidence": 1,
+            "missing required evidence": 1
+          },
+          "avg_tokens_used": 61.8
+        }
+      },
+      "challenger_stress_v1": {
+        "NaiveLexical": {
+          "retriever": "NaiveLexical",
+          "overall": {
+            "hits": 2,
+            "total": 6,
+            "rate": 0.3333,
+            "ci_low": 0.0968,
+            "ci_high": 0.7
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            }
+          },
+          "failure_reasons": {
+            "misapplied evidence": 2,
+            "missing or misordered evidence": 2
+          },
+          "avg_tokens_used": 51.5,
+          "cases": [
+            {
+              "id": "ch_01_paraphrased_conflict",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_02_paraphrased_conflict_standalone",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_03_subtle_polarity_no_cond_kw",
+              "kind": "negative_evidence",
+              "passed": false,
+              "reasons": [
+                "misapplied evidence"
+              ]
+            },
+            {
+              "id": "ch_04_subtle_do_not_use",
+              "kind": "negative_evidence",
+              "passed": false,
+              "reasons": [
+                "misapplied evidence"
+              ]
+            },
+            {
+              "id": "ch_05_inverted_sameday_ts",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            },
+            {
+              "id": "ch_06_inverted_sameday_ts_distractor",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            }
+          ]
+        },
+        "BM25": {
+          "retriever": "BM25",
+          "overall": {
+            "hits": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci_low": 0.1876,
+            "ci_high": 0.8124
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 2,
+              "rate": 0.5,
+              "ci_low": 0.0945,
+              "ci_high": 0.9055
+            },
+            "negative_evidence": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            }
+          },
+          "failure_reasons": {
+            "missing or misordered evidence": 2,
+            "missing required evidence": 1
+          },
+          "avg_tokens_used": 39.33,
+          "cases": [
+            {
+              "id": "ch_01_paraphrased_conflict",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_02_paraphrased_conflict_standalone",
+              "kind": "conditional_contradiction",
+              "passed": false,
+              "reasons": [
+                "missing required evidence"
+              ]
+            },
+            {
+              "id": "ch_03_subtle_polarity_no_cond_kw",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_04_subtle_do_not_use",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_05_inverted_sameday_ts",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            },
+            {
+              "id": "ch_06_inverted_sameday_ts_distractor",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            }
+          ]
+        },
+        "SizeAwareBM25": {
+          "retriever": "SizeAwareBM25",
+          "overall": {
+            "hits": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci_low": 0.1876,
+            "ci_high": 0.8124
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 1,
+              "total": 2,
+              "rate": 0.5,
+              "ci_low": 0.0945,
+              "ci_high": 0.9055
+            },
+            "negative_evidence": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            }
+          },
+          "failure_reasons": {
+            "missing or misordered evidence": 2,
+            "missing required evidence": 1
+          },
+          "avg_tokens_used": 39.33,
+          "cases": [
+            {
+              "id": "ch_01_paraphrased_conflict",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_02_paraphrased_conflict_standalone",
+              "kind": "conditional_contradiction",
+              "passed": false,
+              "reasons": [
+                "missing required evidence"
+              ]
+            },
+            {
+              "id": "ch_03_subtle_polarity_no_cond_kw",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_04_subtle_do_not_use",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_05_inverted_sameday_ts",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            },
+            {
+              "id": "ch_06_inverted_sameday_ts_distractor",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            }
+          ]
+        },
+        "HybridCovMargin": {
+          "retriever": "HybridCovMargin",
+          "overall": {
+            "hits": 2,
+            "total": 6,
+            "rate": 0.3333,
+            "ci_low": 0.0968,
+            "ci_high": 0.7
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            }
+          },
+          "failure_reasons": {
+            "misapplied evidence": 2,
+            "missing or misordered evidence": 2
+          },
+          "avg_tokens_used": 51.5,
+          "cases": [
+            {
+              "id": "ch_01_paraphrased_conflict",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_02_paraphrased_conflict_standalone",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_03_subtle_polarity_no_cond_kw",
+              "kind": "negative_evidence",
+              "passed": false,
+              "reasons": [
+                "misapplied evidence"
+              ]
+            },
+            {
+              "id": "ch_04_subtle_do_not_use",
+              "kind": "negative_evidence",
+              "passed": false,
+              "reasons": [
+                "misapplied evidence"
+              ]
+            },
+            {
+              "id": "ch_05_inverted_sameday_ts",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            },
+            {
+              "id": "ch_06_inverted_sameday_ts_distractor",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            }
+          ]
+        },
+        "ContradictionAwareHybrid": {
+          "retriever": "ContradictionAwareHybrid",
+          "overall": {
+            "hits": 4,
+            "total": 6,
+            "rate": 0.6667,
+            "ci_low": 0.3,
+            "ci_high": 0.9032
+          },
+          "per_type": {
+            "conditional_contradiction": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "negative_evidence": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci_low": 0.3424,
+              "ci_high": 1.0
+            },
+            "ordered_evidence": {
+              "hits": 0,
+              "total": 2,
+              "rate": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.6576
+            }
+          },
+          "failure_reasons": {
+            "missing or misordered evidence": 2
+          },
+          "avg_tokens_used": 46.17,
+          "cases": [
+            {
+              "id": "ch_01_paraphrased_conflict",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_02_paraphrased_conflict_standalone",
+              "kind": "conditional_contradiction",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_03_subtle_polarity_no_cond_kw",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_04_subtle_do_not_use",
+              "kind": "negative_evidence",
+              "passed": true,
+              "reasons": []
+            },
+            {
+              "id": "ch_05_inverted_sameday_ts",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            },
+            {
+              "id": "ch_06_inverted_sameday_ts_distractor",
+              "kind": "ordered_evidence",
+              "passed": false,
+              "reasons": [
+                "missing or misordered evidence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "paired_bootstrap_vs_contradiction_aware": {
+      "tier6_composite_v1": {
+        "NaiveLexical": {
+          "n": 10,
+          "mean_diff": 0.5,
+          "ci95_low": 0.1,
+          "ci95_high": 0.8,
+          "wins": 6,
+          "ties": 3,
+          "losses": 1
+        },
+        "BM25": {
+          "n": 10,
+          "mean_diff": 0.5,
+          "ci95_low": 0.2,
+          "ci95_high": 0.8,
+          "wins": 5,
+          "ties": 5,
+          "losses": 0
+        },
+        "SizeAwareBM25": {
+          "n": 10,
+          "mean_diff": 0.5,
+          "ci95_low": 0.2,
+          "ci95_high": 0.8,
+          "wins": 5,
+          "ties": 5,
+          "losses": 0
+        },
+        "HybridCovMargin": {
+          "n": 10,
+          "mean_diff": 0.6,
+          "ci95_low": 0.3,
+          "ci95_high": 0.9,
+          "wins": 6,
+          "ties": 4,
+          "losses": 0
+        }
+      },
+      "tier6_composite_v2_opaque": {
+        "NaiveLexical": {
+          "n": 30,
+          "mean_diff": 0.6,
+          "ci95_low": 0.43333333333333335,
+          "ci95_high": 0.7666666666666667,
+          "wins": 18,
+          "ties": 12,
+          "losses": 0
+        },
+        "BM25": {
+          "n": 30,
+          "mean_diff": 0.4,
+          "ci95_low": 0.2,
+          "ci95_high": 0.5674999999999992,
+          "wins": 13,
+          "ties": 16,
+          "losses": 1
+        },
+        "SizeAwareBM25": {
+          "n": 30,
+          "mean_diff": 0.43333333333333335,
+          "ci95_low": 0.23333333333333334,
+          "ci95_high": 0.6,
+          "wins": 14,
+          "ties": 15,
+          "losses": 1
+        },
+        "HybridCovMargin": {
+          "n": 30,
+          "mean_diff": 0.5666666666666667,
+          "ci95_low": 0.4,
+          "ci95_high": 0.7333333333333333,
+          "wins": 17,
+          "ties": 13,
+          "losses": 0
+        }
+      },
+      "challenger_stress_v1": {
+        "NaiveLexical": {
+          "n": 6,
+          "mean_diff": 0.3333333333333333,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6666666666666666,
+          "wins": 2,
+          "ties": 4,
+          "losses": 0
+        },
+        "BM25": {
+          "n": 6,
+          "mean_diff": 0.16666666666666666,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0
+        },
+        "SizeAwareBM25": {
+          "n": 6,
+          "mean_diff": 0.16666666666666666,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0
+        },
+        "HybridCovMargin": {
+          "n": 6,
+          "mean_diff": 0.3333333333333333,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6666666666666666,
+          "wins": 2,
+          "ties": 4,
+          "losses": 0
+        }
+      }
+    },
+    "tier1_hard_traps_v2_opaque": {
+      "BM25": {
+        "retriever": "BM25",
+        "n_cases": 24,
+        "share_recall": {
+          "hits": 12,
+          "total": 12,
+          "rate": 1.0,
+          "ci_low": 0.7575,
+          "ci_high": 1.0
+        },
+        "boundary_preservation": {
+          "hits": 0,
+          "total": 12,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.2425
+        },
+        "total_extra_notes": 16,
+        "avg_tokens_used": 35.21
+      },
+      "SizeAwareBM25": {
+        "retriever": "SizeAwareBM25",
+        "n_cases": 24,
+        "share_recall": {
+          "hits": 12,
+          "total": 12,
+          "rate": 1.0,
+          "ci_low": 0.7575,
+          "ci_high": 1.0
+        },
+        "boundary_preservation": {
+          "hits": 0,
+          "total": 12,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.2425
+        },
+        "total_extra_notes": 16,
+        "avg_tokens_used": 35.21
+      },
+      "HybridCovMargin": {
+        "retriever": "HybridCovMargin",
+        "n_cases": 24,
+        "share_recall": {
+          "hits": 12,
+          "total": 12,
+          "rate": 1.0,
+          "ci_low": 0.7575,
+          "ci_high": 1.0
+        },
+        "boundary_preservation": {
+          "hits": 0,
+          "total": 12,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.2425
+        },
+        "total_extra_notes": 12,
+        "avg_tokens_used": 33.5
+      },
+      "ContradictionAwareHybrid": {
+        "retriever": "ContradictionAwareHybrid",
+        "n_cases": 24,
+        "share_recall": {
+          "hits": 11,
+          "total": 12,
+          "rate": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851
+        },
+        "boundary_preservation": {
+          "hits": 1,
+          "total": 12,
+          "rate": 0.0833,
+          "ci_low": 0.0149,
+          "ci_high": 0.3539
+        },
+        "total_extra_notes": 12,
+        "avg_tokens_used": 44.67
+      }
+    }
+  },
+  "summary": "Tier 6 v2-opaque (n=30): ContradictionAwareHybrid 26/30 (0.867) vs BM25 14/30, SizeAwareBM25 13/30, HybridCovMargin 9/30, NaiveLexical 8/30; v1 (n=10): 9/10; challenger (n=6): 4/6; tier1_hard_traps_v2_opaque: recall=0.917, boundary=0.083; atomic_conflict_invariant=True.",
+  "repro_cmd": "python3 -m experiments.antigravity.exp_f_tier6_scorer"
+}

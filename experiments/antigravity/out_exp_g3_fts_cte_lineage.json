@@ -1,0 +1,388 @@
+{
+  "exp_id": "N03-G3-FTS-CTE",
+  "track": "G",
+  "script": "experiments/antigravity/exp_g3_fts_cte_lineage.py",
+  "utc": "2026-12-22T10:23:12Z",
+  "config": {
+    "sqlite_version": "3.54.1",
+    "tombstone_sizes": [
+      10000,
+      100000
+    ],
+    "tombstone_churn_pct": {
+      "update": 5,
+      "delete": 5
+    },
+    "cte_edge_counts": [
+      10000,
+      100000
+    ],
+    "cte_n_queries": 100,
+    "wal_writer_ops": 50,
+    "wal_reader_queries": 100,
+    "rss_n_notes": 100000,
+    "rss_n_edges": 100000,
+    "seed": 42
+  },
+  "config_sha256": "af55f7f337a2ea24b364502d9cd2f4cd0e2db7257a208f5e902ada6c6d2744b6",
+  "dataset_hashes": {
+    "tier3_evolution_v2": "11e983956d366cbefeb0e604255e3215a490e8da4708a66cb4e48aebd03dbd6a",
+    "script_config": "af55f7f337a2ea24b364502d9cd2f4cd0e2db7257a208f5e902ada6c6d2744b6"
+  },
+  "metrics": {
+    "sqlite_version": "3.54.1",
+    "elapsed_s": 3.556,
+    "fts5_quoting_safety": {
+      "all_passed": true,
+      "cases": [
+        {
+          "query": "NOT",
+          "quoted": "\"NOT\"",
+          "hits": [
+            "q_0"
+          ],
+          "ok": true
+        },
+        {
+          "query": "AND OR NEAR",
+          "quoted": "\"AND\" OR \"OR\" OR \"NEAR\"",
+          "hits": [
+            "q_1"
+          ],
+          "ok": true
+        },
+        {
+          "query": "foo\"bar",
+          "quoted": "\"foo\"\"bar\"",
+          "hits": [
+            "q_2"
+          ],
+          "ok": true
+        },
+        {
+          "query": "utf-8-sig",
+          "quoted": "\"utf-8-sig\"",
+          "hits": [
+            "q_3"
+          ],
+          "ok": true
+        },
+        {
+          "query": "(a:b)* ^ ~",
+          "quoted": "\"(a:b)*\" OR \"^\" OR \"~\"",
+          "hits": [
+            "q_4"
+          ],
+          "ok": true
+        },
+        {
+          "query": "--- ???",
+          "quoted": "\"---\" OR \"???\"",
+          "hits": [],
+          "ok": true
+        },
+        {
+          "query": "",
+          "quoted": "",
+          "hits": [],
+          "ok": true
+        }
+      ]
+    },
+    "tombstone_vs_native_benchmark": {
+      "n_10000": {
+        "n_notes": 10000,
+        "n_updates": 500,
+        "n_deletes": 500,
+        "n_queries": 50,
+        "naive_post_limit_would_truncate": "50/50",
+        "fts5_native_delete": {
+          "build_ms": 40.223,
+          "inc_update_ms": 23.89,
+          "inc_delete_ms": 2.631,
+          "optimize_ms": 3.946,
+          "query_p50_ms": 0.1256,
+          "query_p95_ms": 0.136,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.12925174,
+            "std": 0.01372739336822991,
+            "ci95_low": 0.12642343599999997,
+            "ci95_high": 0.1333216675
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "tombstone_not_exists": {
+          "build_ms": 35.221,
+          "inc_update_ms": 23.524,
+          "inc_delete_ms": 0.235,
+          "optimize_ms": 4.291,
+          "query_p50_ms": 0.2862,
+          "query_p95_ms": 0.314,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.28891994,
+            "std": 0.00879080014795152,
+            "ci95_low": 0.28679405499999994,
+            "ci95_high": 0.2916408935
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "tombstone_left_join": {
+          "query_p50_ms": 0.2788,
+          "query_p95_ms": 0.3249,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.28442668,
+            "std": 0.01762051753559017,
+            "ci95_low": 0.28028970550000004,
+            "ci95_high": 0.28970466200000006
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "paired_diff_not_exists_minus_native_ms": {
+          "n": 50,
+          "mean_diff": 0.1596682,
+          "ci95_low": 0.1558256785,
+          "ci95_high": 0.16320478500000002,
+          "wins": 50,
+          "ties": 0,
+          "losses": 0
+        },
+        "paired_diff_left_join_minus_not_exists_ms": {
+          "n": 50,
+          "mean_diff": -0.004493260000000003,
+          "ci95_low": -0.009247367500000003,
+          "ci95_high": 0.0011611964999999939,
+          "wins": 5,
+          "ties": 0,
+          "losses": 45
+        }
+      },
+      "n_100000": {
+        "n_notes": 100000,
+        "n_updates": 5000,
+        "n_deletes": 5000,
+        "n_queries": 50,
+        "naive_post_limit_would_truncate": "50/50",
+        "fts5_native_delete": {
+          "build_ms": 402.077,
+          "inc_update_ms": 330.09,
+          "inc_delete_ms": 54.768,
+          "optimize_ms": 53.925,
+          "query_p50_ms": 0.1327,
+          "query_p95_ms": 0.1648,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.1388416,
+            "std": 0.025355009593967893,
+            "ci95_low": 0.133858799,
+            "ci95_high": 0.14613615400000002
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "tombstone_not_exists": {
+          "build_ms": 420.89,
+          "inc_update_ms": 335.034,
+          "inc_delete_ms": 2.029,
+          "optimize_ms": 55.717,
+          "query_p50_ms": 0.3145,
+          "query_p95_ms": 0.359,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.32113003999999995,
+            "std": 0.021113008565627134,
+            "ci95_low": 0.3162758115,
+            "ci95_high": 0.32763259850000004
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "tombstone_left_join": {
+          "query_p50_ms": 0.3074,
+          "query_p95_ms": 0.3278,
+          "query_stats": {
+            "n": 50,
+            "mean": 0.31034501999999997,
+            "std": 0.012826833242870518,
+            "ci95_low": 0.30734696250000004,
+            "ci95_high": 0.31388843650000003
+          },
+          "stale_leaks_topk": 0,
+          "topk_truncations": 0,
+          "needle_recall": "50/50"
+        },
+        "paired_diff_not_exists_minus_native_ms": {
+          "n": 50,
+          "mean_diff": 0.18228844,
+          "ci95_low": 0.17428033049999997,
+          "ci95_high": 0.190377991,
+          "wins": 50,
+          "ties": 0,
+          "losses": 0
+        },
+        "paired_diff_left_join_minus_not_exists_ms": {
+          "n": 50,
+          "mean_diff": -0.010785019999999996,
+          "ci95_low": -0.01728383549999999,
+          "ci95_high": -0.005230505999999997,
+          "wins": 9,
+          "ties": 0,
+          "losses": 41
+        }
+      }
+    },
+    "lineage_equivalence": {
+      "total_checks": 65,
+      "passed": 65,
+      "all_equivalent": true,
+      "mismatches": []
+    },
+    "cte_vs_py_bfs_benchmark": {
+      "e_10000": {
+        "edge_count": 10000,
+        "n_queries": 100,
+        "build_ms": 26.261,
+        "exact_equivalence": "100/100",
+        "cold_start_ms": {
+          "sqlite_cte_connect_plus_query": 0.286,
+          "py_bfs_connect_load_plus_query": 7.027,
+          "cold_match": true
+        },
+        "sqlite_cte_warm": {
+          "p50_ms": 0.0078,
+          "p95_ms": 0.0172,
+          "stats": {
+            "n": 100,
+            "mean": 0.00924411,
+            "std": 0.004496175694594982,
+            "ci95_low": 0.0083962975,
+            "ci95_high": 0.0101502655
+          }
+        },
+        "python_bfs_in_mem_warm": {
+          "p50_ms": 0.0015,
+          "p95_ms": 0.0043,
+          "stats": {
+            "n": 100,
+            "mean": 0.00203207,
+            "std": 0.0013277050242482859,
+            "ci95_low": 0.0017879380000000002,
+            "ci95_high": 0.00230385575
+          }
+        },
+        "paired_diff_sqlite_minus_py_ms": {
+          "n": 100,
+          "mean_diff": 0.00721204,
+          "ci95_low": 0.00659393025,
+          "ci95_high": 0.007854775750000001,
+          "wins": 100,
+          "ties": 0,
+          "losses": 0
+        }
+      },
+      "e_100000": {
+        "edge_count": 100000,
+        "n_queries": 100,
+        "build_ms": 344.843,
+        "exact_equivalence": "100/100",
+        "cold_start_ms": {
+          "sqlite_cte_connect_plus_query": 0.419,
+          "py_bfs_connect_load_plus_query": 97.745,
+          "cold_match": true
+        },
+        "sqlite_cte_warm": {
+          "p50_ms": 0.0103,
+          "p95_ms": 0.0213,
+          "stats": {
+            "n": 100,
+            "mean": 0.013052969999999999,
+            "std": 0.0068340228808853615,
+            "ci95_low": 0.011828125500000002,
+            "ci95_high": 0.01451586425
+          }
+        },
+        "python_bfs_in_mem_warm": {
+          "p50_ms": 0.0023,
+          "p95_ms": 0.0072,
+          "stats": {
+            "n": 100,
+            "mean": 0.0034704000000000002,
+            "std": 0.002597878392345212,
+            "ci95_low": 0.0029824907500000004,
+            "ci95_high": 0.003996718999999999
+          }
+        },
+        "paired_diff_sqlite_minus_py_ms": {
+          "n": 100,
+          "mean_diff": 0.00958257,
+          "ci95_low": 0.008651289500000001,
+          "ci95_high": 0.01077814575,
+          "wins": 100,
+          "ties": 0,
+          "losses": 0
+        }
+      }
+    },
+    "resilience_crash_rollback": {
+      "passed": true,
+      "exception_caught": true,
+      "notes_count": 2,
+      "fts_count": 2,
+      "edge_count": 0,
+      "old_token_hits": [
+        "n1"
+      ],
+      "aborted_token_hits": []
+    },
+    "resilience_wal_contention": {
+      "passed": true,
+      "writer": {
+        "ops": 50,
+        "errors": []
+      },
+      "reader": {
+        "queries": 100,
+        "total_hits": 1000,
+        "corrupt_reads": 0,
+        "errors": []
+      },
+      "final_notes": 60,
+      "final_fts": 60,
+      "final_tombstones": 22,
+      "post_run_tombstone_leaks": 0
+    },
+    "isolated_rss_100k": {
+      "sqlite_disk_100k": {
+        "mode": "sqlite_disk_100k",
+        "n_notes": 100000,
+        "n_edges": 100000,
+        "build_plus_optimize_ms": 358.75,
+        "db_mb": 35.102,
+        "sample_fts_hits": 5,
+        "sample_cte_closure_size": 13,
+        "os_peak_rss_mb": 157.672
+      },
+      "python_mem_100k": {
+        "mode": "python_mem_100k",
+        "n_notes": 100000,
+        "n_edges": 100000,
+        "build_ms": 136.38,
+        "vocab_size": 100004,
+        "sample_bfs_closure_size": 13,
+        "os_peak_rss_mb": 189.859
+      }
+    }
+  },
+  "summary": "SQLite 3.54.1 FTS5+CTE engine verified in 3.556s: lineage eq 65/65, 100k tombstone pre-LIMIT P50=0.3145ms (0 leaks, 0 truncations vs 50/50 naive post-LIMIT truncations), 100k-edge CTE warm P50=0.0103ms (100/100 BFS match), rollback=True, WAL contention=True, 100k+100k SQLite RSS=157.672MB.",
+  "repro_cmd": "python3 -m experiments.antigravity.exp_g3_fts_cte_lineage"
+}

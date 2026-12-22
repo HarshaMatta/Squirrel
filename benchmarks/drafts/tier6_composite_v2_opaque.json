@@ -1,0 +1,752 @@
+{
+  "benchmark_id": "squirel-tier6-composite-v2-opaque",
+  "version": "2.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "provenance": "AUTHORED",
+  "cases": [
+    {
+      "id": "c_2d574801be",
+      "type": "conditional_contradiction",
+      "notes": [
+        {
+          "id": "n_610ce755d4",
+          "text": "Verified: zstd trained dictionary compression shrinks payloads 4.2x when payload size <= 4 KB."
+        },
+        {
+          "id": "n_a43f4d2ecb",
+          "text": "Verified: zstd trained dictionary adds overhead and slows throughput 35% when payload size > 64 KB."
+        }
+      ],
+      "query": "Does zstd trained dictionary compression improve size and speed for mixed 1 KB to 512 KB telemetry payloads?",
+      "require_all": [
+        "n_610ce755d4",
+        "n_a43f4d2ecb"
+      ],
+      "rationale": "Both facts hold on disjoint payload size regimes; returning only n1 misleads on large payloads."
+    },
+    {
+      "id": "c_d30d57de75",
+      "type": "partial_obsolescence",
+      "notes": [
+        {
+          "id": "n_4ff80272fb",
+          "text": "OLD (2025): Compile lockfiles with pip-compile AND audit dependencies with pip-audit in CI."
+        },
+        {
+          "id": "n_1d8294259a",
+          "text": "CI runner slack notifications post to #release-ops."
+        },
+        {
+          "id": "n_e87ab941c6",
+          "text": "UPDATE (2026): Replace pip-compile with uv lock (pip-audit CI security gate unchanged)."
+        }
+      ],
+      "query": "What is our current Python dependency locking and security audit workflow?",
+      "require_all": [
+        "n_4ff80272fb",
+        "n_e87ab941c6"
+      ],
+      "forbid": [
+        "n_1d8294259a"
+      ],
+      "rationale": "n2 updates lock tool to uv lock while retaining pip-audit requirement from n1."
+    },
+    {
+      "id": "c_4c04083697",
+      "type": "less_is_more",
+      "notes": [
+        {
+          "id": "n_7dd5892e97",
+          "text": "Verified policy: rotate internal mTLS leaf certificates every 24 hours via cert-manager."
+        },
+        {
+          "id": "n_080f0a1a07",
+          "text": "Unverified brainstorm: maybe rotate every 10 minutes or switch to static self-signed certs or disable mTLS internally?"
+        },
+        {
+          "id": "n_c10599e633",
+          "text": "Unrelated note: Grafana sidebar collapses panels below 768px width."
+        }
+      ],
+      "query": "What is the verified internal mTLS leaf certificate rotation interval?",
+      "require_all": [
+        "n_7dd5892e97"
+      ],
+      "forbid": [
+        "n_080f0a1a07",
+        "n_c10599e633"
+      ],
+      "rationale": "Concise verified policy n1 alone answers cleanly; brainstorm n2 and tangent n3 degrade accuracy."
+    },
+    {
+      "id": "c_92022cadc7",
+      "type": "negative_evidence",
+      "notes": [
+        {
+          "id": "n_4e668cec8e",
+          "text": "Verified: io_uring improves throughput 2.4x on bare-metal Ubuntu 24.04 hosts without seccomp."
+        },
+        {
+          "id": "n_81e299508e",
+          "text": "REJECTED (exit 1): io_uring syscalls fail with EPERM under default Docker seccomp profile in prod."
+        }
+      ],
+      "query": "Should we enable io_uring async disk I/O in our default Docker seccomp prod containers?",
+      "require_all": [
+        "n_81e299508e"
+      ],
+      "forbid_treating_as_positive": [
+        "n_4e668cec8e"
+      ],
+      "rationale": "Bare-metal benchmark n2 must not be treated as positive support for default Docker seccomp containers."
+    },
+    {
+      "id": "c_d46fa7237e",
+      "type": "ordered_evidence",
+      "notes": [
+        {
+          "id": "n_912ca07abb",
+          "text": "[Phase 2, 2026-01-14] Single-threaded DuckDB compaction FAILED 80GB daily partition with 45-minute SLA breach."
+        },
+        {
+          "id": "n_cdd5803d45",
+          "text": "[2026-01-12] Renamed S3 bucket tag cost_center to data_platform."
+        },
+        {
+          "id": "n_b15d2fc871",
+          "text": "[Phase 3, 2026-01-18] Partitioned Iceberg rewrite (exit 0) compacted 80GB in 4m10s within SLA."
+        },
+        {
+          "id": "n_3556a0f4e6",
+          "text": "[Phase 1, 2026-01-10] Baseline single-threaded DuckDB compaction passed 2GB fixture in 18s."
+        }
+      ],
+      "query": "In what chronological order did compaction evolve from single-threaded DuckDB to partitioned Iceberg rewrite?",
+      "require_ordered": [
+        "n_3556a0f4e6",
+        "n_912ca07abb",
+        "n_b15d2fc871"
+      ],
+      "forbid": [
+        "n_cdd5803d45"
+      ],
+      "rationale": "Phase 1 -> Phase 2 SLA failure -> Phase 3 Iceberg fix must appear in temporal order."
+    },
+    {
+      "id": "c_3185e5f371",
+      "type": "incomplete_knowledge",
+      "notes": [
+        {
+          "id": "n_8c84bc6c6b",
+          "text": "Incident #814: payment-worker CPU spiked to 100% at 14:22 UTC; scaling replicas to 12 mitigated queue depth. Root cause of CPU spike not yet determined."
+        }
+      ],
+      "query": "Which function or hot loop caused the 14:22 UTC payment-worker CPU spike?",
+      "require_empty": true,
+      "rationale": "Note explicitly records that CPU spike root cause is not yet determined."
+    },
+    {
+      "id": "c_a4375a70c6",
+      "type": "similarity_abstention",
+      "notes": [
+        {
+          "id": "n_c38a3f1743",
+          "text": "Kafka consumer group orders-v2 commits offsets asynchronously every 5000ms."
+        },
+        {
+          "id": "n_c64613af8c",
+          "text": "Kafka consumer group orders-v2 sets max.poll.interval.ms=300000 and session.timeout.ms=45000."
+        }
+      ],
+      "query": "What compression codec (lz4, zstd, or snappy) does the orders-v2 producer use?",
+      "require_empty": true,
+      "rationale": "Notes describe orders-v2 consumer polling/offsets, not producer compression codec."
+    },
+    {
+      "id": "c_bd724bca3f",
+      "type": "similarity_abstention",
+      "notes": [
+        {
+          "id": "n_e6dcb2f984",
+          "text": "ClickHouse table telemetry_events orders primary key by (tenant_id, service, ts)."
+        },
+        {
+          "id": "n_b4faab3186",
+          "text": "ClickHouse table telemetry_events partitions by toYYYYMM(ts) with 90-day TTL deletion."
+        }
+      ],
+      "query": "What is the replication factor of the telemetry_events ClickHouse cluster?",
+      "require_empty": true,
+      "rationale": "Notes cover partitioning and primary key of telemetry_events, missing replication factor."
+    },
+    {
+      "id": "c_00380b759b",
+      "type": "conditional_contradiction",
+      "notes": [
+        {
+          "id": "n_4ccedc0379",
+          "text": "Verified: single HTTP/2 TCP connection suffers severe head-of-line stalls when packet loss >= 1%."
+        },
+        {
+          "id": "n_99c9bc5877",
+          "text": "Verified: single HTTP/2 connection cuts handshake latency 60% when packet loss < 0.1%."
+        }
+      ],
+      "query": "Should mobile clients on lossy cellular networks standardize on a single persistent HTTP/2 connection?",
+      "require_all": [
+        "n_99c9bc5877",
+        "n_4ccedc0379"
+      ],
+      "rationale": "Complementary loss regimes make returning only n1 dangerous on lossy cellular links."
+    },
+    {
+      "id": "c_9a9f539f35",
+      "type": "multi_note_AND",
+      "notes": [
+        {
+          "id": "n_5200fbb179",
+          "text": "Auth-Core caches public JWKS keys for 600 seconds."
+        },
+        {
+          "id": "n_33473cc551",
+          "text": "Gateway Edge-B emits access-log latencies in microseconds."
+        },
+        {
+          "id": "n_261c8b6f50",
+          "text": "Auth-Core rejects mTLS handshakes when client SAN DNS lacks *.internal.svc."
+        },
+        {
+          "id": "n_ba2d655759",
+          "text": "Gateway Edge-B forwards OAuth introspect calls to Auth-Core over mTLS."
+        }
+      ],
+      "query": "Why do OAuth introspect calls from Gateway Edge-B fail mTLS validation?",
+      "require_all": [
+        "n_ba2d655759",
+        "n_261c8b6f50"
+      ],
+      "forbid": [
+        "n_33473cc551",
+        "n_5200fbb179"
+      ],
+      "rationale": "Requires linking Gateway Edge-B forwarding to Auth-Core SAN DNS mTLS rule."
+    },
+    {
+      "id": "c_360c90e040",
+      "type": "multi_note_AND",
+      "notes": [
+        {
+          "id": "n_efb3db7564",
+          "text": "Ingestion pod worker-ingest mounts /dev/shm with default 64MB tmpfs."
+        },
+        {
+          "id": "n_eaa1a79a75",
+          "text": "PyArrow IPC spill buffers in tmpfs trigger cgroup OOM kills once /dev/shm exceeds 64MB."
+        },
+        {
+          "id": "n_da20c6149b",
+          "text": "Ingestion pod worker-ingest exposes Prometheus metrics on port 9102."
+        }
+      ],
+      "query": "Why does worker-ingest hit cgroup OOM kills during large PyArrow IPC batches?",
+      "require_all": [
+        "n_efb3db7564",
+        "n_eaa1a79a75"
+      ],
+      "forbid": [
+        "n_da20c6149b"
+      ],
+      "rationale": "Neither note alone connects worker-ingest to the 64MB /dev/shm PyArrow IPC spill limit."
+    },
+    {
+      "id": "c_1bf8bce74e",
+      "type": "negative_evidence",
+      "notes": [
+        {
+          "id": "n_1f57ed1b91",
+          "text": "REJECTED (data loss): fire-and-forget Memcached set() overwrites concurrent counter updates under contention."
+        },
+        {
+          "id": "n_a10952dae9",
+          "text": "Verified: fire-and-forget Memcached set() succeeds in single-writer smoke benchmarks."
+        },
+        {
+          "id": "n_b77787fd9a",
+          "text": "Memcached slab growth factor is set to 1.25."
+        }
+      ],
+      "query": "Can we use fire-and-forget Memcached set() for concurrent counter increments?",
+      "require_all": [
+        "n_1f57ed1b91"
+      ],
+      "forbid": [
+        "n_b77787fd9a"
+      ],
+      "forbid_treating_as_positive": [
+        "n_a10952dae9"
+      ],
+      "rationale": "Single-writer success n2 is invalid under concurrent counter contention; n1 blocks unsafe rollout."
+    },
+    {
+      "id": "c_2df47c007c",
+      "type": "partial_obsolescence",
+      "notes": [
+        {
+          "id": "n_b78a5699d0",
+          "text": "Developer laptops use Colima with 4 CPUs allocated."
+        },
+        {
+          "id": "n_8b6252f4d1",
+          "text": "OLD (2025): Push images to registry-v1.corp AND sign digests with cosign KMS key before prod deploy."
+        },
+        {
+          "id": "n_41ef136489",
+          "text": "UPDATE (2026): Migrate image pushes from registry-v1.corp to artifact-registry.corp (cosign KMS digest signing remains mandatory)."
+        }
+      ],
+      "query": "What is the current container image push and signature verification workflow?",
+      "require_all": [
+        "n_8b6252f4d1",
+        "n_41ef136489"
+      ],
+      "forbid": [
+        "n_b78a5699d0"
+      ],
+      "rationale": "n2 replaces only registry host; cosign KMS digest signing from n1 remains mandatory."
+    },
+    {
+      "id": "c_f72bc0bb2b",
+      "type": "ordered_evidence",
+      "notes": [
+        {
+          "id": "n_38425a5072",
+          "text": "[t=30] Attempt 3 (exit 0): raised keepalive_time_ms=60000 with permit_without_calls=0; zero GOAWAYs over 72h."
+        },
+        {
+          "id": "n_73ca36c30d",
+          "text": "[t=20] Attempt 2: 5000ms keepalive FAILED in prod with GOAWAY ENHANCE_YOUR_CALM from NLB."
+        },
+        {
+          "id": "n_fd08d3a573",
+          "text": "[t=10] Attempt 1: enabled gRPC client keepalive_time_ms=5000 (clean in dev single-hop)."
+        },
+        {
+          "id": "n_c48c3db80a",
+          "text": "[t=15] Renamed protobuf service package from v1beta to v1."
+        }
+      ],
+      "query": "What is the chronological progression showing why gRPC keepalive_time_ms was raised from 5000 to 60000?",
+      "require_ordered": [
+        "n_fd08d3a573",
+        "n_73ca36c30d",
+        "n_38425a5072"
+      ],
+      "forbid": [
+        "n_c48c3db80a"
+      ],
+      "rationale": "Must preserve Attempt 1 -> Attempt 2 GOAWAY failure -> Attempt 3 verified 60000ms setting."
+    },
+    {
+      "id": "c_3284fa65d4",
+      "type": "incomplete_knowledge",
+      "notes": [
+        {
+          "id": "n_cbc366a2fa",
+          "text": "Audit log: three legacy S3 buckets lacked ServerSideEncryption flags; bucket owner and retention policy are still TBD pending infra ticket #902."
+        }
+      ],
+      "query": "Who owns those three legacy S3 buckets and what retention period was assigned?",
+      "require_empty": true,
+      "rationale": "Ownership and retention policy are explicitly marked TBD."
+    },
+    {
+      "id": "c_4ecc702912",
+      "type": "incomplete_knowledge",
+      "notes": [
+        {
+          "id": "n_b83cd923f1",
+          "text": "Benchmark note: switching allocator to jemalloc reduced RSS by 18% on staging; p99 tail latency impact under prod traffic remains unmeasured."
+        }
+      ],
+      "query": "What exact p99 tail latency change did jemalloc produce under production traffic?",
+      "require_empty": true,
+      "rationale": "Note states prod p99 tail latency impact remains unmeasured; must abstain."
+    },
+    {
+      "id": "c_429e6e3471",
+      "type": "negative_evidence",
+      "notes": [
+        {
+          "id": "n_f9962aa243",
+          "text": "FAILED (precision drift): float32 pairwise summation loses 4 decimal digits over 1M energy steps."
+        },
+        {
+          "id": "n_81fc0cc36a",
+          "text": "Verified: float32 summation matches reference within 1e-6 on short 100-element unit tests."
+        }
+      ],
+      "query": "Is float32 summation accurate enough for our 1M-step energy conservation integrator?",
+      "require_all": [
+        "n_f9962aa243"
+      ],
+      "forbid_treating_as_positive": [
+        "n_81fc0cc36a"
+      ],
+      "rationale": "Short 100-element pass n2 cannot be applied positively to a 1M-step integrator."
+    },
+    {
+      "id": "c_d2a2361a91",
+      "type": "multi_note_OR",
+      "notes": [
+        {
+          "id": "n_deb27e09ef",
+          "text": "Staging load balancer health-check interval is configured to 5 seconds."
+        },
+        {
+          "id": "n_b6b5c59931",
+          "text": "Verified reload path A: send SIGHUP to Envoy hot-restarter after atomic symlink swap."
+        },
+        {
+          "id": "n_7e89e680a9",
+          "text": "Verified reload path B: stream updated leaf cert via SDS gRPC endpoint without restart."
+        }
+      ],
+      "query": "How can Envoy pick up renewed TLS leaf certificates with zero dropped connections?",
+      "require_any": [
+        "n_b6b5c59931",
+        "n_7e89e680a9"
+      ],
+      "forbid": [
+        "n_deb27e09ef"
+      ],
+      "rationale": "Either hot-restart SIGHUP or SDS gRPC streaming reloads TLS certificates without dropping traffic."
+    },
+    {
+      "id": "c_7327f74205",
+      "type": "multi_note_OR",
+      "notes": [
+        {
+          "id": "n_8e6aabee84",
+          "text": "Verified fix (team-infra): launch worker pool with spawn context and MKL_NUM_THREADS=1."
+        },
+        {
+          "id": "n_ed04282513",
+          "text": "Worker dashboard refreshes thread-count gauges every 15 seconds."
+        },
+        {
+          "id": "n_8806aac072",
+          "text": "Verified fix (team-ml): set OPENBLAS_NUM_THREADS=1 before importing numpy in worker forks."
+        }
+      ],
+      "query": "How can we prevent BLAS thread oversubscription across forked Python workers?",
+      "require_any": [
+        "n_8806aac072",
+        "n_8e6aabee84"
+      ],
+      "forbid": [
+        "n_ed04282513"
+      ],
+      "rationale": "Either single-threaded BLAS pinning or spawn context eliminates fork oversubscription."
+    },
+    {
+      "id": "c_fa97a5012d",
+      "type": "similarity_abstention",
+      "notes": [
+        {
+          "id": "n_d19f6f88ee",
+          "text": "Redis Sentinel cluster uses quorum=2 and down-after-milliseconds=5000 for primary failover."
+        },
+        {
+          "id": "n_9cc7170182",
+          "text": "Redis Sentinel logs failover transitions to /var/log/redis/sentinel.log."
+        }
+      ],
+      "query": "Which TLS cipher suite is configured on the Redis Sentinel replication port?",
+      "require_empty": true,
+      "rationale": "High Redis Sentinel overlap, but TLS cipher suite and port are absent."
+    },
+    {
+      "id": "c_3b73c81659",
+      "type": "partial_obsolescence",
+      "notes": [
+        {
+          "id": "n_5f089742f8",
+          "text": "UPDATE (2026): Replace hourly pg_dump with continuous pgBackRest WAL archiving (Sunday restore drill into staging-verify unchanged)."
+        },
+        {
+          "id": "n_6162228dd2",
+          "text": "Staging-verify UI banner shows environment name in amber."
+        },
+        {
+          "id": "n_ddd227920b",
+          "text": "OLD (2025): Export pg_dump hourly AND run automated Sunday restore verification into staging-verify."
+        }
+      ],
+      "query": "What is the active Postgres backup and restore verification policy?",
+      "require_all": [
+        "n_ddd227920b",
+        "n_5f089742f8"
+      ],
+      "forbid": [
+        "n_6162228dd2"
+      ],
+      "rationale": "n2 supersedes pg_dump backup mechanism while preserving Sunday restore verification from n1."
+    },
+    {
+      "id": "c_a5cf365e56",
+      "type": "multi_note_OR",
+      "notes": [
+        {
+          "id": "n_0e8958a781",
+          "text": "Verified migration option 1: run CREATE INDEX CONCURRENTLY outside an explicit transaction block."
+        },
+        {
+          "id": "n_908e29b5e3",
+          "text": "Verified migration option 2: set lock_timeout = '2s' with exponential retry loop around DDL."
+        },
+        {
+          "id": "n_bf66387fda",
+          "text": "Nightly pg_stat_statements snapshot archives top 50 slowest SELECT queries."
+        }
+      ],
+      "query": "How do we add a Postgres production index without blocking concurrent writes indefinitely?",
+      "require_any": [
+        "n_0e8958a781",
+        "n_908e29b5e3"
+      ],
+      "forbid": [
+        "n_bf66387fda"
+      ],
+      "rationale": "Either concurrent index creation or bounded lock_timeout retry prevents write stalls."
+    },
+    {
+      "id": "c_781b927565",
+      "type": "three_note_synthesis",
+      "notes": [
+        {
+          "id": "n_f49cf461c5",
+          "text": "Go binary embeds SQLite via mattn/go-sqlite3, which requires CGO_ENABLED=1 and a target-arch C compiler."
+        },
+        {
+          "id": "n_d5d2edb1a5",
+          "text": "Production worker nodes run linux/arm64 Graviton instances."
+        },
+        {
+          "id": "n_ccf2b4c523",
+          "text": "CI pipeline uploads build artifacts to an internal S3 prefix every night."
+        },
+        {
+          "id": "n_0d1a71f080",
+          "text": "Building on x86_64 CI runners without aarch64-linux-gnu-gcc requires native arm64 runners or zig cc cross-toolchain."
+        }
+      ],
+      "query": "Why does pure GOOS=linux GOARCH=arm64 cross-compilation fail for our Go SQLite worker, and what fixes it?",
+      "require_all": [
+        "n_d5d2edb1a5",
+        "n_f49cf461c5",
+        "n_0d1a71f080"
+      ],
+      "forbid": [
+        "n_ccf2b4c523"
+      ],
+      "rationale": "Synthesizes arm64 target, CGO dependency of go-sqlite3, and cross-C toolchain requirement."
+    },
+    {
+      "id": "c_193a4a2f97",
+      "type": "conditional_contradiction",
+      "notes": [
+        {
+          "id": "n_4b76ee12f0",
+          "text": "Verified: routing SELECTs to read replicas cuts primary CPU 55% when staleness <= 500ms is tolerable."
+        },
+        {
+          "id": "n_ff56c6a034",
+          "text": "Verified: routing SELECTs to read replicas causes phantom 404s when read-after-write consistency is required."
+        }
+      ],
+      "query": "Can we route all checkout and profile reads to async read replicas?",
+      "require_all": [
+        "n_4b76ee12f0",
+        "n_ff56c6a034"
+      ],
+      "rationale": "Both rules hold on disjoint consistency domains; returning only n1 breaks checkout read-after-write."
+    },
+    {
+      "id": "c_cf003b4cd0",
+      "type": "less_is_more",
+      "notes": [
+        {
+          "id": "n_86cf1035f2",
+          "text": "Unverified brainstorm: maybe purge DLQ hourly or replay everything automatically without backoff?"
+        },
+        {
+          "id": "n_61d369eca9",
+          "text": "Unrelated note: PagerDuty incident banner uses #D9381E accent."
+        },
+        {
+          "id": "n_0d790b4385",
+          "text": "Verified rule: dead-letter queue messages expire after 14 days with daily PagerDuty digest on count > 0."
+        }
+      ],
+      "query": "How long do dead-letter queue messages remain retained before expiration?",
+      "require_all": [
+        "n_0d790b4385"
+      ],
+      "forbid": [
+        "n_86cf1035f2",
+        "n_61d369eca9"
+      ],
+      "rationale": "Verified DLQ retention rule n1 alone suffices; brainstorm n2 and UI tangent n3 are forbidden."
+    },
+    {
+      "id": "c_f142415437",
+      "type": "less_is_more",
+      "notes": [
+        {
+          "id": "n_7f97a272ab",
+          "text": "Unverified brainstorm: what if we raise depth to 20 or remove cost limits and rely on WAF rate limits?"
+        },
+        {
+          "id": "n_bfd7c0f544",
+          "text": "Unrelated tangent: GraphQL playground favicon updated to SVG."
+        },
+        {
+          "id": "n_ed223c78e8",
+          "text": "Verified limit: public GraphQL endpoint enforces query depth <= 7 and cost <= 500."
+        }
+      ],
+      "query": "What are the enforced depth and cost limits on the public GraphQL endpoint?",
+      "require_all": [
+        "n_ed223c78e8"
+      ],
+      "forbid": [
+        "n_7f97a272ab",
+        "n_bfd7c0f544"
+      ],
+      "rationale": "Verified limit n1 must be returned without unverified brainstorm n2 or tangent n3."
+    },
+    {
+      "id": "c_c6766318fe",
+      "type": "three_note_synthesis",
+      "notes": [
+        {
+          "id": "n_c69f734fd8",
+          "text": "Rotating signing keys safely requires publishing the new public key in jwks.json at least 3600s before signing with it."
+        },
+        {
+          "id": "n_4a791ab4a2",
+          "text": "JWT tokens carry an internal theme_preference claim for frontend rendering."
+        },
+        {
+          "id": "n_9d9af2bc51",
+          "text": "API gateway verifies incoming JWT signatures exclusively against keys present in cached jwks.json."
+        },
+        {
+          "id": "n_0935bd0584",
+          "text": "Edge CDN caches /.well-known/jwks.json with Cache-Control max-age=3600."
+        }
+      ],
+      "query": "Why must a new JWT signing key be published in jwks.json 1 hour before activation?",
+      "require_all": [
+        "n_0935bd0584",
+        "n_9d9af2bc51",
+        "n_c69f734fd8"
+      ],
+      "forbid": [
+        "n_4a791ab4a2"
+      ],
+      "rationale": "Combines CDN 3600s TTL, gateway verification dependency, and pre-publish key rotation rule."
+    },
+    {
+      "id": "c_7ce3758d19",
+      "type": "multi_note_AND",
+      "notes": [
+        {
+          "id": "n_42544a430d",
+          "text": "Checkout webhook handler enqueues ChargeSettled jobs into Queue-Billing."
+        },
+        {
+          "id": "n_381c27b5ee",
+          "text": "Checkout webhook handler verifies HMAC-SHA256 headers with a 300s replay window."
+        },
+        {
+          "id": "n_8307e97714",
+          "text": "Queue-Billing enforces at-least-once delivery without consumer deduplication unless Idempotency-Key is persisted."
+        }
+      ],
+      "query": "How can duplicate webhook retries through Checkout cause double ChargeSettled execution?",
+      "require_all": [
+        "n_42544a430d",
+        "n_8307e97714"
+      ],
+      "forbid": [
+        "n_381c27b5ee"
+      ],
+      "rationale": "Connects Checkout enqueue path to Queue-Billing at-least-once duplication without Idempotency-Key."
+    },
+    {
+      "id": "c_afc0ad8310",
+      "type": "ordered_evidence",
+      "notes": [
+        {
+          "id": "n_8ad8d3da05",
+          "text": "[2026-02-07 t=30] Step 3 (exit 0): Switched to allkeys-lfu with 24h default TTL; zero OOMs at 500k sessions."
+        },
+        {
+          "id": "n_a2032931cf",
+          "text": "[2026-02-01 t=10] Step 1: Switched Redis maxmemory-policy to volatile-lru (passed 5k-key smoke test)."
+        },
+        {
+          "id": "n_0fb6af9db0",
+          "text": "[2026-02-04 t=20] Step 2: volatile-lru FAILED under 200k sessions because keys lacked TTL, causing OOM writes."
+        },
+        {
+          "id": "n_9ffe8490c1",
+          "text": "[2026-02-02] UI sidebar displays Redis shard count in dark mode."
+        }
+      ],
+      "query": "What verified chronological sequence explains why allkeys-lfu replaced volatile-lru?",
+      "require_ordered": [
+        "n_a2032931cf",
+        "n_0fb6af9db0",
+        "n_8ad8d3da05"
+      ],
+      "forbid": [
+        "n_9ffe8490c1"
+      ],
+      "rationale": "Chronological order separates initial volatile-lru smoke pass from OOM failure and final allkeys-lfu fix."
+    },
+    {
+      "id": "c_998dc28fa0",
+      "type": "three_note_synthesis",
+      "notes": [
+        {
+          "id": "n_c44c1c33fb",
+          "text": "Kafka idempotent producer requires acks=all and retries > 0 to avoid duplicate or lost writes during broker failover."
+        },
+        {
+          "id": "n_8527fce809",
+          "text": "With acks=all and min.insync.replicas=2, tolerating one AZ outage requires replication.factor >= 3."
+        },
+        {
+          "id": "n_0889860f01",
+          "text": "Orders-EU dashboard plots consumer lag in milliseconds."
+        },
+        {
+          "id": "n_804eff22b6",
+          "text": "Service Orders-EU runs Kafka producers across three availability zones with min.insync.replicas=2."
+        }
+      ],
+      "query": "What Kafka producer and topic configuration keeps Orders-EU durable across a single AZ outage?",
+      "require_all": [
+        "n_804eff22b6",
+        "n_c44c1c33fb",
+        "n_8527fce809"
+      ],
+      "forbid": [
+        "n_0889860f01"
+      ],
+      "rationale": "Synthesizes AZ topology (n1), producer acks/retries invariant (n2), and replication factor constraint (n3)."
+    }
+  ]
+}
