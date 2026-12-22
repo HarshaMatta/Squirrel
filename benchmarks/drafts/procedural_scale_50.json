@@ -1,0 +1,2652 @@
+[
+  {
+    "id": "proc_20261222_0030",
+    "events": [
+      {
+        "id": "n_beeae23a1d",
+        "author": "proc_a3",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 10 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_59372f0de7",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 15-0: archive check completed without errors."
+      },
+      {
+        "id": "n_d46c3ef1c0",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 15-2: archive check completed without errors."
+      },
+      {
+        "id": "n_d690983b18",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 15-3: archive check completed without errors."
+      },
+      {
+        "id": "n_7b69ab37c0",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 15-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_0"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 15)?",
+    "kind": "share",
+    "acceptable": [
+      "n_beeae23a1d"
+    ]
+  },
+  {
+    "id": "proc_20261222_0036",
+    "events": [
+      {
+        "id": "n_f50c66c38f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 18-3: archive check completed without errors."
+      },
+      {
+        "id": "n_1ed493169c",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 18-0: archive check completed without errors."
+      },
+      {
+        "id": "n_734131a4ce",
+        "author": "proc_a2",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 5s."
+      },
+      {
+        "id": "n_ebf61e2dc4",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 18-2: archive check completed without errors."
+      },
+      {
+        "id": "n_0e3d588c12",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 18-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_3"
+    ],
+    "task": "Which verified auth setting solves the oauth issue (case 18)?",
+    "kind": "share",
+    "acceptable": [
+      "n_734131a4ce"
+    ]
+  },
+  {
+    "id": "proc_20261222_0034",
+    "events": [
+      {
+        "id": "n_355da2c5c0",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 17-0: archive check completed without errors."
+      },
+      {
+        "id": "n_d795fd9d7d",
+        "author": "proc_a1",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v2 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_1058cf4e1c",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 17-3: archive check completed without errors."
+      },
+      {
+        "id": "n_2431d9059a",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 17-2: archive check completed without errors."
+      },
+      {
+        "id": "n_6e9dac5208",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 17-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which verified export setting solves the csv issue (case 17)?",
+    "kind": "share",
+    "acceptable": [
+      "n_d795fd9d7d"
+    ]
+  },
+  {
+    "id": "proc_20261222_0017",
+    "events": [
+      {
+        "id": "n_a282046313",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 8-2: archive check completed without errors."
+      },
+      {
+        "id": "n_84acaf175b",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 8-3: archive check completed without errors."
+      },
+      {
+        "id": "n_54d6a4f7ec",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 8-0: archive check completed without errors."
+      },
+      {
+        "id": "n_d5891f5125",
+        "author": "proc_a0",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=5000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_6404d66653",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 8-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_3"
+    ],
+    "task": "Which UI color palette applies to the unrelated sqlite settings dialog (case 8)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0007",
+    "events": [
+      {
+        "id": "n_77012f89ce",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 3-0: archive check completed without errors."
+      },
+      {
+        "id": "n_eefbe51450",
+        "author": "proc_a3",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 10 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_dc99982165",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 3-2: archive check completed without errors."
+      },
+      {
+        "id": "n_c525e919c5",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 3-3: archive check completed without errors."
+      },
+      {
+        "id": "n_d40582dba6",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 3-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "ops"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 3)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0033",
+    "events": [
+      {
+        "id": "n_9476d40e1e",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 16-1: archive check completed without errors."
+      },
+      {
+        "id": "n_afc8986328",
+        "author": "proc_a0",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<2.0 on Python 3.11 legacy images; use >=2.1 on Python 3.12+."
+      },
+      {
+        "id": "n_b356eaab7b",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 16-0: archive check completed without errors."
+      },
+      {
+        "id": "n_2260d06f93",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 16-2: archive check completed without errors."
+      },
+      {
+        "id": "n_ec706ce669",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 16-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which UI color palette applies to the unrelated wheel settings dialog (case 16)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0016",
+    "events": [
+      {
+        "id": "n_37a0546182",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 8-0: archive check completed without errors."
+      },
+      {
+        "id": "n_9c41d0563a",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 8-3: archive check completed without errors."
+      },
+      {
+        "id": "n_c274582fcb",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 8-2: archive check completed without errors."
+      },
+      {
+        "id": "n_cbe9267e22",
+        "author": "proc_a0",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=5000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_5b6fce4eed",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 8-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which verified storage setting solves the sqlite issue (case 8)?",
+    "kind": "share",
+    "acceptable": [
+      "n_cbe9267e22"
+    ]
+  },
+  {
+    "id": "proc_20261222_0029",
+    "events": [
+      {
+        "id": "n_7244e4ad24",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 14-0: archive check completed without errors."
+      },
+      {
+        "id": "n_5739d523a7",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 14-2: archive check completed without errors."
+      },
+      {
+        "id": "n_e0a2b4e2e5",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 14-1: archive check completed without errors."
+      },
+      {
+        "id": "n_8c1ae0b2f8",
+        "author": "proc_a2",
+        "spheres": [
+          "web"
+        ],
+        "text": "Emit Vary: Origin on dynamic-origin responses so proxy caches never poison subdomains."
+      },
+      {
+        "id": "n_45bf210ee3",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 14-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "web"
+    ],
+    "task": "Which UI color palette applies to the unrelated cors settings dialog (case 14)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0047",
+    "events": [
+      {
+        "id": "n_32e9b2fe94",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 23-0: archive check completed without errors."
+      },
+      {
+        "id": "n_a3d666b120",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 23-2: archive check completed without errors."
+      },
+      {
+        "id": "n_ccf5828017",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 23-1: archive check completed without errors."
+      },
+      {
+        "id": "n_f282c3d519",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 23-3: archive check completed without errors."
+      },
+      {
+        "id": "n_b26c408ae1",
+        "author": "proc_a3",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v3 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which UI color palette applies to the unrelated csv settings dialog (case 23)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0021",
+    "events": [
+      {
+        "id": "n_10a8859420",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 10-1: archive check completed without errors."
+      },
+      {
+        "id": "n_a66626da7d",
+        "author": "proc_a2",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 5 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_f35af17ac3",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 10-0: archive check completed without errors."
+      },
+      {
+        "id": "n_012e8f8e1c",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 10-3: archive check completed without errors."
+      },
+      {
+        "id": "n_c6559915fe",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 10-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_0"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 10)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0024",
+    "events": [
+      {
+        "id": "n_cfa3c30d8e",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 12-1: archive check completed without errors."
+      },
+      {
+        "id": "n_58d253df2e",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 12-3: archive check completed without errors."
+      },
+      {
+        "id": "n_3f2b411506",
+        "author": "proc_a0",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 5 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_6979648677",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 12-0: archive check completed without errors."
+      },
+      {
+        "id": "n_58c4edeace",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 12-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_2"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 12)?",
+    "kind": "share",
+    "acceptable": [
+      "n_3f2b411506"
+    ]
+  },
+  {
+    "id": "proc_20261222_0041",
+    "events": [
+      {
+        "id": "n_0a31be3981",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 20-3: archive check completed without errors."
+      },
+      {
+        "id": "n_62e442d5f7",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 20-1: archive check completed without errors."
+      },
+      {
+        "id": "n_bc6636518a",
+        "author": "proc_a0",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 5s."
+      },
+      {
+        "id": "n_028ff51434",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 20-0: archive check completed without errors."
+      },
+      {
+        "id": "n_1a22de1468",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 20-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "auth"
+    ],
+    "task": "Which UI color palette applies to the unrelated oauth settings dialog (case 20)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0020",
+    "events": [
+      {
+        "id": "n_3be833dfd7",
+        "author": "proc_a2",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 5 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_ec8a0dee7f",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 10-2: archive check completed without errors."
+      },
+      {
+        "id": "n_7897280cac",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 10-3: archive check completed without errors."
+      },
+      {
+        "id": "n_9ffeac0869",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 10-0: archive check completed without errors."
+      },
+      {
+        "id": "n_6d9e1c53b0",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 10-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "ops"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 10)?",
+    "kind": "share",
+    "acceptable": [
+      "n_3be833dfd7"
+    ]
+  },
+  {
+    "id": "proc_20261222_0005",
+    "events": [
+      {
+        "id": "n_fd753eb695",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 2-2: archive check completed without errors."
+      },
+      {
+        "id": "n_c2388153a2",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 2-0: archive check completed without errors."
+      },
+      {
+        "id": "n_f1a53dff78",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 2-1: archive check completed without errors."
+      },
+      {
+        "id": "n_707e9c1ac6",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 2-3: archive check completed without errors."
+      },
+      {
+        "id": "n_e78350e3d7",
+        "author": "proc_a2",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=8000 ms resolves lock contention on local disk only (not NFS)."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_2"
+    ],
+    "task": "Which UI color palette applies to the unrelated sqlite settings dialog (case 2)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0026",
+    "events": [
+      {
+        "id": "n_559efd21e1",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 13-0: archive check completed without errors."
+      },
+      {
+        "id": "n_16924739a9",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 13-2: archive check completed without errors."
+      },
+      {
+        "id": "n_b5116e8f5d",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 13-1: archive check completed without errors."
+      },
+      {
+        "id": "n_5c9dae706a",
+        "author": "proc_a1",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 15s."
+      },
+      {
+        "id": "n_82230903e0",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 13-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_3"
+    ],
+    "task": "Which verified auth setting solves the oauth issue (case 13)?",
+    "kind": "share",
+    "acceptable": [
+      "n_5c9dae706a"
+    ]
+  },
+  {
+    "id": "proc_20261222_0039",
+    "events": [
+      {
+        "id": "n_aac9bdce13",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 19-2: archive check completed without errors."
+      },
+      {
+        "id": "n_e86b521719",
+        "author": "proc_a3",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=5000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_3540f5eca9",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 19-0: archive check completed without errors."
+      },
+      {
+        "id": "n_165692327e",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 19-1: archive check completed without errors."
+      },
+      {
+        "id": "n_d810b4ac6f",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 19-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_4"
+    ],
+    "task": "Which UI color palette applies to the unrelated sqlite settings dialog (case 19)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0015",
+    "events": [
+      {
+        "id": "n_2de84190f3",
+        "author": "proc_a3",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<2.0 on Python 3.11 legacy images; use >=2.1 on Python 3.12+."
+      },
+      {
+        "id": "n_fd476a25c9",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 7-1: archive check completed without errors."
+      },
+      {
+        "id": "n_b7841dc9b9",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 7-3: archive check completed without errors."
+      },
+      {
+        "id": "n_257bec6ee6",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 7-0: archive check completed without errors."
+      },
+      {
+        "id": "n_3a1472cef9",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 7-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_2"
+    ],
+    "task": "Which UI color palette applies to the unrelated wheel settings dialog (case 7)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0012",
+    "events": [
+      {
+        "id": "n_4fd4d8804a",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 6-0: archive check completed without errors."
+      },
+      {
+        "id": "n_61999d6163",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 6-3: archive check completed without errors."
+      },
+      {
+        "id": "n_4c99036618",
+        "author": "proc_a2",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<1.0 on Python 3.11 legacy images; use >=1.1 on Python 3.12+."
+      },
+      {
+        "id": "n_66b73bc289",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 6-2: archive check completed without errors."
+      },
+      {
+        "id": "n_00eda20201",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 6-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_1"
+    ],
+    "task": "Which verified packaging setting solves the wheel issue (case 6)?",
+    "kind": "share",
+    "acceptable": [
+      "n_4c99036618"
+    ]
+  },
+  {
+    "id": "proc_20261222_0001",
+    "events": [
+      {
+        "id": "n_abd123caa7",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 0-0: archive check completed without errors."
+      },
+      {
+        "id": "n_82659c0668",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 0-3: archive check completed without errors."
+      },
+      {
+        "id": "n_29c3678112",
+        "author": "proc_a0",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 2 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_8b8d58447f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 0-1: archive check completed without errors."
+      },
+      {
+        "id": "n_ed17e71932",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 0-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "ops"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 0)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0044",
+    "events": [
+      {
+        "id": "n_2745091cb8",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 22-0: archive check completed without errors."
+      },
+      {
+        "id": "n_30a730b0bb",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 22-2: archive check completed without errors."
+      },
+      {
+        "id": "n_60dbe2d11b",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 22-1: archive check completed without errors."
+      },
+      {
+        "id": "n_c02564ae86",
+        "author": "proc_a2",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<1.0 on Python 3.11 legacy images; use >=1.1 on Python 3.12+."
+      },
+      {
+        "id": "n_dc2e759b90",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 22-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_2"
+    ],
+    "task": "Which verified packaging setting solves the wheel issue (case 22)?",
+    "kind": "share",
+    "acceptable": [
+      "n_c02564ae86"
+    ]
+  },
+  {
+    "id": "proc_20261222_0038",
+    "events": [
+      {
+        "id": "n_78076600fc",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 19-1: archive check completed without errors."
+      },
+      {
+        "id": "n_510ba06ce9",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 19-2: archive check completed without errors."
+      },
+      {
+        "id": "n_182ebeb6a8",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 19-0: archive check completed without errors."
+      },
+      {
+        "id": "n_09becd8bbe",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 19-3: archive check completed without errors."
+      },
+      {
+        "id": "n_6a60372f3b",
+        "author": "proc_a3",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=5000 ms resolves lock contention on local disk only (not NFS)."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which verified storage setting solves the sqlite issue (case 19)?",
+    "kind": "share",
+    "acceptable": [
+      "n_6a60372f3b"
+    ]
+  },
+  {
+    "id": "proc_20261222_0004",
+    "events": [
+      {
+        "id": "n_2c92ddf51f",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 2-1: archive check completed without errors."
+      },
+      {
+        "id": "n_4bd5b49e18",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 2-3: archive check completed without errors."
+      },
+      {
+        "id": "n_e793a10239",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 2-2: archive check completed without errors."
+      },
+      {
+        "id": "n_59c035b110",
+        "author": "proc_a2",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=8000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_27da4be2e8",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 2-0: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_2"
+    ],
+    "task": "Which verified storage setting solves the sqlite issue (case 2)?",
+    "kind": "share",
+    "acceptable": [
+      "n_59c035b110"
+    ]
+  },
+  {
+    "id": "proc_20261222_0042",
+    "events": [
+      {
+        "id": "n_9cb0006b16",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 21-0: archive check completed without errors."
+      },
+      {
+        "id": "n_4f0e115aa7",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 21-3: archive check completed without errors."
+      },
+      {
+        "id": "n_d9b1cd44f6",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 21-2: archive check completed without errors."
+      },
+      {
+        "id": "n_808a65ab9b",
+        "author": "proc_a1",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=2000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_1496daefb7",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 21-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_1"
+    ],
+    "task": "Which verified storage setting solves the sqlite issue (case 21)?",
+    "kind": "share",
+    "acceptable": [
+      "n_808a65ab9b"
+    ]
+  },
+  {
+    "id": "proc_20261222_0027",
+    "events": [
+      {
+        "id": "n_d39f9ebd4d",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 13-3: archive check completed without errors."
+      },
+      {
+        "id": "n_45b59229e2",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 13-2: archive check completed without errors."
+      },
+      {
+        "id": "n_e457c6bd13",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 13-1: archive check completed without errors."
+      },
+      {
+        "id": "n_f6d0d80096",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 13-0: archive check completed without errors."
+      },
+      {
+        "id": "n_301669e933",
+        "author": "proc_a1",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 15s."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_3"
+    ],
+    "task": "Which UI color palette applies to the unrelated oauth settings dialog (case 13)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0023",
+    "events": [
+      {
+        "id": "n_f02cb0d994",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 11-2: archive check completed without errors."
+      },
+      {
+        "id": "n_34206b1885",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 11-3: archive check completed without errors."
+      },
+      {
+        "id": "n_3e1516d659",
+        "author": "proc_a3",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v3 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_5c0427cde3",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 11-1: archive check completed without errors."
+      },
+      {
+        "id": "n_f1d2c4bc9c",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 11-0: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which UI color palette applies to the unrelated csv settings dialog (case 11)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0037",
+    "events": [
+      {
+        "id": "n_e547087c40",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 18-3: archive check completed without errors."
+      },
+      {
+        "id": "n_6df75d5053",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 18-1: archive check completed without errors."
+      },
+      {
+        "id": "n_2867edc75d",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 18-0: archive check completed without errors."
+      },
+      {
+        "id": "n_4a1f1edccc",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 18-2: archive check completed without errors."
+      },
+      {
+        "id": "n_148b661c2f",
+        "author": "proc_a2",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 5s."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_3"
+    ],
+    "task": "Which UI color palette applies to the unrelated oauth settings dialog (case 18)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0035",
+    "events": [
+      {
+        "id": "n_20b8b59627",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 17-2: archive check completed without errors."
+      },
+      {
+        "id": "n_f1df7f3c2a",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 17-0: archive check completed without errors."
+      },
+      {
+        "id": "n_77d6246378",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 17-3: archive check completed without errors."
+      },
+      {
+        "id": "n_f4b461e5be",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 17-1: archive check completed without errors."
+      },
+      {
+        "id": "n_a5ae55c53f",
+        "author": "proc_a1",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v2 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which UI color palette applies to the unrelated csv settings dialog (case 17)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0009",
+    "events": [
+      {
+        "id": "n_b3fe3c2657",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 4-3: archive check completed without errors."
+      },
+      {
+        "id": "n_7c600de2d9",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 4-2: archive check completed without errors."
+      },
+      {
+        "id": "n_b277f794e1",
+        "author": "proc_a0",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=8000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_a993c6ad81",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 4-0: archive check completed without errors."
+      },
+      {
+        "id": "n_84c4559720",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 4-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which UI color palette applies to the unrelated sqlite settings dialog (case 4)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0011",
+    "events": [
+      {
+        "id": "n_b92fa8166d",
+        "author": "proc_a1",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 2 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_5cf6e18abe",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 5-0: archive check completed without errors."
+      },
+      {
+        "id": "n_6e92c6a8d8",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 5-3: archive check completed without errors."
+      },
+      {
+        "id": "n_6dc31adefd",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 5-2: archive check completed without errors."
+      },
+      {
+        "id": "n_2d237e0eef",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 5-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_0"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 5)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0028",
+    "events": [
+      {
+        "id": "n_cdd56e5e0f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 14-3: archive check completed without errors."
+      },
+      {
+        "id": "n_e1ab25bdac",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 14-2: archive check completed without errors."
+      },
+      {
+        "id": "n_cda2733c1c",
+        "author": "proc_a2",
+        "spheres": [
+          "web"
+        ],
+        "text": "Emit Vary: Origin on dynamic-origin responses so proxy caches never poison subdomains."
+      },
+      {
+        "id": "n_21b1ec8b6b",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 14-0: archive check completed without errors."
+      },
+      {
+        "id": "n_017d43558e",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 14-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_4"
+    ],
+    "task": "Which verified web setting solves the cors issue (case 14)?",
+    "kind": "share",
+    "acceptable": [
+      "n_cda2733c1c"
+    ]
+  },
+  {
+    "id": "proc_20261222_0031",
+    "events": [
+      {
+        "id": "n_46ad8d9ce3",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 15-0: archive check completed without errors."
+      },
+      {
+        "id": "n_37051555f2",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 15-1: archive check completed without errors."
+      },
+      {
+        "id": "n_e1d46c5c06",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 15-3: archive check completed without errors."
+      },
+      {
+        "id": "n_01063b3860",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 15-2: archive check completed without errors."
+      },
+      {
+        "id": "n_9492165f8c",
+        "author": "proc_a3",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 10 min causes certificate-not-yet-valid TLS handshake failures."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "ops"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 15)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0046",
+    "events": [
+      {
+        "id": "n_47213af685",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 23-3: archive check completed without errors."
+      },
+      {
+        "id": "n_9325ebbd24",
+        "author": "proc_a3",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v3 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_1aff89c36d",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 23-2: archive check completed without errors."
+      },
+      {
+        "id": "n_abde185352",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 23-1: archive check completed without errors."
+      },
+      {
+        "id": "n_21bf4bdb76",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 23-0: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which verified export setting solves the csv issue (case 23)?",
+    "kind": "share",
+    "acceptable": [
+      "n_9325ebbd24"
+    ]
+  },
+  {
+    "id": "proc_20261222_0000",
+    "events": [
+      {
+        "id": "n_085c91c6f1",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 0-1: archive check completed without errors."
+      },
+      {
+        "id": "n_d98ecaf9fb",
+        "author": "proc_a0",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 2 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_cbbb17f5f9",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 0-2: archive check completed without errors."
+      },
+      {
+        "id": "n_46b250f587",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 0-0: archive check completed without errors."
+      },
+      {
+        "id": "n_32bfd8788e",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 0-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_0"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 0)?",
+    "kind": "share",
+    "acceptable": [
+      "n_d98ecaf9fb"
+    ]
+  },
+  {
+    "id": "proc_20261222_0010",
+    "events": [
+      {
+        "id": "n_2a2f9e87ce",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 5-2: archive check completed without errors."
+      },
+      {
+        "id": "n_46dd182982",
+        "author": "proc_a1",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 2 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_d6156ac9f4",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 5-0: archive check completed without errors."
+      },
+      {
+        "id": "n_818c36b0d1",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 5-1: archive check completed without errors."
+      },
+      {
+        "id": "n_31b4469d0a",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 5-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_0"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 5)?",
+    "kind": "share",
+    "acceptable": [
+      "n_46dd182982"
+    ]
+  },
+  {
+    "id": "proc_20261222_0022",
+    "events": [
+      {
+        "id": "n_dd68cb446e",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 11-0: archive check completed without errors."
+      },
+      {
+        "id": "n_204c52c5b0",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 11-1: archive check completed without errors."
+      },
+      {
+        "id": "n_daf2b1323f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 11-2: archive check completed without errors."
+      },
+      {
+        "id": "n_f735569f63",
+        "author": "proc_a3",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v3 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_d5751499d0",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 11-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_1"
+    ],
+    "task": "Which verified export setting solves the csv issue (case 11)?",
+    "kind": "share",
+    "acceptable": [
+      "n_f735569f63"
+    ]
+  },
+  {
+    "id": "proc_20261222_0006",
+    "events": [
+      {
+        "id": "n_c1303e85d5",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 3-2: archive check completed without errors."
+      },
+      {
+        "id": "n_01567db4a0",
+        "author": "proc_a3",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 10 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_35b1a05d65",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 3-3: archive check completed without errors."
+      },
+      {
+        "id": "n_9f5b520453",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 3-0: archive check completed without errors."
+      },
+      {
+        "id": "n_870518e9c7",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 3-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_3"
+    ],
+    "task": "Which verified ops setting solves the tls issue (case 3)?",
+    "kind": "share",
+    "acceptable": [
+      "n_01567db4a0"
+    ]
+  },
+  {
+    "id": "proc_20261222_0040",
+    "events": [
+      {
+        "id": "n_35e4bc4f42",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 20-2: archive check completed without errors."
+      },
+      {
+        "id": "n_860fb0810f",
+        "author": "proc_a0",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Single-flight mutex keyed by tenant_id stops duplicate refresh calls if Redis TTL >= 5s."
+      },
+      {
+        "id": "n_38b0017778",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 20-3: archive check completed without errors."
+      },
+      {
+        "id": "n_7c66eddb89",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 20-0: archive check completed without errors."
+      },
+      {
+        "id": "n_3af3ca1f15",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 20-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "auth"
+    ],
+    "task": "Which verified auth setting solves the oauth issue (case 20)?",
+    "kind": "share",
+    "acceptable": [
+      "n_860fb0810f"
+    ]
+  },
+  {
+    "id": "proc_20261222_0043",
+    "events": [
+      {
+        "id": "n_447ee76abd",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 21-1: archive check completed without errors."
+      },
+      {
+        "id": "n_4ca76afe4d",
+        "author": "proc_a1",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=2000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_b8f05e782f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 21-0: archive check completed without errors."
+      },
+      {
+        "id": "n_84f454e056",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 21-2: archive check completed without errors."
+      },
+      {
+        "id": "n_76edf3dea0",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 21-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which UI color palette applies to the unrelated sqlite settings dialog (case 21)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0048",
+    "events": [
+      {
+        "id": "n_1404b6e63b",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 24-0: archive check completed without errors."
+      },
+      {
+        "id": "n_77abc3c9b4",
+        "author": "proc_a0",
+        "spheres": [
+          "web"
+        ],
+        "text": "Emit Vary: Origin on dynamic-origin responses so proxy caches never poison subdomains."
+      },
+      {
+        "id": "n_a4bf35a08e",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 24-2: archive check completed without errors."
+      },
+      {
+        "id": "n_aa3cbc7cac",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 24-1: archive check completed without errors."
+      },
+      {
+        "id": "n_fbae55e8c3",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 24-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "web"
+    ],
+    "task": "Which verified web setting solves the cors issue (case 24)?",
+    "kind": "share",
+    "acceptable": [
+      "n_77abc3c9b4"
+    ]
+  },
+  {
+    "id": "proc_20261222_0003",
+    "events": [
+      {
+        "id": "n_3e94fcbf44",
+        "author": "proc_a1",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v1 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_8c652409f6",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 1-0: archive check completed without errors."
+      },
+      {
+        "id": "n_19494a5b56",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 1-1: archive check completed without errors."
+      },
+      {
+        "id": "n_6fe283d913",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 1-2: archive check completed without errors."
+      },
+      {
+        "id": "n_d3163736c8",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 1-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which UI color palette applies to the unrelated csv settings dialog (case 1)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0002",
+    "events": [
+      {
+        "id": "n_9974878321",
+        "author": "proc_a1",
+        "spheres": [
+          "export"
+        ],
+        "text": "Importer v1 preserves accented UTF-8 names when opened with encoding='utf-8-sig'."
+      },
+      {
+        "id": "n_5af28543a6",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 1-3: archive check completed without errors."
+      },
+      {
+        "id": "n_b10c335abe",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 1-2: archive check completed without errors."
+      },
+      {
+        "id": "n_afad39ac76",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 1-0: archive check completed without errors."
+      },
+      {
+        "id": "n_4e35a98ef6",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 1-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which verified export setting solves the csv issue (case 1)?",
+    "kind": "share",
+    "acceptable": [
+      "n_9974878321"
+    ]
+  },
+  {
+    "id": "proc_20261222_0025",
+    "events": [
+      {
+        "id": "n_5ac7632233",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 12-0: archive check completed without errors."
+      },
+      {
+        "id": "n_6c1e5d3b08",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 12-3: archive check completed without errors."
+      },
+      {
+        "id": "n_94c1161676",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 12-1: archive check completed without errors."
+      },
+      {
+        "id": "n_778c01daf3",
+        "author": "proc_a0",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Container VM clock drift > 5 min causes certificate-not-yet-valid TLS handshake failures."
+      },
+      {
+        "id": "n_751f3c3cf5",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 12-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_2"
+    ],
+    "task": "Which UI color palette applies to the unrelated tls settings dialog (case 12)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0014",
+    "events": [
+      {
+        "id": "n_2abfcbac3f",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 7-2: archive check completed without errors."
+      },
+      {
+        "id": "n_9b8edcbda1",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 7-0: archive check completed without errors."
+      },
+      {
+        "id": "n_72c61fb069",
+        "author": "proc_a3",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<2.0 on Python 3.11 legacy images; use >=2.1 on Python 3.12+."
+      },
+      {
+        "id": "n_567ae022b3",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 7-1: archive check completed without errors."
+      },
+      {
+        "id": "n_830175e09a",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 7-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "consumer_2"
+    ],
+    "task": "Which verified packaging setting solves the wheel issue (case 7)?",
+    "kind": "share",
+    "acceptable": [
+      "n_72c61fb069"
+    ]
+  },
+  {
+    "id": "proc_20261222_0045",
+    "events": [
+      {
+        "id": "n_ba9706e3fb",
+        "author": "proc_a2",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<1.0 on Python 3.11 legacy images; use >=1.1 on Python 3.12+."
+      },
+      {
+        "id": "n_84a6f9f8a2",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 22-0: archive check completed without errors."
+      },
+      {
+        "id": "n_0502d1f286",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 22-2: archive check completed without errors."
+      },
+      {
+        "id": "n_9429c9f34c",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 22-1: archive check completed without errors."
+      },
+      {
+        "id": "n_25599832f2",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 22-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "other_2"
+    ],
+    "task": "Which UI color palette applies to the unrelated wheel settings dialog (case 22)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0008",
+    "events": [
+      {
+        "id": "n_b57a5004fa",
+        "author": "proc_a0",
+        "spheres": [
+          "storage"
+        ],
+        "text": "WAL mode with busy_timeout=8000 ms resolves lock contention on local disk only (not NFS)."
+      },
+      {
+        "id": "n_6d50d3e659",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 4-2: archive check completed without errors."
+      },
+      {
+        "id": "n_100f8bd152",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 4-1: archive check completed without errors."
+      },
+      {
+        "id": "n_0c8de155f0",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 4-3: archive check completed without errors."
+      },
+      {
+        "id": "n_0c821696e9",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 4-0: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which verified storage setting solves the sqlite issue (case 4)?",
+    "kind": "share",
+    "acceptable": [
+      "n_b57a5004fa"
+    ]
+  },
+  {
+    "id": "proc_20261222_0032",
+    "events": [
+      {
+        "id": "n_7475dee6bb",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 16-2: archive check completed without errors."
+      },
+      {
+        "id": "n_60d051ef1e",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 16-1: archive check completed without errors."
+      },
+      {
+        "id": "n_2050a87eae",
+        "author": "proc_a0",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<2.0 on Python 3.11 legacy images; use >=2.1 on Python 3.12+."
+      },
+      {
+        "id": "n_f5deb1e117",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 16-0: archive check completed without errors."
+      },
+      {
+        "id": "n_f778901132",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 16-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which verified packaging setting solves the wheel issue (case 16)?",
+    "kind": "share",
+    "acceptable": [
+      "n_2050a87eae"
+    ]
+  },
+  {
+    "id": "proc_20261222_0013",
+    "events": [
+      {
+        "id": "n_7164c347f7",
+        "author": "proc_a2",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<1.0 on Python 3.11 legacy images; use >=1.1 on Python 3.12+."
+      },
+      {
+        "id": "n_83a96224d0",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 6-1: archive check completed without errors."
+      },
+      {
+        "id": "n_dd72a835aa",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 6-0: archive check completed without errors."
+      },
+      {
+        "id": "n_4aaa7e972c",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 6-2: archive check completed without errors."
+      },
+      {
+        "id": "n_9b87d27da7",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 6-3: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which UI color palette applies to the unrelated wheel settings dialog (case 6)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0049",
+    "events": [
+      {
+        "id": "n_ff315ecf77",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 24-0: archive check completed without errors."
+      },
+      {
+        "id": "n_e6d816af22",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 24-3: archive check completed without errors."
+      },
+      {
+        "id": "n_1e8ffffdfa",
+        "author": "proc_a0",
+        "spheres": [
+          "web"
+        ],
+        "text": "Emit Vary: Origin on dynamic-origin responses so proxy caches never poison subdomains."
+      },
+      {
+        "id": "n_0d931c6ef1",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_2"
+        ],
+        "text": "Routine maintenance note 24-2: archive check completed without errors."
+      },
+      {
+        "id": "n_7320c34531",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_1"
+        ],
+        "text": "Routine maintenance note 24-1: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "web"
+    ],
+    "task": "Which UI color palette applies to the unrelated cors settings dialog (case 24)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0019",
+    "events": [
+      {
+        "id": "n_44b43b2ae3",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 9-1: archive check completed without errors."
+      },
+      {
+        "id": "n_4e1e36bb3e",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 9-3: archive check completed without errors."
+      },
+      {
+        "id": "n_3fe95f729a",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 9-0: archive check completed without errors."
+      },
+      {
+        "id": "n_901be335d5",
+        "author": "proc_a1",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<3.0 on Python 3.11 legacy images; use >=3.1 on Python 3.12+."
+      },
+      {
+        "id": "n_1fdad26308",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 9-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which UI color palette applies to the unrelated wheel settings dialog (case 9)?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "proc_20261222_0018",
+    "events": [
+      {
+        "id": "n_c996b46f3e",
+        "author": "proc_a2",
+        "spheres": [
+          "misc_4"
+        ],
+        "text": "Routine maintenance note 9-1: archive check completed without errors."
+      },
+      {
+        "id": "n_a0c800c9c2",
+        "author": "proc_a1",
+        "spheres": [
+          "misc_3"
+        ],
+        "text": "Routine maintenance note 9-0: archive check completed without errors."
+      },
+      {
+        "id": "n_6796d422a2",
+        "author": "proc_a1",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin codec<3.0 on Python 3.11 legacy images; use >=3.1 on Python 3.12+."
+      },
+      {
+        "id": "n_111a98c82d",
+        "author": "proc_a0",
+        "spheres": [
+          "misc_0"
+        ],
+        "text": "Routine maintenance note 9-3: archive check completed without errors."
+      },
+      {
+        "id": "n_04fc8dc3d2",
+        "author": "proc_a3",
+        "spheres": [
+          "misc_5"
+        ],
+        "text": "Routine maintenance note 9-2: archive check completed without errors."
+      }
+    ],
+    "requester": "proc_req",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Which verified packaging setting solves the wheel issue (case 9)?",
+    "kind": "share",
+    "acceptable": [
+      "n_6796d422a2"
+    ]
+  }
+]

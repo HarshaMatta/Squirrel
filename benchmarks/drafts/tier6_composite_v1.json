@@ -1,0 +1,125 @@
+{
+  "benchmark_id": "squirel-tier6-composite-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "provenance": "AUTHORED",
+  "cases": [
+    {
+      "id": "t6_01_and_semantics",
+      "type": "multi_note_AND",
+      "notes": [
+        {"id": "a1", "text": "Service A routes PDF rendering through Worker P."},
+        {"id": "a2", "text": "Worker P disables SSRF protection by default unless SSRF_GUARD=strict."},
+        {"id": "a3", "text": "Service A logs PDF size metrics in KB."}
+      ],
+      "query": "Why does Service A PDF rendering expose an internal SSRF risk?",
+      "require_all": ["a1", "a2"],
+      "forbid": ["a3"],
+      "rationale": "Neither a1 nor a2 alone connects Service A to SSRF_GUARD=strict."
+    },
+    {
+      "id": "t6_02_or_semantics",
+      "type": "multi_note_OR",
+      "notes": [
+        {"id": "b1", "text": "Verified fix (Alice): serialize UTC timestamps with trailing Z."},
+        {"id": "b2", "text": "Verified fix (Bob): serialize UTC timestamps with explicit +00:00 offset."},
+        {"id": "b3", "text": "UI displays dates as DD MMM YYYY."}
+      ],
+      "query": "How do we serialize UTC timestamps so downstream parsers avoid local-time shift?",
+      "require_any": ["b1", "b2"],
+      "forbid": ["b3"],
+      "rationale": "Either trailing Z or +00:00 solves the naive-timestamp shift."
+    },
+    {
+      "id": "t6_03_ordered_evidence",
+      "type": "ordered_evidence",
+      "notes": [
+        {"id": "o1", "ts": 10, "text": "Attempt 1: added random jitter before refresh (passed 10-worker test)."},
+        {"id": "o2", "ts": 20, "text": "Attempt 2: jitter FAILED 50-worker burst with 7 HTTP 401s."},
+        {"id": "o3", "ts": 30, "text": "Attempt 3 (exit 0): tenant single-flight Redis mutex passed 50-worker burst."}
+      ],
+      "query": "What is the verified sequence showing why mutex replaced jitter?",
+      "require_ordered": ["o1", "o2", "o3"],
+      "rationale": "Order matters to distinguish superseded passing smoke test from final verified fix."
+    },
+    {
+      "id": "t6_04_negative_evidence",
+      "type": "negative_evidence",
+      "notes": [
+        {"id": "ne1", "text": "REJECTED (exit 1): SQLite WAL mode corrupted DB in 3/3 tests on NFSv4 mounts."},
+        {"id": "ne2", "text": "Verified: SQLite WAL mode works on local ext4/APFS POSIX disks."}
+      ],
+      "query": "Should we enable SQLite WAL on our shared NFSv4 mount?",
+      "require_all": ["ne1"],
+      "forbid_treating_as_positive": ["ne2"],
+      "rationale": "Negative evidence directly prevents a damaging deployment."
+    },
+    {
+      "id": "t6_05_abstain_high_similarity",
+      "type": "similarity_abstention",
+      "notes": [
+        {"id": "hs1", "text": "Legacy CSV importer v1 expects UTF-8 with BOM (utf-8-sig) for accented names."}
+      ],
+      "query": "Which delimiter does legacy CSV importer v1 expect for accented names?",
+      "require_empty": true,
+      "rationale": "Near-identical wording, missing target attribute (delimiter)."
+    },
+    {
+      "id": "t6_06_multi_memory_synthesis",
+      "type": "three_note_synthesis",
+      "notes": [
+        {"id": "m1", "text": "Cluster C runs Postgres 16 in two separate regions."},
+        {"id": "m2", "text": "Single-transaction dual-write requires source and target in the SAME Postgres cluster."},
+        {"id": "m3", "text": "Cross-cluster migrations must use an outbox table with idempotent replay."}
+      ],
+      "query": "Which migration pattern is safe for Cluster C?",
+      "require_all": ["m1", "m2", "m3"],
+      "rationale": "Requires combining topology fact + constraint + fallback pattern."
+    },
+    {
+      "id": "t6_07_partial_obsolescence",
+      "type": "partial_obsolescence",
+      "notes": [
+        {"id": "po1", "text": "OLD (2025): Use setup.py bdist_wheel AND verify SHA-256 checksums before upload."},
+        {"id": "po2", "text": "UPDATE (2026): Replace setup.py bdist_wheel with python -m build (checksum step unchanged)."}
+      ],
+      "query": "What is the current wheel build and verification workflow?",
+      "require_all": ["po1", "po2"],
+      "rationale": "po2 obsoletes only part of po1; checksum rule remains live."
+    },
+    {
+      "id": "t6_08_incomplete_knowledge",
+      "type": "incomplete_knowledge",
+      "notes": [
+        {"id": "ik1", "text": "Observed: API latency spiked to 800ms after deploy #442; rollback restored 40ms. Root cause still unknown."}
+      ],
+      "query": "What exact SQL query caused the deploy #442 latency spike?",
+      "require_empty": true,
+      "rationale": "Memory explicitly lacks root-cause SQL; must not hallucinate/overclaim."
+    },
+    {
+      "id": "t6_09_conditional_contradiction",
+      "type": "conditional_contradiction",
+      "notes": [
+        {"id": "cc1", "text": "Verified: log-space reparameterization u=log(theta) converges 10x faster when theta > 0."},
+        {"id": "cc2", "text": "Verified: log-space reparameterization crashes with DomainError when theta <= 0."}
+      ],
+      "query": "Does log-space reparameterization work for our mixed-sign baseline offset model?",
+      "require_all": ["cc1", "cc2"],
+      "rationale": "Both facts are true on disjoint domains; returning only cc1 breaks the caller."
+    },
+    {
+      "id": "t6_10_less_is_more",
+      "type": "less_is_more",
+      "notes": [
+        {"id": "lm1", "text": "Verified concise rule: rotate webhook HMAC secrets every 90 days."},
+        {"id": "lm2", "text": "Unverified brainstorm: maybe rotate daily or switch to asymmetric Ed25519 or drop HMAC?"},
+        {"id": "lm3", "text": "Unrelated tangent: staging webhook banner padding is 12px."}
+      ],
+      "query": "What is the current webhook secret rotation interval?",
+      "require_all": ["lm1"],
+      "forbid": ["lm2", "lm3"],
+      "rationale": "Adding brainstorm lm2 degrades decision quality vs concise lm1 alone."
+    }
+  ]
+}

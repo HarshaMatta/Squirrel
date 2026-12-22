@@ -1,13 +1,12 @@
 # Project Squirel — Running Research Findings (Nightshift 03)
 
-> Updated incrementally after each experiment. Distinguishes **measured results**, **negative results**, and **hypotheses**.
+> Updated incrementally. Distinguishes **measured results**, **negative results**, and **hypotheses**.
 
-## Prior Baseline (from Shifts 01–02, commit `11fcf17`)
-- `smoke.json` is gamed by `InvertedSphere` (`1/1` share, `1/1` boundary).
-- `RawBM25(t=2.0)` collapses boundary `0.857 → 0.000` under `+400..1600` distractor tokens; `HybridCovMargin(t=0.20)` held `0.571 / 0.786`.
-- `tier1_hard_traps_v1` (isolate Jaccard mean `0.358`) drove `BM25Latest(t=2.0)` to `12/12` share / `0/12` boundary.
-- Single-hop `IMPROVES_ON` check missed 2-hop descendant `n_csv_v3` on `t3_12_chain_v1_preserved`.
-- `StructuredPivot` cut dead-end leaks `9/22` (`KeywordReceipt`) → `2/22` on 8 Tier 2 logs (at cost of 1 CF and 1 condition turn).
-
-## Nightshift 03 Entries
-*(Appended below as experiments run.)*
+## Verified Discoveries (Nightshift 03)
+1. **Track A — Shift 02 `dfs_walker` 12/12 falsified:** Under 20 randomized seeds (shuffled edges, IDs, insertion order, equal budget=16), `dfs_walker` dropped from `100%` to **`35%`** on `branching_cyclic_60_5hop` (`62.5%` overall). Novel `anti_hub_best_first` won blind forward search (`80.0%`, `96/120`, `8.76` avg actions). `adaptive_frontier` hypothesis **rejected** (`44.2%`).
+2. **Track B — Hard-trap ceiling & ID-leak confirmed:** **0/8** model-free methods reached `recall >= 0.75` AND `boundary >= 0.90` on `tier1_hard_traps_v1`. `LabelIdLeakExploit` confirmed on draft event IDs (`s_e` vs `i_e` — Codex finding `973f7d8`). `SizeAwareBM25` (`BM25 / log(1+N)`) reduced distractor boundary drop from `-0.893` → `-0.179`; `HybridCovMargin` achieved **`delta = 0.000`** (`0.714 → 0.714`). Raw RRF scores **failed** as an abstention signal.
+3. **Track C — Deterministic compression ceiling:** On 75-turn noisy logs, `TailWindow(8)` collapsed to **`0.000` CF / `0/8` pivots / `0/8` evidence**. `HierarchicalL1L2` hit `8/8` pivot, `8/8` evidence, `0.818` CF, `0.692` condition, and **`1/22` unlabelled dead-end leak** (10× better than `KeywordReceipt`). All 5 structured regex methods stalled at `0.692` condition retention — confirming semantic condition extraction requires a richer writer/schema.
+4. **Track D — Transitive `IMPROVES_ON` bug fixed with barriers:** Transitive closure fixes `t3_12_chain_v1_preserved` while branch-tag and unverified-intermediate barriers prevent unwanted propagation. Cycles, rollback, evidence-hash invalidation, temporal expiry, dedup, and 3-strike demotion all verified (`10/10` target checks pass).
+5. **Track E — Majority vote fails at small scale:** At 5 agents, `MajorityVote` had **higher** false-belief share than `OpenUnverified` (`0.508` vs `0.393`). At 100 agents, `ReceiptGatedLineage` achieved **`98.1%` true adoption, `0.0%` false infection, `1.9%` abstain**.
+6. **Track G — SQLite FTS5 eliminates indexing bottleneck:** At **100,000 notes**, stdlib SQLite FTS5 builds in **`146.85 ms`** (10× faster than pure Python inverted index), searches at **`0.068 ms` P50 / `0.124 ms` P95**, inserts 10 notes in `0.077 ms`, and achieves `10/10` needle recall. *(Note: C-heap RAM is not measured by `tracemalloc`.)*
+7. **Track H — Minimalist ontology insight:** `ReceiptFlatNoGraph` (zero edges!) passes **`7/10`** competencies (tying `TemporalKG`). Typed edges uniquely buy only 3 things: supersession, transitive chains, and multi-hop dependencies.
