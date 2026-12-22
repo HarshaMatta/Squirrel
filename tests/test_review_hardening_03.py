@@ -77,6 +77,21 @@ class TestSQLiteRetrieveVerified03(unittest.TestCase):
         tight = eng.retrieve_verified("alpha", context={"all"}, budget=full["tokens"] - 1, channel="pull")
         self.assertEqual(tight["cards"], [])
 
+    def test_subset_scope_excludes_partial_and_out_of_scope_notes(self):
+        """Kills M20_sql_scope_match_bypass: requires full subset applies_when <= context."""
+        eng = self._make_engine()
+        notes = [
+            {"id": "exact_match", "summary": "alpha exact", "body": "alpha exact rule", "status": "VERIFIED", "applies_when": ["c1"], "edges": []},
+            {"id": "partial_match", "summary": "alpha partial", "body": "alpha partial rule", "status": "VERIFIED", "applies_when": ["c1", "c2"], "edges": []},
+            {"id": "other_scope", "summary": "alpha other", "body": "alpha other rule", "status": "VERIFIED", "applies_when": ["c3"], "edges": []},
+        ]
+        eng.write_notes_bulk(notes, write_receipts=True)
+        eng.rebuild_from_vault()
+        res_c1 = eng.retrieve_verified("alpha", context={"c1"}, budget=400, channel="pull")
+        self.assertEqual([c["id"] for c in res_c1["cards"]], ["exact_match"])
+        res_both = eng.retrieve_verified("alpha", context={"c1", "c2"}, budget=400, channel="pull")
+        self.assertEqual(sorted(c["id"] for c in res_both["cards"]), ["exact_match", "partial_match"])
+
 
 if __name__ == "__main__":
     unittest.main()
