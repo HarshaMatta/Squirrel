@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Protocol
 
-from .interface import Event, MemoryBackend, NoMem, Result
+from .interface import Event, MemoryBackend, NoMem, Result, check_budget
 
 TOKENIZER = "squirel_offline_tok_v1"
 SERIALIZER = "event-json-array-v1"
@@ -33,11 +33,6 @@ def serialize(event: Event) -> str:
         [event.id, event.author, event.spheres, event.text],
         separators=(",", ":"), ensure_ascii=False,
     ) + "\n"
-
-
-def check_budget(budget: int) -> None:
-    if type(budget) is not int or budget < 0:
-        raise ValueError("invalid budget")
 
 
 def pack(ranked: Iterable[Event], budget: int) -> Result:

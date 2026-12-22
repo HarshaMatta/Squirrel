@@ -2,8 +2,8 @@
 import math
 import time
 
-from memengine.baselines import BM25Latest, REGISTRY, check_budget, count, pack, serialize
-from memengine.interface import Event, Result
+from memengine.baselines import BM25Latest, REGISTRY, count, pack, serialize
+from memengine.interface import Event, Result, check_budget
 from .runner import observe, strings, summarize, validate
 
 

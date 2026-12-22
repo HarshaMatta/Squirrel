@@ -58,3 +58,8 @@ class Baselines(unittest.TestCase):
         self.assertEqual(count("abc_DEF-7"), 5)
         huge = [note("a", "x" * 1600), note("b", "y" * 1600)]
         self.assertEqual(pack(huge, 400).ids, ("a",))
+
+    def test_direct_budget_contract(self):
+        for cls in REGISTRY.values():
+            with self.assertRaises(ValueError):
+                cls().retrieve("task", "b", (), True)

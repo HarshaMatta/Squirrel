@@ -1,6 +1,5 @@
 """Engineering-only graph interventions. No tuning or benchmark labels."""
 import argparse
-import json
 import platform
 import sys
 import time

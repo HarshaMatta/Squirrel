@@ -1,7 +1,8 @@
 """Deterministic, explainable retrieval over verified local notes."""
 import math
 
-from .baselines import check_budget, count, terms
+from .baselines import count, terms
+from .interface import check_budget
 from .graph import Graph
 from .notes import encode, text
 from .vault import Vault

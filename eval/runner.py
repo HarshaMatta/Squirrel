@@ -15,7 +15,7 @@ from pathlib import Path
 if os.name == "posix":
     import fcntl
 
-from memengine.interface import Event, NoMem, Result
+from memengine.interface import Event, NoMem, Result, check_budget
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/scoreboard.json"
@@ -80,8 +80,7 @@ def rate(hits, n):
 def evaluate(cases, backend, budget=400):
     """Legacy instance API for test doubles. Experiments use eval.controls.measure."""
     validate(cases)
-    if type(budget) is not int or budget < 0:
-        raise ValueError("invalid budget")
+    check_budget(budget)
     observations = []
     for c in cases:
         backend.reset()
