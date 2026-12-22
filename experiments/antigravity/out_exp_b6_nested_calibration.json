@@ -1,0 +1,47 @@
+{
+  "status": "DEVELOPMENT_ONLY",
+  "n_cases": 56,
+  "n_folds": 5,
+  "dataset_sha256": "f99f921c0f154d9a",
+  "outer_label_leak_invariance": "5/5",
+  "oof_platt": {
+    "brier": 0.1594,
+    "ece": 0.0437
+  },
+  "oof_nested_platt_temp": {
+    "brier": 0.1592,
+    "ece": 0.0467
+  },
+  "fold_params": [
+    {
+      "fold": 0,
+      "a": 1.93094,
+      "b": -2.8834,
+      "temp": 0.94809
+    },
+    {
+      "fold": 1,
+      "a": 1.42254,
+      "b": -2.36504,
+      "temp": 0.94585
+    },
+    {
+      "fold": 2,
+      "a": 1.85003,
+      "b": -2.76458,
+      "temp": 0.98122
+    },
+    {
+      "fold": 3,
+      "a": 1.6097,
+      "b": -2.43032,
+      "temp": 0.99331
+    },
+    {
+      "fold": 4,
+      "a": 1.81596,
+      "b": -2.6461,
+      "temp": 0.9751
+    }
+  ]
+}

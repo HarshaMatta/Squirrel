@@ -1,0 +1,30 @@
+{
+  "truncated_misses_qualifier": {
+    "span_hits": 1,
+    "span_total": 2,
+    "span_rate": 0.5,
+    "missing_spans": [
+      "below 3 workers"
+    ],
+    "revoked_verified_leaks": [],
+    "passed": false
+  },
+  "full_passes": {
+    "span_hits": 3,
+    "span_total": 3,
+    "span_rate": 1.0,
+    "missing_spans": [],
+    "revoked_verified_leaks": [],
+    "passed": true
+  },
+  "late_failure_flags_prior_verified": {
+    "span_hits": 1,
+    "span_total": 1,
+    "span_rate": 1.0,
+    "missing_spans": [],
+    "revoked_verified_leaks": [
+      "[VERIFIED t2] Alpha passed smoke test."
+    ],
+    "passed": false
+  }
+}

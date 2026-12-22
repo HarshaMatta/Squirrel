@@ -1,0 +1,50 @@
+{
+  "defect_10pct": {
+    "AuthorDisjointK2": {
+      "true_rate": 0.814,
+      "false_rate": 0.0,
+      "abstain_rate": 0.186
+    },
+    "HarnessDisjointK2": {
+      "true_rate": 0.699,
+      "false_rate": 0.0,
+      "abstain_rate": 0.301
+    }
+  },
+  "defect_30pct": {
+    "AuthorDisjointK2": {
+      "true_rate": 0.794,
+      "false_rate": 0.003,
+      "abstain_rate": 0.203
+    },
+    "HarnessDisjointK2": {
+      "true_rate": 0.707,
+      "false_rate": 0.0,
+      "abstain_rate": 0.293
+    }
+  },
+  "defect_60pct": {
+    "AuthorDisjointK2": {
+      "true_rate": 0.735,
+      "false_rate": 0.049,
+      "abstain_rate": 0.216
+    },
+    "HarnessDisjointK2": {
+      "true_rate": 0.676,
+      "false_rate": 0.0,
+      "abstain_rate": 0.324
+    }
+  },
+  "defect_100pct": {
+    "AuthorDisjointK2": {
+      "true_rate": 0.772,
+      "false_rate": 0.062,
+      "abstain_rate": 0.166
+    },
+    "HarnessDisjointK2": {
+      "true_rate": 0.708,
+      "false_rate": 0.0,
+      "abstain_rate": 0.292
+    }
+  }
+}
