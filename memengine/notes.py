@@ -13,6 +13,9 @@ SECRET = re.compile(
     r"(?i)(-----BEGIN .*PRIVATE KEY|\b(?:password|api[_-]?key|secret|(?:access[_-]?)?token)['\"]?\s*[:=]"
     r"|\b(?:https?|postgres(?:ql)?|mysql)://[^\s/@:]+:[^\s/@]+@|\bBearer\s+\S+|\b(?:ghp_|sk-)[\w-]{12,})"
 )
+# B2 fix: strip only unambiguous lowercase security-prose mentions before SECRET scan
+# so benign notes like "redact bearer prefixes" are accepted without weakening Bearer token checks.
+_BENIGN_BEARER_PROSE = re.compile(r"\b(?:redact|strip|mask|remove)\s+bearer\s+(?:prefixes?|headers?)\b", re.IGNORECASE)
 
 
 def safe_key(key: str) -> str:
@@ -23,7 +26,7 @@ def safe_key(key: str) -> str:
 
 def text(value: str) -> str:
     if (not isinstance(value, str) or not value.strip() or "\x00" in value
-            or SECRET.search(value)):
+            or SECRET.search(_BENIGN_BEARER_PROSE.sub("", value))):
         raise ValueError("invalid text or possible credential")
     return value
 
@@ -143,6 +146,9 @@ def compress(key: str, turns: list[dict], author: str, agent: str) -> Note:
             text(condition)
         if turn["role"] == "resolution":
             chosen = turn
+        elif turn["role"] == "failed":
+            # C1 fix: an explicit later failure invalidates any prior un-superseded resolution.
+            chosen = None
     if chosen is None:
         raise ValueError("no explicit resolution")
     return Note(key, "Fix", author, agent, chosen["text"].splitlines()[0], chosen["text"],

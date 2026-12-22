@@ -38,6 +38,13 @@ def publish(path: Path, raw: str) -> None:
         tmp.flush()
         os.fsync(tmp.fileno())
         os.link(tmp.name, path)
+    # S4 hardening: fsync parent directory so the new directory entry is durable on POSIX.
+    dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    dir_fd = os.open(path.parent, dir_flags)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
 
 
 class Vault:
@@ -80,11 +87,15 @@ class Vault:
         publish(self.root / category / (key + ".json"), encode(data))
         return key
 
-    def receipt(self, key: str, revision: str, command: str, exit_code: int) -> str:
+    def receipt(self, key: str, revision: str, command: str, exit_code: int,
+                *, expected_digest: str | None = None) -> str:
         note = self.read(key)
+        digest = note.digest()
+        if expected_digest is not None and digest != expected_digest:
+            raise ValueError(f"note digest changed for {key}")
         if type(exit_code) is not int:
             raise ValueError("invalid exit code")
-        return self._record("receipts", dict(note=key, digest=note.digest(), revision=text(revision),
+        return self._record("receipts", dict(note=key, digest=digest, revision=text(revision),
                                            command=text(command), exit_code=exit_code))
 
     def outcome(self, key: str, retrieval: str, result: str, requester: str | None = None) -> str:
@@ -119,6 +130,8 @@ class Vault:
             key = safe_key(row["note"])
             text(row["command"])
             text(row["revision"])
+            if key not in notes:
+                raise ValueError(f"orphan receipt for missing note: {key}")
             current = row["digest"] == notes[key].digest() and row["revision"] == revision
             if row["exit_code"] == 0:
                 if current:
@@ -142,6 +155,8 @@ class Vault:
             if set(row) != {"note", "digest", "retrieval", "result", "requester"}:
                 raise ValueError("bad outcome")
             key = safe_key(row["note"])
+            if key not in notes:
+                raise ValueError(f"orphan outcome for missing note: {key}")
             pair = (key, safe_key(row["retrieval"]))
             if pair in seen or row["result"] not in {"helpful", "unused", "harmful"}:
                 raise ValueError("duplicate or invalid outcome")
@@ -177,6 +192,12 @@ class Vault:
                     db.execute("CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED, content)")
                     db.execute("INSERT INTO search SELECT id,content FROM notes")
             os.replace(path, target)
+            dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+            dir_fd = os.open(self.root, dir_flags)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
         finally:
             path.unlink(missing_ok=True)
         return len(notes)
@@ -187,12 +208,23 @@ class Vault:
         if path.is_symlink() or not path.is_file():
             raise ValueError("run rebuild first")
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-            if dict(db.execute("SELECT id,digest FROM notes")) != {
-                    key: n.digest() for key, n in self.notes().items()}:
+            # S3 hardening: verify id, digest, AND derived content match authoritative Markdown.
+            expected = {
+                key: (n.digest(), (n.summary + "\n" + n.body).casefold())
+                for key, n in self.notes().items()
+            }
+            actual = {
+                row[0]: (row[1], row[2])
+                for row in db.execute("SELECT id,digest,content FROM notes")
+            }
+            if actual != expected:
                 raise ValueError("stale index, run rebuild")
             if full_text:
                 if not db.execute("SELECT 1 FROM sqlite_master WHERE name='search'").fetchone():
                     raise ValueError("run rebuild --fts first")
+                fts_rows = {row[0]: row[1] for row in db.execute("SELECT id,content FROM search")}
+                if fts_rows != {k: v[1] for k, v in expected.items()}:
+                    raise ValueError("stale or corrupt fts index, run rebuild --fts")
                 # Quote literal terms. User text cannot become a MATCH expression.
                 expression = " OR ".join(f'"{t}"' for t in sorted(set(terms(text(query)))) if t.strip("_"))
                 if not expression:

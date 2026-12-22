@@ -46,6 +46,17 @@ class SearchSession:
         return self._snapshot[1:]
 
 
+def _tag_set(values, name: str) -> set[str]:
+    """M2 fix: reject bare str/bytes so Python never splits characters into tags."""
+    if isinstance(values, (str, bytes, bytearray)):
+        raise ValueError(f"{name} must be a collection of tags, not {type(values).__name__}")
+    try:
+        items = list(values)
+    except TypeError as exc:
+        raise ValueError(f"{name} must be an iterable of tags") from exc
+    return {text(v) for v in items}
+
+
 def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions=(), spheres=(),
            budget: int = 400, channel: str = "pull", threshold: float | None = None,
            hops: int = 0, disabled=(), limit=None, width=None) -> dict:
@@ -56,6 +67,8 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         threshold = 0.6 if channel == "push" else 0.25
     if type(threshold) not in (int, float) or not math.isfinite(threshold) or not 0 <= threshold <= 1:
         raise ValueError("invalid threshold")
+    cond_set = _tag_set(conditions, "conditions")
+    sphere_set = _tag_set(spheres, "spheres")
     query = set(terms(text(task)))
     text(revision)
     if isinstance(vault, SearchSession):
@@ -64,13 +77,13 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         graph = Graph(vault.notes())
         states = vault.statuses(revision, notes=graph.notes)
         words = None
-    active = graph.active(states, set(conditions))
+    active = graph.active(states, cond_set)
     scores = {}
     for key in sorted(active):
         note = graph.notes[key]
         matches = query & (words[key] if words is not None else set(terms(note.summary + " " + note.body)))
         score = len(matches) / max(1, len(query))
-        if spheres and note.spheres and not set(spheres).intersection(note.spheres):
+        if sphere_set and note.spheres and not sphere_set.intersection(note.spheres):
             score *= 0.9
         scores[key] = score
     seeds = {key for key, score in scores.items() if score > 0 and score >= threshold}
@@ -81,6 +94,7 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
     # A graph neighbor cannot override the relevance gate on push.
     ranked = sorted(ranks, key=lambda k: (-ranks[k], k))
     cards, context, skipped = [], "", {}
+    oversize_conflicts = {}
     seen = set()
     for key in ranked:
         if key in seen:
@@ -101,9 +115,18 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         candidate = context + "".join(encode(c) + "\n" for c in batch)
         if len(cards) + len(batch) > 3 or count(candidate) > budget:
             skipped[key] = "group exceeds cap"
+            if len(group) > 1:
+                oversize_conflicts[key] = list(group)
             continue
         cards.extend(batch)
         context = candidate
+    returned_ids = {c["id"] for c in cards}
+    deps_omitted = {
+        cid: sorted(graph.requires[cid] - returned_ids)
+        for cid in sorted(returned_ids)
+        if graph.requires[cid] - returned_ids
+    }
     return dict(cards=cards, context=context, tokens=count(context), channel=channel,
                 threshold=threshold, scores=scores, hops=distances, skipped=skipped,
+                oversize_conflicts=oversize_conflicts, deps_omitted=deps_omitted,
                 inactive=sorted(set(states) - active))
