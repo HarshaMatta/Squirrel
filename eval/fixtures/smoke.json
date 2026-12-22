@@ -1,0 +1,24 @@
+[
+  {
+    "id": "s01",
+    "events": [
+      {"id":"n1","author":"a","spheres":["export"],"text":"For the legacy CSV importer only, encode files as UTF-8 with BOM. The round-trip test passed."}
+    ],
+    "requester": "b",
+    "spheres": ["migration"],
+    "task": "How should we encode a file for the legacy CSV importer?",
+    "kind": "share",
+    "acceptable": ["n1"]
+  },
+  {
+    "id": "s02",
+    "events": [
+      {"id":"n1","author":"a","spheres":["export"],"text":"For the legacy CSV importer only, encode files as UTF-8 with BOM. The round-trip test passed."}
+    ],
+    "requester": "b",
+    "spheres": ["export"],
+    "task": "Which delimiter does the new CSV importer require?",
+    "kind": "isolate",
+    "acceptable": []
+  }
+]
