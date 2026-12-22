@@ -207,3 +207,19 @@ See [RESEARCH_BACKLOG.md](file:///Users/harsha/Harsha/Code/squirrel/Squirel-revi
 2. Expand opaque hard-trap isolate fixtures to `n >= 60` so one-sided 95% generalization bounds become statistically meaningful (`>95%` lower bound).
 3. Update `benchmarks/drafts/MANIFEST.json` cleanly and verify 100% `eval.preflight` compatibility with Codex's `build/harness` `371a694`.
 4. Benchmark 500k-note unified SQLite FTS5 + CTE scaling under bounded RAM/disk.
+
+---
+
+## Addendum — Wave 4 Snapshot & Final Wrap-Up (`2026-12-22 09:58 EST`)
+
+Wrapped up cleanly on user `"Finish"` command (teamwork subagent terminated cleanly; Wave 3 committed at `bac3bd9` with **72/72 tests passing**; Wave 4 scripts and provenance-hashed JSON outputs saved below — note Wave 4 outputs passed JSON parsing & recorded `config_sha256`/`dataset_hashes`, pending independent Gate 2 code review and unit tests if integrated):
+
+- **`exp_a4_dynamic_traversal.py`** (`out_exp_a4_dynamic_traversal.json`, `2026-12-22T10:38:20Z`): Across 8 reachable topologies × 30 seeds × 4 budgets `{8,12,16,24}` (`n=960`, `sem_acc=0.75`), `dynamic_anti_hub_to_sem` achieved `0.7958` recall and `dynamic_anti_hub_adaptive` `0.7865` (`dynamic_anti_hub_to_bfs` `0.7615`), beating static `portfolio_anti_hub_bfs_sem` (`0.6448`, paired diff `+0.1510`, 95% CI `[0.1260, 0.1771]`) and `anti_hub_best_first` (`0.7542`, paired diff `+0.0417`, 95% CI `[0.0260, 0.0583]`), with `240/240` unreachable stops.
+- **`exp_b4_slot_abstention.py`** (`out_exp_b4_slot_abstention.json`, `2026-12-22T10:44:25Z`): `SlotGatedHybrid` (`frozen_t=0.9`) achieved `expanded_v2_opaque` 5-fold OOF `F1=0.7475` (`rec=0.6429`, `bnd=0.8929`), `hard_traps_v2_opaque` transfer `rec=0.8333` (`10/12`), `bnd=0.4167` (`5/12`) vs `ContradictionAwareHybrid` `bnd=0.0833`, `tier6_composite_v2_opaque=22/30` (`0.7333`), `challenger_stress_v1=6/6`, `unseen_slot_traps_v4 rec=0.8750`, `bnd=1.0000`, `unseen_tier6_probes_v4=6/8`.
+- **`exp_c3_paraphrase_compression.py`** (`out_exp_c3_paraphrase_compression.json`, `2026-12-22T10:38:49Z`): `v1_clean cond_ret=1.0 (13/13)`, `cf_ret=0.9545`, `disc_kept=0`; `tier2_in_tree_dev_split` (in-tree dev split, **not** external held-out) `cond_ret=1.0 (8/8)`, `de_leaks=0`; `challenger_paraphrase cond_ret=1.0 (8/8)`; `adversarial_unseen cond_ret=1.0 (6/6)`, `smoke_kept=0`, `disc_kept=0`.
+- **`exp_e4_collusion_lineage_bridge.py`** (`out_exp_e4_collusion_lineage_bridge.json`, `2026-12-22T10:41:21Z`): Under `untrusted_self_signed` (`25%` malicious, `agents=20`), `CausalLineageDisjointK2` cut Sybil false infection from `0.017`/`0.023` (`k_sybil=2`/`3`) → **`0.000`** (`sybil=0.000`, `true=0.822`); `ReceiptGatedTwoWayBridge` cut cross-team alias false rate from `0.085`/`0.113` (`10%`/`25%` bad) → **`0.000`** (`cross_recall=0.868` vs `LexicalOnly=0.299`).
+- **`exp_g4_sqlite_unified_engine.py`** (`out_exp_g4_sqlite_unified_engine.json`, `2026-12-22T10:42:51Z`): `UnifiedSQLiteVaultEngine` (SQLite `3.54.1`) passed `exp_h=10/10`, `lineage_eq=67/67`, `10k` 1%-drift incremental sync `165.19 ms` vs rebuild `232.28 ms` (`parity=50/50`, `stale=0`), corruption recovery `3/3`, `100k` notes + `100k` edges warm P50 **`3.2855 ms`**, `0` leaks, `0` truncations, **`195.75 MB` RSS**.
+
+### Final Wrap-Up Verification
+- `python3 -m unittest -v` → **72/72 passed in `2.951s`** (prior to Wave 4 commit; no existing code or tests modified by Wave 4).
+- All work remains local on `review/fixtures`; Codex's `build/harness` worktree untouched; `$0` incremental spend.

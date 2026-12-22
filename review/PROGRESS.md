@@ -26,3 +26,5 @@ Budget: `$0` incremental spend, no paid APIs, no model downloads, no real transc
 - `commit 6827f24`: Wave 1 Tracks D–H.
 - `commit f7a04d4`: Wave 2 + opaque v2 + RSS + report.
 - `2026-12-22 10:26Z`: Wave 3 Gate 1 (`72/72`) & Gate 2 (3 independent shards, post-fix) PASSED; Wave 3 ledger/report/commit landing now.
+- `commit bac3bd9`: Wave 3 committed (SQLite FTS5+CTE, Tier 6 `v2_opaque`, RRF/L1-L2, C2/D2/E3/A3, Codex audit, **72/72 tests passing**).
+- `2026-12-22 09:58 EST`: Stopped `teamwork` cleanly on user `"Finish"`; saved & committed Wave 4 scripts/outputs (`exp_a4`, `exp_b4`, `exp_c3`, `exp_e4`, `exp_g4`, pending independent Gate 2 code review) + final wrap-up addendum in `ANTIGRAVITY_03_REPORT.md`. Working tree clean.
