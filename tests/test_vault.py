@@ -1,0 +1,89 @@
+import os
+import unittest
+from dataclasses import asdict, replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from memengine.notes import Edge, Note, compress
+from memengine.vault import Vault
+
+
+def example(key="base", **kw):
+    return Note(key, "Fix", "alice", "one", "CSV fix", "Use BOM.\n---\nOnly for legacy.",
+                ("source",), **kw)
+
+
+class Storage(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.vault = Vault(self.root)
+        self.vault.write(example())
+
+    def test_immutable_round_trip(self):
+        self.assertEqual(self.vault.read("base"), example())
+        with self.assertRaises(FileExistsError):
+            self.vault.write(example())
+        with self.assertRaises(ValueError):
+            self.vault.read("../base")
+        path = self.root / "notes/base.md"
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(ValueError):
+            Note.parse(path.read_text().replace('"version":1', '"version":2'))
+        with self.assertRaises(ValueError):
+            Note.from_dict(asdict(example()) | {"status": "VERIFIED"})
+
+    def test_protect_vault(self):
+        with self.assertRaises(ValueError):
+            Vault(Path.cwd() / "vault")
+        self.root.chmod(0o755)
+        with self.assertRaises(PermissionError):
+            Vault(self.root)
+        self.root.chmod(0o700)
+        os.symlink(self.root / "notes/base.md", self.root / "notes/link.md")
+        with self.assertRaises(ValueError):
+            self.vault.read("link")
+
+    def test_fail_closed(self):
+        for change in (dict(body="token=hidden"), dict(body="x " * 251), dict(kind="Unknown"),
+                       dict(id="bad.key"), dict(sources=()), dict(derived_from=("base",))):
+            with self.assertRaises(ValueError):
+                replace(example(), **change)
+        with self.assertRaises(FileNotFoundError):
+            self.vault.write(example("new", derived_from=("missing",)))
+        with self.assertRaises(ValueError):
+            self.vault.write(example("new", conditions=("v3",), edges=(Edge("SUPERSEDES", "base"),)))
+
+    def test_receipts_and_outcomes(self):
+        self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
+        self.vault.receipt("base", "r", "test", 1)
+        self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
+        self.vault.receipt("base", "r", "test", 0)
+        self.assertEqual(self.vault.statuses("r")["base"], "VERIFIED")
+        self.assertEqual(self.vault.statuses("other")["base"], "UNCONFIRMED")
+        self.vault.outcome("base", "event", "helpful")
+        self.assertEqual(len(list((self.root / "outcomes").iterdir())), 1)
+        (self.root / "notes/base.md").write_text(example().markdown() + "changed")
+        self.assertEqual(self.vault.statuses("r")["base"], "UNCONFIRMED")
+
+    def test_sqlite_rebuild(self):
+        self.assertEqual(self.vault.rebuild(), 1)
+        self.assertEqual(self.vault.lookup("bom"), ["base"])
+        self.assertEqual(self.vault.lookup("' OR 1=1"), [])
+        self.vault.write(example("another"))
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.vault.lookup("bom")
+        (self.root / "index.sqlite").unlink()
+        self.assertEqual(self.vault.rebuild(), 2)
+        self.assertEqual(self.vault.lookup("BOM"), ["another", "base"])
+
+    def test_compression(self):
+        turns = [dict(id=role, role=role, text=role, conditions=["v3"])
+                 for role in ("failed", "resolution", "injected")]
+        result = compress("new", turns, "a", "one")
+        self.assertEqual(result.body, "resolution")
+        self.assertEqual(result.conditions, ("v3",))
+        self.assertEqual(result.sources, ("resolution",))
+        with self.assertRaises(ValueError):
+            compress("new", turns[:1], "a", "one")

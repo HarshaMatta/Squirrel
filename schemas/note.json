@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Squirel note v1 (JSON input before Markdown serialization)",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "author",
+    "agent",
+    "summary",
+    "body",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "kind": {
+      "enum": [
+        "Constraint",
+        "Decision",
+        "Fact",
+        "Fix",
+        "Scratchpad"
+      ]
+    },
+    "author": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "agent": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "spheres": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "derived_from": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "relation",
+          "target"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "relation": {
+            "enum": [
+              "ALTERNATIVE_TO",
+              "CONTRADICTS",
+              "DEPENDS_ON",
+              "IMPROVES_ON",
+              "SUPERSEDES"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          }
+        }
+      }
+    }
+  }
+}

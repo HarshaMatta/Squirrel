@@ -7,3 +7,6 @@
 
 - Override now permits provisional work through Phase 8 including SQLite. No phase accepted. Automatic approval review blocked sending the private worktree to the consumer Antigravity service for the extended research. Independent Phase 0 work preserved at f867704. Follow-up research pending.
 - e0fe63e adds pull arms. Strict scoring isolates cases with fresh factories, independently recounts Unicode word/punctuation units on complete serialized records, and records write latency, rank and extras. Oracle is evaluator-only. Prose handoffs remain unscored pending annotations. 31 tests passed on 3.12.
+
+- 573453e produced 100 engineering rows under results/shift01. At 400 units / 0 noise, chronological and lexical both hit the share and fail the isolate. No benchmark approval inferred. 35 tests.
+- Vault checkpoint. 41 tests passed. Atomic immutable Markdown, separate JSON receipts/outcomes and rebuildable SQLite lookup. Manual receipt evidence is trusted locally, never executed. Compression selects an explicitly marked resolution. Next add graph resolution, CLI, and synthetic cross-process handoff checks.
