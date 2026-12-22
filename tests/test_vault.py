@@ -50,7 +50,7 @@ class Storage(unittest.TestCase):
                        dict(id="bad.key"), dict(sources=()), dict(derived_from=("base",))):
             with self.assertRaises(ValueError):
                 replace(example(), **change)
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaisesRegex(ValueError, "dangling"):
             self.vault.write(example("new", derived_from=("missing",)))
         with self.assertRaises(ValueError):
             self.vault.write(example("new", conditions=("v3",), edges=(Edge("SUPERSEDES", "base"),)))

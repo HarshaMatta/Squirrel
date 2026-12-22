@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
+from .graph import Graph
 from .notes import Note, encode, safe_key, text, unique
 
 
@@ -47,12 +48,10 @@ class Vault:
         return {p.stem: self.read(p.stem) for p in sorted((self.root / "notes").glob("*.md"))}
 
     def write(self, note: Note) -> None:
-        for key in note.derived_from:
-            self.read(key)
-        for edge in note.edges:
-            target = self.read(edge.target)
-            if edge.relation == "SUPERSEDES" and set(note.conditions) != set(target.conditions):
-                raise ValueError("use IMPROVES_ON for narrower scope")
+        notes = self.notes()
+        if note.id in notes:
+            raise FileExistsError(note.id)
+        Graph({**notes, note.id: note})
         publish(self.root / "notes" / (note.id + ".md"), note.markdown())
 
     def record(self, category: str, data: dict) -> str:
