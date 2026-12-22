@@ -1,0 +1,307 @@
+{
+  "by_subsystem": {
+    "applicability": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "benchmark_b2": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "budget_b6": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "cli_contract": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 2,
+      "survived": 0
+    },
+    "context_g3": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 3,
+      "survived": 0
+    },
+    "evolution_g2": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 2,
+      "survived": 0
+    },
+    "evolution_g5": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "graph_verification": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "outcomes_s5": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 2,
+      "survived": 0
+    },
+    "retrieval": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 1,
+      "survived": 0
+    },
+    "sqlite_s1_g2": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 4,
+      "survived": 0
+    },
+    "storage_s3_s4": {
+      "invalid": 0,
+      "kill_rate": 1.0,
+      "killed": 3,
+      "survived": 0
+    }
+  },
+  "elapsed_s": 33.326,
+  "kill_rate": 1.0,
+  "killed": 22,
+  "results": [
+    {
+      "description": "Remove VERIFIED status gate in Graph.active()",
+      "duration_s": 1.757,
+      "file": "memengine/graph.py",
+      "id": "M01_verification_gate",
+      "repo": "squirel",
+      "signal": "FAIL: test_handoff (test_cli.CommandLine.test_handoff)",
+      "status": "KILLED",
+      "subsystem": "graph_verification"
+    },
+    {
+      "description": "Break G2 fallback so unusable IMPROVES_ON child retires predecessor",
+      "duration_s": 1.753,
+      "file": "memengine/graph.py",
+      "id": "M02_g2_fallback_broken",
+      "repo": "squirel",
+      "signal": "FAIL: test_paired_matrix (test_ablation.Interventions.test_paired_matrix)",
+      "status": "KILLED",
+      "subsystem": "evolution_g2"
+    },
+    {
+      "description": "Ignore applicability conditions in Graph.active()",
+      "duration_s": 1.734,
+      "file": "memengine/graph.py",
+      "id": "M03_condition_scope",
+      "repo": "squirel",
+      "signal": "FAIL: test_paired_matrix (test_ablation.Interventions.test_paired_matrix)",
+      "status": "KILLED",
+      "subsystem": "applicability"
+    },
+    {
+      "description": "Disable SUPERSEDES permanent retirement in Graph.active()",
+      "duration_s": 1.768,
+      "file": "memengine/graph.py",
+      "id": "M04_supersedes_precedence",
+      "repo": "squirel",
+      "signal": "FAIL: test_g2_property_matches_independent_lfp_spec (test_durability_02.Hardening02OwnerDecisions.test_g2_property_matches_independent_lfp_spec)",
+      "status": "KILLED",
+      "subsystem": "evolution_g2"
+    },
+    {
+      "description": "Disable DEPENDS_ON closure in Graph.mandatory_bundle()",
+      "duration_s": 1.782,
+      "file": "memengine/graph.py",
+      "id": "M05_dep_bundle_closure",
+      "repo": "squirel",
+      "signal": "FAIL: test_g3_prereq_ranked_first_with_oversize_conflict_does_not_leak_dependent (test_contract_enforcement_03.TestContractEnforcement03.test_g3_prereq_ranked_first_with_oversize_conflict_does_not_leak_dependent)",
+      "status": "KILLED",
+      "subsystem": "context_g3"
+    },
+    {
+      "description": "Re-introduce duplicate card emission when prerequisite ranked before dependent",
+      "duration_s": 1.776,
+      "file": "memengine/retrieval.py",
+      "id": "M06_duplicate_card_filter",
+      "repo": "squirel",
+      "signal": "FAIL: test_no_duplicate_cards_when_prereq_ranked_before_dependent (test_contract_enforcement_03.TestContractEnforcement03.test_no_duplicate_cards_when_prereq_ranked_before_dependent)",
+      "status": "KILLED",
+      "subsystem": "retrieval"
+    },
+    {
+      "description": "Disable G3 withholding when transitive prerequisite is outside active set",
+      "duration_s": 1.814,
+      "file": "memengine/retrieval.py",
+      "id": "M07_g3_missing_prereqs",
+      "repo": "squirel",
+      "signal": "FAIL: test_g3_withholds_dependent_when_prereq_out_of_scope (test_contract_enforcement_03.TestContractEnforcement03.test_g3_withholds_dependent_when_prereq_out_of_scope)",
+      "status": "KILLED",
+      "subsystem": "context_g3"
+    },
+    {
+      "description": "Mark bundle delivered before cap check (exact premature seen.update bug)",
+      "duration_s": 1.778,
+      "file": "memengine/retrieval.py",
+      "id": "M08_g3_skipped_prereq_leak",
+      "repo": "squirel",
+      "signal": "FAIL: test_g3_prereq_ranked_first_with_oversize_conflict_does_not_leak_dependent (test_contract_enforcement_03.TestContractEnforcement03.test_g3_prereq_ranked_first_with_oversize_conflict_does_not_leak_dependent)",
+      "status": "KILLED",
+      "subsystem": "context_g3"
+    },
+    {
+      "description": "Exclude JSON serialization overhead from B6 budget check",
+      "duration_s": 1.738,
+      "file": "memengine/retrieval.py",
+      "id": "M09_b6_budget_overhead",
+      "repo": "squirel",
+      "signal": "FAIL: test_g3_and_b6_mandatory_dep_bundle_atomic_and_full_budget (test_durability_02.Hardening02OwnerDecisions.test_g3_and_b6_mandatory_dep_bundle_atomic_and_full_budget)",
+      "status": "KILLED",
+      "subsystem": "budget_b6"
+    },
+    {
+      "description": "Accept fabricated/unissued outcomes even when require_issued=True",
+      "duration_s": 1.549,
+      "file": "memengine/vault.py",
+      "id": "M10_s5_require_issued",
+      "repo": "squirel",
+      "signal": "FAIL: test_cli_record_retrieval_and_require_issued_outcome_and_advice (test_contract_enforcement_03.TestContractEnforcement03.test_cli_record_retrieval_and_require_issued_outcome_and_advice)",
+      "status": "KILLED",
+      "subsystem": "outcomes_s5"
+    },
+    {
+      "description": "Ignore require_issued=True in Vault.advice()",
+      "duration_s": 1.763,
+      "file": "memengine/vault.py",
+      "id": "M11_s5_advice_require_issued",
+      "repo": "squirel",
+      "signal": "FAIL: test_cli_record_retrieval_and_require_issued_outcome_and_advice (test_contract_enforcement_03.TestContractEnforcement03.test_cli_record_retrieval_and_require_issued_outcome_and_advice)",
+      "status": "KILLED",
+      "subsystem": "outcomes_s5"
+    },
+    {
+      "description": "Disable S3 derived content tamper detection in Vault.lookup()",
+      "duration_s": 1.766,
+      "file": "memengine/vault.py",
+      "id": "M12_s3_derived_content",
+      "repo": "squirel",
+      "signal": "FAIL: test_s3_logical_content_tamper_and_fts_corruption_detected (test_hardening_01.RoleAHardening.test_s3_logical_content_tamper_and_fts_corruption_detected)",
+      "status": "KILLED",
+      "subsystem": "storage_s3_s4"
+    },
+    {
+      "description": "Disable S3 FTS5 content parity check in Vault.lookup()",
+      "duration_s": 1.801,
+      "file": "memengine/vault.py",
+      "id": "M13_s3_fts_parity",
+      "repo": "squirel",
+      "signal": "FAIL: test_s3_logical_content_tamper_and_fts_corruption_detected (test_hardening_01.RoleAHardening.test_s3_logical_content_tamper_and_fts_corruption_detected)",
+      "status": "KILLED",
+      "subsystem": "storage_s3_s4"
+    },
+    {
+      "description": "Disable S4 TOCTOU expected_digest guard in Vault.receipt()",
+      "duration_s": 1.346,
+      "file": "memengine/vault.py",
+      "id": "M14_s4_expected_digest",
+      "repo": "squirel",
+      "signal": "FAIL: test_cli_record_retrieval_and_require_issued_outcome_and_advice (test_contract_enforcement_03.TestContractEnforcement03.test_cli_record_retrieval_and_require_issued_outcome_and_advice)",
+      "status": "KILLED",
+      "subsystem": "storage_s3_s4"
+    },
+    {
+      "description": "Credit exceptions on isolate cases as correct abstentions (B2)",
+      "duration_s": 1.335,
+      "file": "benchmarks/tools/eval_contract_v2.py",
+      "id": "M15_b2_error_as_abstention",
+      "repo": "review",
+      "signal": "FAIL: test_b2_error_separation_never_credits_exceptions_as_abstention (tests.test_review_hardening_02.RoleBHardening02Tests.test_b2_error_separation_never_credits_exceptions_as_abstention)",
+      "status": "KILLED",
+      "subsystem": "benchmark_b2"
+    },
+    {
+      "description": "Skip note_sha256 verification in SQLite _apply_receipt_overlay (S1)",
+      "duration_s": 0.104,
+      "file": "experiments/antigravity/exp_g4_sqlite_unified_engine.py",
+      "id": "M16_s1_sqlite_note_sha256",
+      "repo": "review",
+      "signal": "FAIL: test_s1_stale_receipt_never_certifies_edited_note (tests.test_review_hardening.RoleBHardeningTests.test_s1_stale_receipt_never_certifies_edited_note)",
+      "status": "KILLED",
+      "subsystem": "sqlite_s1_g2"
+    },
+    {
+      "description": "Allow non-VERIFIED notes past post-CTE gate in retrieve_verified()",
+      "duration_s": 0.087,
+      "file": "experiments/antigravity/exp_g4_sqlite_unified_engine.py",
+      "id": "M17_sql_retrieve_verified_leak",
+      "repo": "review",
+      "signal": "FAIL: test_zero_proposed_or_unconfirmed_leakage (tests.test_review_hardening_03.TestSQLiteRetrieveVerified03.test_zero_proposed_or_unconfirmed_leakage)",
+      "status": "KILLED",
+      "subsystem": "sqlite_s1_g2"
+    },
+    {
+      "description": "Replace simultaneous SUPERSEDES retirement with loop-order mutation (G5)",
+      "duration_s": 0.104,
+      "file": "experiments/antigravity/exp_d_evolution.py",
+      "id": "M18_g5_simultaneous_supersedes",
+      "repo": "review",
+      "signal": "FAIL: test_g5_supersedes_chain_permutation_and_rename_invariant (tests.test_review_hardening.RoleBHardeningTests.test_g5_supersedes_chain_permutation_and_rename_invariant) (scheme=('a', 'b', 'c'), perm=('a', 'c', 'b'))",
+      "status": "KILLED",
+      "subsystem": "evolution_g5"
+    },
+    {
+      "description": "Drop broken_deps exclusion in SQLite improves_closure (breaks G2 fallback)",
+      "duration_s": 0.086,
+      "file": "experiments/antigravity/exp_g4_sqlite_unified_engine.py",
+      "id": "M19_sql_g2_broken_deps_omitted",
+      "repo": "review",
+      "signal": "FAIL: test_g2_fallback_unusable_upgrade_preserves_predecessor (tests.test_review_hardening_03.TestSQLiteRetrieveVerified03.test_g2_fallback_unusable_upgrade_preserves_predecessor)",
+      "status": "KILLED",
+      "subsystem": "sqlite_s1_g2"
+    },
+    {
+      "description": "Bypass exact subset scope_match in SQLite query()",
+      "duration_s": 0.091,
+      "file": "experiments/antigravity/exp_g4_sqlite_unified_engine.py",
+      "id": "M20_sql_scope_match_bypass",
+      "repo": "review",
+      "signal": "FAIL: test_subset_scope_excludes_partial_and_out_of_scope_notes (tests.test_review_hardening_03.TestSQLiteRetrieveVerified03.test_subset_scope_excludes_partial_and_out_of_scope_notes)",
+      "status": "KILLED",
+      "subsystem": "sqlite_s1_g2"
+    },
+    {
+      "description": "Silently drop CLI --width argument before calling search()",
+      "duration_s": 1.775,
+      "file": "memengine/__main__.py",
+      "id": "M21_cli_width_dropped",
+      "repo": "squirel",
+      "signal": "FAIL: test_cli_width_is_forwarded_to_search (test_contract_enforcement_03.TestContractEnforcement03.test_cli_width_is_forwarded_to_search)",
+      "status": "KILLED",
+      "subsystem": "cli_contract"
+    },
+    {
+      "description": "Allow bare str/bytes in conditions/spheres so characters split into tags (M2)",
+      "duration_s": 1.784,
+      "file": "memengine/retrieval.py",
+      "id": "M22_m2_str_tag_split",
+      "repo": "squirel",
+      "signal": "FAIL: test_m2_reject_string_conditions_and_spheres (test_hardening_01.RoleAHardening.test_m2_reject_string_conditions_and_spheres)",
+      "status": "KILLED",
+      "subsystem": "cli_contract"
+    }
+  ],
+  "review_ref": "0a1e306",
+  "schema": "squirel.mutation_testing.v1",
+  "squirel_ref": "53d5f87",
+  "survived": 0,
+  "total_mutants": 22,
+  "valid_mutants": 22
+}
