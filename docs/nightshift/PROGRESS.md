@@ -21,3 +21,6 @@
 
 - 7c9202c through 9d1d9ac. Added explicit evidence file binding, raw synthetic log proposals, command validation, POSIX append locks, human note inspection, and regressions for quoted credential fields and padded IDs. 74 tests.
 - 327664c. Initial counter charged one unit for 1,600 ASCII letters. Replaced with pinned research proxy (320 units). Cross-checked 1,000 seeded synthetic strings against the separate reviewer implementation. Retained results/units-v1 and results/units-v2 with incompatible units clearly separated. 75 tests passed.
+
+- cb4b335 to b039795. Added opt-in FTS5 inspection, opaque-ID equivalence checks, mixed noise, ranking and truncation diagnostics, composite grading and public budget contracts. Reviewer advanced independently to f7a04d4. 63 tests passed there. Opaque revisions remove the observed ID signature without changing gold membership.
+- Final verification at clean b039795. 85 tests passed on each of 3.11.18, 3.12.12 and 3.14.5 plus clean archive 3.12.12. Single-line append confirmed. Tail and mixed sweeps 100 rows each, graph matrix 60. Repeated 100 mixed and 60 graph rows under another hash seed with equal non-time observations. Release and research approvals pending.
