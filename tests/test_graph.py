@@ -67,3 +67,32 @@ class Knowledge(unittest.TestCase):
         for bad in (float("nan"), -0.1, True, 1.1):
             with self.assertRaises(ValueError):
                 self.ids(threshold=bad)
+
+    def test_beam_and_limit_prefer_relevant_candidates(self):
+        for key in ("a", "b", "c"):
+            self.add(example(key, derived_from=("base",)))
+        graph = Graph(self.v.notes())
+        self.assertEqual(graph.traverse(["base"], width=2, scores={"c": 1}),
+                         {"base": 0, "c": 1, "a": 1})
+        self.assertEqual(graph.traverse(["a", "c"], limit=1, scores={"c": 1}), {"c": 0})
+        self.assertEqual(graph.traverse(["base"], limit=0), {})
+        with self.assertRaises(ValueError):
+            graph.traverse(["base"], width=0)
+
+    def test_dependency_cannot_bypass_retirement(self):
+        self.add(example("dependent", edges=(Edge("DEPENDS_ON", "base"),)))
+        self.add(example("current", edges=(Edge("SUPERSEDES", "base"),)))
+        self.assertEqual(self.ids(hops=2), ["current"])
+
+    def test_no_expansion_through_unverified_bridge(self):
+        from dataclasses import replace
+        self.v.write(example("bridge", derived_from=("base",)))
+        self.add(replace(example("remote", derived_from=("bridge",)), summary="one", body="two"))
+        self.assertEqual(self.ids(hops=2), ["base"])
+
+    def test_ablate_expansion_without_bypassing_push(self):
+        from dataclasses import replace
+        self.add(replace(example("remote", derived_from=("base",)), summary="one", body="two"))
+        self.assertEqual(self.ids(hops=1), ["base", "remote"])
+        self.assertEqual(self.ids(hops=1, disabled=["LINEAGE"]), ["base"])
+        self.assertEqual(self.ids(hops=1, channel="push"), ["base"])

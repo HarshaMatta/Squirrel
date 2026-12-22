@@ -45,6 +45,7 @@ def parser():
         query.add_argument("--threshold", type=float)
         query.add_argument("--hops", type=int, default=0)
         query.add_argument("--disable", action="append", default=[])
+        query.add_argument("--width", type=int)
         query.add_argument("--limit", type=int)
     return root
 

@@ -9,7 +9,7 @@ from .vault import Vault
 
 def search(vault: Vault, task: str, revision: str, *, conditions=(), spheres=(),
            budget: int = 400, channel: str = "pull", threshold: float | None = None,
-           hops: int = 0, disabled=(), limit=None) -> dict:
+           hops: int = 0, disabled=(), limit=None, width=None) -> dict:
     check_budget(budget)
     if channel not in {"push", "pull"}:
         raise ValueError("unknown channel")
@@ -30,7 +30,8 @@ def search(vault: Vault, task: str, revision: str, *, conditions=(), spheres=(),
             score *= 0.9
         scores[key] = score
     seeds = {key for key, score in scores.items() if score > 0 and score >= threshold}
-    distances = graph.traverse(seeds, hops, disabled, limit)
+    distances = graph.traverse(seeds, hops, disabled, limit, width=width,
+                               scores=scores, allowed=active)
     ranks = {key: max(scores[key], 0.5 ** depth * threshold)
              for key, depth in distances.items() if key in active}
     # A graph neighbor cannot override the relevance gate on push.

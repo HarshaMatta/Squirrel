@@ -54,22 +54,32 @@ class Graph:
         if len(self.order) != len(notes):
             raise ValueError("lineage, dependency or evolution cycle")
 
-    def traverse(self, seeds: Iterable[str], hops: int = 2, disabled=(), limit=None):
-        if (type(hops) is not int or hops < 0 or not set(disabled) <= LINKS
+    def traverse(self, seeds: Iterable[str], hops: int = 2, disabled=(), limit=None,
+                 *, width=None, scores=None, allowed=None):
+        """Breadth first by default. Optional beam keeps the best nodes at each depth."""
+        disabled = set(disabled)
+        if (type(hops) is not int or hops < 0 or not disabled <= LINKS
+                or (width is not None and (type(width) is not int or width < 1))
                 or (limit is not None and (type(limit) is not int or limit < 0))):
             raise ValueError("invalid traversal settings")
+        allowed = set(self.notes) if allowed is None else set(allowed)
+        scores = {} if scores is None else scores
+        frontier = set(seeds)
+        if not frontier <= allowed <= self.notes.keys():
+            raise ValueError("unknown or excluded seed")
         distances = {}
-        queue = deque((k, 0) for k in sorted(set(seeds)))
-        while queue and (limit is None or len(distances) < limit):
-            key, depth = queue.popleft()
-            if key not in self.notes:
-                raise ValueError("unknown seed")
-            if key in distances:
-                continue
-            distances[key] = depth
-            if depth < hops:
-                queue.extend((other, depth + 1) for relation, other in sorted(self.links[key])
-                             if relation not in disabled and other not in distances)
+        for depth in range(hops + 1):
+            if not frontier:
+                break
+            ranked = sorted(frontier, key=lambda k: (-scores.get(k, 0), k))
+            current = ranked[:width]
+            if limit is not None:
+                current = current[:limit - len(distances)]
+            distances.update(dict.fromkeys(current, depth))
+            if depth == hops or len(distances) == limit:
+                break
+            frontier = {neighbor for key in current for relation, neighbor in self.links[key]
+                        if relation not in disabled and neighbor in allowed and neighbor not in distances}
         return distances
 
     def active(self, states: dict[str, str], conditions: set[str]) -> set[str]:
@@ -78,7 +88,12 @@ class Graph:
             if (states[key] == "VERIFIED" and set(self.notes[key].conditions) <= conditions
                     and self.requires[key] <= eligible):
                 eligible.add(key)
-        return {key for key in eligible if not self.successors[key] & eligible}
+        # Fail closed if an exact dependency has since been retired.
+        active = {key for key in eligible if not self.successors[key] & eligible}
+        for key in self.order:
+            if not self.requires[key] <= active:
+                active.discard(key)
+        return active
 
     def conflict_group(self, key: str, active: set[str]) -> list[str]:
         group = {key}
