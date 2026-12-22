@@ -95,6 +95,7 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
     ranked = sorted(ranks, key=lambda k: (-ranks[k], k))
     cards, context, skipped = [], "", {}
     oversize_conflicts = {}
+    incomplete_bundles = {}
     seen = set()
     for key in ranked:
         if key in seen:
@@ -102,21 +103,27 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         if channel == "push" and key not in seeds:
             skipped[key] = "below threshold"
             continue
-        group = graph.conflict_group(key, active)
+        # G3 owner decision: mandatory DEPENDS_ON prerequisites AND CONTRADICTS companions
+        # travel atomically in one bundle. If the full serialized bundle exceeds card cap
+        # or token budget (B6), withhold the entire dependent recommendation.
+        group = graph.mandatory_bundle(key, active)
+        conflict_only = graph.conflict_group(key, active)
         seen.update(group)
         batch = []
         for member in group:
             note = graph.notes[member]
             card = dict(id=member, summary=note.summary, conditions=list(note.conditions),
-                        status="VERIFIED", conflict=len(group) > 1)
+                        status="VERIFIED", conflict=len(conflict_only) > 1 or len(graph.conflicts[member] & active) > 0)
             if channel == "pull":
                 card["body"] = note.body
             batch.append(card)
         candidate = context + "".join(encode(c) + "\n" for c in batch)
         if len(cards) + len(batch) > 3 or count(candidate) > budget:
             skipped[key] = "group exceeds cap"
-            if len(group) > 1:
-                oversize_conflicts[key] = list(group)
+            if len(conflict_only) > 1:
+                oversize_conflicts[key] = list(conflict_only)
+            if len(group) > len(conflict_only):
+                incomplete_bundles[key] = list(group)
             continue
         cards.extend(batch)
         context = candidate
@@ -128,5 +135,6 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
     }
     return dict(cards=cards, context=context, tokens=count(context), channel=channel,
                 threshold=threshold, scores=scores, hops=distances, skipped=skipped,
-                oversize_conflicts=oversize_conflicts, deps_omitted=deps_omitted,
+                oversize_conflicts=oversize_conflicts, incomplete_bundles=incomplete_bundles,
+                deps_omitted=deps_omitted,
                 inactive=sorted(set(states) - active))

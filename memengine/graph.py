@@ -13,6 +13,8 @@ class Graph:
         self.notes = dict(notes)
         self.links = {key: set() for key in notes}
         self.successors = {key: set() for key in notes}
+        self.supersedes_by = {key: set() for key in notes}
+        self.improves_by = {key: set() for key in notes}
         self.conflicts = {key: set() for key in notes}
         self.requires = {key: set() for key in notes}
         directed = {key: set() for key in notes}
@@ -34,6 +36,10 @@ class Graph:
                     # Conditions describe each complete version scope independently.
                     # A v3-only improvement can point at a v2-only predecessor.
                     self.successors[other].add(key)
+                    if relation == "SUPERSEDES":
+                        self.supersedes_by[other].add(key)
+                    else:
+                        self.improves_by[other].add(key)
                 if relation == "CONTRADICTS":
                     self.conflicts[other].add(key)
                     self.conflicts[key].add(other)
@@ -83,24 +89,50 @@ class Graph:
         return distances
 
     def active(self, states: dict[str, str], conditions: set[str]) -> set[str]:
-        eligible = set()
+        """G2 owner decision: separate permanent SUPERSEDES retirement from conditional IMPROVES_ON preference.
+
+        When an IMPROVES_ON upgrade becomes unusable (e.g., its DEPENDS_ON prerequisite
+        was retired by SUPERSEDES), independently re-evaluate and preserve its valid
+        predecessor. Explicitly superseded/revoked/unverified knowledge stays unavailable.
+        """
+        # 1. Permanent retirement via verified SUPERSEDES (simultaneous over verified nodes).
+        #    Note: condition scope equality is enforced in Graph.__init__ for SUPERSEDES.
+        permanently_retired = set()
         for key in self.order:
-            if (states[key] == "VERIFIED" and set(self.notes[key].conditions) <= conditions
-                    and self.requires[key] <= eligible):
-                eligible.add(key)
-        # Fail closed if an exact dependency has since been retired.
-        # An intermediate version may be out of scope. Propagate replacement
-        # across verified chains, without trusting a proposed intermediate.
+            if any(states[child] == "VERIFIED" and set(self.notes[child].conditions) <= conditions
+                   for child in self.supersedes_by[key]):
+                permanently_retired.add(key)
+
+        # 2. Usable nodes: verified, in scope, NOT permanently retired, all prerequisites usable.
+        usable = set()
+        deps_ok = set()
+        for key in self.order:
+            if states[key] == "VERIFIED" and self.requires[key] <= deps_ok and key not in permanently_retired:
+                deps_ok.add(key)
+                if set(self.notes[key].conditions) <= conditions:
+                    usable.add(key)
+
+        # 3. Replacement preference via IMPROVES_ON ONLY from usable (or verified deps-intact replaced) children.
+        #    An upgrade whose dependency was retired is NOT in deps_ok/usable, so it cannot kill its base!
         replaced = set()
         for key in reversed(self.order):
-            if any(child in eligible or (child in replaced and states[child] == "VERIFIED")
-                   for child in self.successors[key]):
+            if any(child in usable or (child in replaced and child in deps_ok)
+                   for child in self.improves_by[key]):
                 replaced.add(key)
-        active = eligible - replaced
-        for key in self.order:
-            if not self.requires[key] <= active:
-                active.discard(key)
-        return active
+
+        return usable - replaced
+
+    def mandatory_bundle(self, key: str, active: set[str]) -> list[str]:
+        """G3 owner decision: atomic closure of active DEPENDS_ON prerequisites and CONTRADICTS groups."""
+        bundle = {key}
+        queue = [key]
+        while queue:
+            cur = queue.pop()
+            neighbors = (self.conflicts[cur] | self.requires[cur]) & active
+            new = neighbors - bundle
+            queue.extend(new)
+            bundle.update(new)
+        return sorted(bundle)
 
     def conflict_group(self, key: str, active: set[str]) -> list[str]:
         group = {key}

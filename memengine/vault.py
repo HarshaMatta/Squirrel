@@ -55,7 +55,7 @@ class Vault:
         if (self.root.is_relative_to(Path(__file__).resolve().parents[1])
                 or any((p / ".git").exists() for p in (self.root, *self.root.parents))):
             raise ValueError("keep local vault outside source repositories")
-        for path in (self.root, self.root / "notes", self.root / "receipts", self.root / "outcomes"):
+        for path in (self.root, self.root / "notes", self.root / "receipts", self.root / "outcomes", self.root / "retrievals"):
             path.mkdir(mode=0o700, parents=True, exist_ok=True)
             info = path.stat()
             if path.is_symlink() or stat.S_IMODE(info.st_mode) & 0o077 or info.st_uid != os.getuid():
@@ -81,11 +81,42 @@ class Vault:
         publish(self.root / "notes" / (note.id + ".md"), note.markdown())
 
     def _record(self, category: str, data: dict) -> str:
-        if category not in {"receipts", "outcomes"}:
+        if category not in {"receipts", "outcomes", "retrievals"}:
             raise ValueError("unknown record")
         key = uuid4().hex
         publish(self.root / category / (key + ".json"), encode(data))
         return key
+
+    def issue_retrieval(self, retrieval: str, revision: str, returned_ids: list[str] | tuple[str, ...],
+                        requester: str, *, channel: str = "pull") -> str:
+        """S5 owner decision: persist an immutable issued retrieval record to bind outcomes."""
+        rkey = safe_key(retrieval)
+        text(revision)
+        text(requester)
+        if channel not in {"push", "pull"}:
+            raise ValueError("unknown channel")
+        returned = {}
+        for nid in returned_ids:
+            safe_key(nid)
+            if nid in returned:
+                raise ValueError(f"duplicate note id in retrieval: {nid}")
+            returned[nid] = self.read(nid).digest()
+        data = dict(retrieval=rkey, revision=revision, requester=requester,
+                    channel=channel, returned=returned)
+        publish(self.root / "retrievals" / (rkey + ".json"), encode(data))
+        return rkey
+
+    def read_retrieval(self, retrieval: str) -> dict:
+        rkey = safe_key(retrieval)
+        path = self.root / "retrievals" / (rkey + ".json")
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"unissued retrieval: {rkey}")
+        row = json.loads(path.read_bytes(), object_pairs_hook=unique)
+        if not isinstance(row, dict) or set(row) != {"retrieval", "revision", "requester", "channel", "returned"}:
+            raise ValueError("malformed retrieval record")
+        if row["retrieval"] != rkey:
+            raise ValueError("retrieval identity mismatch")
+        return row
 
     def receipt(self, key: str, revision: str, command: str, exit_code: int,
                 *, expected_digest: str | None = None) -> str:
@@ -98,13 +129,28 @@ class Vault:
         return self._record("receipts", dict(note=key, digest=digest, revision=text(revision),
                                            command=text(command), exit_code=exit_code))
 
-    def outcome(self, key: str, retrieval: str, result: str, requester: str | None = None) -> str:
+    def outcome(self, key: str, retrieval: str, result: str, requester: str | None = None,
+                *, revision: str | None = None, require_issued: bool = False) -> str:
         if result not in {"helpful", "unused", "harmful"}:
             raise ValueError("unknown outcome")
         note = self.read(key)
-        data = dict(note=key, digest=note.digest(), retrieval=safe_key(retrieval),
+        digest = note.digest()
+        rkey = safe_key(retrieval)
+        if require_issued:
+            if requester is None or revision is None:
+                raise ValueError("issued outcome requires requester and revision")
+            issued = self.read_retrieval(rkey)
+            if issued["requester"] != text(requester):
+                raise ValueError("outcome requester mismatch")
+            if issued["revision"] != text(revision):
+                raise ValueError("outcome revision mismatch")
+            if key not in issued["returned"]:
+                raise ValueError(f"note {key} was not returned in retrieval {rkey}")
+            if issued["returned"][key] != digest:
+                raise ValueError(f"note {key} digest mismatch for retrieval {rkey}")
+        data = dict(note=key, digest=digest, retrieval=rkey,
                     requester=text(requester) if requester is not None else None, result=result)
-        record_id = hashlib.sha256(encode([key, retrieval]).encode()).hexdigest()
+        record_id = hashlib.sha256(encode([key, rkey]).encode()).hexdigest()
         publish(self.root / "outcomes" / (record_id + ".json"), encode(data))
         return record_id
 

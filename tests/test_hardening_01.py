@@ -141,9 +141,15 @@ class RoleAHardening(unittest.TestCase):
         v2.receipt("dep", "r", "ok", 0)
         v2.receipt("par", "r", "ok", 0)
         r0 = search(v2, "alpha", "r", hops=0)
-        self.assertEqual(r0["deps_omitted"], {"par": ["dep"]})
+        # Hardening 02 G3 owner decision: mandatory prerequisites accompany dependent notes atomically
+        self.assertEqual(sorted(c["id"] for c in r0["cards"]), ["dep", "par"])
+        self.assertEqual(r0["deps_omitted"], {})
         r1 = search(v2, "alpha", "r", hops=1)
         self.assertEqual(r1["deps_omitted"], {})
+        # Tight budget withholds the entire bundle instead of delivering par without dep
+        rt = search(v2, "alpha", "r", hops=0, budget=r0["tokens"] - 1)
+        self.assertEqual(rt["cards"], [])
+        self.assertIn("par", rt["incomplete_bundles"])
 
     def test_property_dag_permutation_and_rename_invariance(self):
         rng = random.Random(20261222)
