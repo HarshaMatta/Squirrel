@@ -31,6 +31,8 @@ def parser():
     outcome = commands.add_parser("outcome")
     outcome.add_argument("key")
     outcome.add_argument("retrieval")
+    outcome.add_argument("--requester")
+    commands.add_parser("advice").add_argument("--revision", required=True)
     outcome.add_argument("result", choices=["helpful", "unused", "harmful"])
     commands.add_parser("status").add_argument("--revision", required=True)
     for name in ("search", "push", "pull"):
@@ -65,7 +67,9 @@ def execute(args):
         case "receipt":
             return {"receipt": vault.receipt(args.key, args.revision, args.command, args.exit_code)}
         case "outcome":
-            return {"outcome": vault.outcome(args.key, args.retrieval, args.result)}
+            return {"outcome": vault.outcome(args.key, args.retrieval, args.result, args.requester)}
+        case "advice":
+            return vault.advice(args.revision)
         case "status":
             return vault.statuses(args.revision)
         case "search" | "pull" | "push":

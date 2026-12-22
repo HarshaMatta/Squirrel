@@ -1,4 +1,5 @@
 """Private local files are authoritative. SQLite is a disposable search index."""
+import hashlib
 import json
 import os
 import sqlite3
@@ -54,7 +55,7 @@ class Vault:
         Graph({**notes, note.id: note})
         publish(self.root / "notes" / (note.id + ".md"), note.markdown())
 
-    def record(self, category: str, data: dict) -> str:
+    def _record(self, category: str, data: dict) -> str:
         if category not in {"receipts", "outcomes"}:
             raise ValueError("unknown record")
         key = uuid4().hex
@@ -65,35 +66,83 @@ class Vault:
         note = self.read(key)
         if type(exit_code) is not int:
             raise ValueError("invalid exit code")
-        return self.record("receipts", dict(note=key, digest=note.digest(), revision=text(revision),
+        return self._record("receipts", dict(note=key, digest=note.digest(), revision=text(revision),
                                            command=text(command), exit_code=exit_code))
 
-    def outcome(self, key: str, retrieval: str, result: str) -> str:
+    def outcome(self, key: str, retrieval: str, result: str, requester: str | None = None) -> str:
         if result not in {"helpful", "unused", "harmful"}:
             raise ValueError("unknown outcome")
-        return self.record("outcomes", dict(note=key, digest=self.read(key).digest(),
-                                           retrieval=safe_key(retrieval), result=result))
+        note = self.read(key)
+        data = dict(note=key, digest=note.digest(), retrieval=safe_key(retrieval),
+                    requester=text(requester) if requester is not None else None, result=result)
+        record_id = hashlib.sha256(encode([key, retrieval]).encode()).hexdigest()
+        publish(self.root / "outcomes" / (record_id + ".json"), encode(data))
+        return record_id
 
-    def statuses(self, revision: str) -> dict[str, str]:
-        notes = self.notes()
-        states = {key: "PROPOSED" for key in notes}
-        for path in sorted((self.root / "receipts").glob("*.json")):
+    def _records(self, category):
+        for path in sorted((self.root / category).glob("*.json")):
             if path.is_symlink():
                 raise ValueError("unexpected symlink")
             row = json.loads(path.read_bytes(), object_pairs_hook=unique)
-            if (not isinstance(row, dict) or set(row) != {
-                    "note", "digest", "revision", "command", "exit_code"}
+            if not isinstance(row, dict):
+                raise ValueError("invalid record")
+            yield row
+
+    def statuses(self, revision: str, *, notes=None) -> dict[str, str]:
+        text(revision)
+        if notes is None:
+            notes = self.notes()
+        states = {key: "PROPOSED" for key in notes}
+        failures = set()
+        for row in self._records("receipts"):
+            if (set(row) != {"note", "digest", "revision", "command", "exit_code"}
                     or type(row["exit_code"]) is not int):
                 raise ValueError("bad receipt")
             key = safe_key(row["note"])
             text(row["command"])
             text(row["revision"])
+            current = row["digest"] == notes[key].digest() and row["revision"] == revision
             if row["exit_code"] == 0:
-                if row["digest"] == notes[key].digest() and row["revision"] == text(revision):
+                if current:
                     states[key] = "VERIFIED"
                 elif states[key] != "VERIFIED":
                     states[key] = "UNCONFIRMED"
+            elif current:
+                failures.add(key)
+        for key in failures:
+            if states[key] == "VERIFIED":
+                states[key] = "UNCONFIRMED"
         return states
+
+    def advice(self, revision: str) -> dict:
+        """Surface evidence for human review. Never mutate routing or verification."""
+        notes = self.notes()
+        states = self.statuses(revision, notes=notes)
+        counts = {key: dict(helpful=0, unused=0, harmful=0, cross_author=0) for key in notes}
+        seen = set()
+        for row in self._records("outcomes"):
+            if set(row) != {"note", "digest", "retrieval", "result", "requester"}:
+                raise ValueError("bad outcome")
+            key = safe_key(row["note"])
+            pair = (key, safe_key(row["retrieval"]))
+            if pair in seen or row["result"] not in {"helpful", "unused", "harmful"}:
+                raise ValueError("duplicate or invalid outcome")
+            seen.add(pair)
+            if row["digest"] != notes[key].digest():
+                continue
+            counts[key][row["result"]] += 1
+            if (row["result"] == "helpful" and row["requester"] is not None
+                    and text(row["requester"]) != notes[key].author):
+                counts[key]["cross_author"] += 1
+        result = {}
+        for key, values in counts.items():
+            action = "keep"
+            if values["harmful"] + values["unused"] >= 3:
+                action = "review_demotion"
+            elif states[key] == "VERIFIED" and values["cross_author"] and not values["harmful"]:
+                action = "review_promotion"
+            result[key] = dict(**values, status=states[key], action=action)
+        return result
 
     def rebuild(self) -> int:
         notes = self.notes()

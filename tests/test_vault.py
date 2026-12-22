@@ -57,7 +57,7 @@ class Storage(unittest.TestCase):
 
     def test_receipts_and_outcomes(self):
         self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
-        self.vault.receipt("base", "r", "test", 1)
+        self.vault.receipt("base", "previous", "test", 1)
         self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
         self.vault.receipt("base", "r", "test", 0)
         self.assertEqual(self.vault.statuses("r")["base"], "VERIFIED")
@@ -87,3 +87,23 @@ class Storage(unittest.TestCase):
         self.assertEqual(result.sources, ("resolution",))
         with self.assertRaises(ValueError):
             compress("new", turns[:1], "a", "one")
+
+    def test_advice_never_promotes_without_verified_cross_author_use(self):
+        self.vault.outcome("base", "one", "helpful", "alice")
+        self.vault.outcome("base", "two", "helpful", "bob")
+        self.assertEqual(self.vault.advice("r")["base"]["action"], "keep")
+        with self.assertRaises(FileExistsError):
+            self.vault.outcome("base", "two", "helpful", "bob")
+        self.vault.receipt("base", "r", "test", 0)
+        self.assertEqual(self.vault.advice("r")["base"]["action"], "review_promotion")
+        for key in ("a", "b", "c"):
+            self.vault.outcome("base", key, "unused")
+        self.assertEqual(self.vault.advice("r")["base"]["action"], "review_demotion")
+        self.assertEqual(self.vault.statuses("r")["base"], "VERIFIED")
+
+    def test_conflicting_receipts_fail_closed(self):
+        self.vault.receipt("base", "r", "test", 0)
+        self.vault.receipt("base", "r", "other test", 1)
+        self.assertEqual(self.vault.statuses("r")["base"], "UNCONFIRMED")
+        self.vault.receipt("base", "new", "test", 0)
+        self.assertEqual(self.vault.statuses("new")["base"], "VERIFIED")

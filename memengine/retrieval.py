@@ -19,7 +19,7 @@ def search(vault: Vault, task: str, revision: str, *, conditions=(), spheres=(),
         raise ValueError("invalid threshold")
     query = set(terms(text(task)))
     graph = Graph(vault.notes())
-    states = vault.statuses(text(revision))
+    states = vault.statuses(text(revision), notes=graph.notes)
     active = graph.active(states, set(conditions))
     scores = {}
     for key in sorted(active):
