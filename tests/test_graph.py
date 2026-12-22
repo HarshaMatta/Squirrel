@@ -96,3 +96,21 @@ class Knowledge(unittest.TestCase):
         self.assertEqual(self.ids(hops=1), ["base", "remote"])
         self.assertEqual(self.ids(hops=1, disabled=["LINEAGE"]), ["base"])
         self.assertEqual(self.ids(hops=1, channel="push"), ["base"])
+
+    def test_version_specific_chain(self):
+        self.add(example("v2", conditions=("v2",), edges=(Edge("IMPROVES_ON", "base"),)))
+        self.add(example("v3", conditions=("v3",), edges=(Edge("IMPROVES_ON", "v2"),)))
+        self.assertEqual(self.ids(conditions=["v1"], hops=3), ["base"])
+        self.assertEqual(self.ids(conditions=["v2"], hops=3), ["v2"])
+        self.assertEqual(self.ids(conditions=["v3"], hops=3), ["v3"])
+        self.assertEqual(self.ids(hops=3), ["base"])
+
+    def test_distinct_condition_scopes(self):
+        nodes = {k: example(k, conditions=(k,), edges=edges)
+                 for k, edges in [("v1", ()), ("v2", (Edge("IMPROVES_ON", "v1"),)),
+                                  ("v3", (Edge("IMPROVES_ON", "v2"),))]}
+        graph = Graph(nodes)
+        states = dict.fromkeys(nodes, "VERIFIED")
+        for version in nodes:
+            self.assertEqual(graph.active(states, {version}), {version})
+        self.assertFalse(graph.active(states, set()))

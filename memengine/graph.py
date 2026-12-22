@@ -31,8 +31,8 @@ class Graph:
                 if relation in EVOLUTION:
                     if relation == "SUPERSEDES" and set(note.conditions) != set(notes[other].conditions):
                         raise ValueError("scope mismatch")
-                    if not set(notes[other].conditions) <= set(note.conditions):
-                        raise ValueError("improvement loses conditions")
+                    # Conditions describe each complete version scope independently.
+                    # A v3-only improvement can point at a v2-only predecessor.
                     self.successors[other].add(key)
                 if relation == "CONTRADICTS":
                     self.conflicts[other].add(key)
@@ -89,7 +89,14 @@ class Graph:
                     and self.requires[key] <= eligible):
                 eligible.add(key)
         # Fail closed if an exact dependency has since been retired.
-        active = {key for key in eligible if not self.successors[key] & eligible}
+        # An intermediate version may be out of scope. Propagate replacement
+        # across verified chains, without trusting a proposed intermediate.
+        replaced = set()
+        for key in reversed(self.order):
+            if any(child in eligible or (child in replaced and states[child] == "VERIFIED")
+                   for child in self.successors[key]):
+                replaced.add(key)
+        active = eligible - replaced
         for key in self.order:
             if not self.requires[key] <= active:
                 active.discard(key)
