@@ -193,3 +193,27 @@ Suggested merge/integration order after Harsha reviews both branches:
 | **Phase 8 • Release** | **Not started** | Properly deferred | Requires Phases 1–7, license decision, private vault, real dogfood |
 
 **Bottom line:** Project Squirel now has a trustworthy, anti-gaming draft benchmark workbench and concrete quantitative baselines revealing real failure modes (especially BM25 IDF collapse under distractors and keyword-only dead-end leakage). **It is NOT ready to claim research generalization or release quality** — human approval of drafts, independent tokenization, harder lexical traps, and Codex harness integration come next.
+
+---
+
+## Addendum — Shift 02 Continuation (High-Value Follow-Ups Completed)
+
+1. **Hard high-overlap isolate traps (`benchmarks/drafts/tier1_hard_traps_v1.json`, 24 cases):**
+   - Closed the Jaccard gap: `isolate_max_event` mean jumped from `0.037` (dev) / `0.069` (expanded) to **`0.358`** (max `0.467`).
+   - `BM25Latest(t=2.0)` scored **`12/12` share / `0/12` boundary** (complete collapse on attribute/version/direction/negation/environment traps); `FirstOnly=4/12`, `RecencyOnly=4/12`, `InvertedSphere=3/12`, `0` near-duplicates, `0` leakage.
+   - Owner-review note: `ht11_isolate` asks whether thread pinning guarantees bit identity across AVX2 vs NEON — a reviewer could argue returning the single-architecture note as a warning counts as helpful. Flagged explicitly for Harsha.
+2. **Tier 3 v2 all-5-relations ablation (`benchmarks/drafts/tier3_evolution_v2.json`, 15 nodes, 12 queries):**
+   - Fixed prior `0pp` blind spot: **every relation now causes a measurable drop** (`flat_lexical`: `2/12`, `typed_full`: `11/12`, `minus_IMPROVES_ON`: `6/12`, `minus_SUPERSEDES`: `10/12`, `minus_ALTERNATIVE_TO`: `10/12`, `minus_DEPENDS_ON`: `10/12`, `minus_CONTRADICTS`: `10/12`).
+   - **Real architectural bug exposed:** `t3_12_chain_v1_preserved` failed even under `typed_full` because a single-hop `IMPROVES_ON` edge check does not drop a 2-hop descendant (`n_csv_v3`) when `v1` is requested. Phase 3 requires **transitive lineage closure** for `IMPROVES_ON` chains.
+3. **60-node cyclic branching Tier 5 graph (`benchmarks/drafts/tier5_branching_v1.json`, 12 tasks, 2–5 hops):**
+   - `two_hop_bfs`: `4/12` (avg `7.0` actions) · `beam_w2_d3`: `8/12` (avg `10.3` actions — tricked by high-degree decoy hubs) · `walker_cap12`: `12/12` (avg `6.0` actions; caveat: DFS benefited from backbone-first edge order — edge-shuffle control recommended next).
+4. **Corpus-size-invariant abstention prototype (`research/prototypes/retrieval_norm.py`, `0 → 1600` distractor tokens):**
+   - `RawBM25(t=2.0)`: boundary `0.857` → `0.036` (`+200`) → **`0.000`** (`+400..1600`).
+   - `QueryCoverage(t=0.25)`: boundary `0.786` → `0.679` (`+400..1600`), recall `0.607`.
+   - `BM25MarginRatio(t=0.35)`: boundary `0.393` at `N=3` (weak at tiny `N`), `0.750` at `+200`, `0.607` at `+1600`.
+   - **`HybridCovMargin(t=0.20)`**: **`0.571 / 0.786`** completely flat across `+400`, `+800`, and `+1600` distractor tokens (`0.500 / 0.821` at `+200`, `0.571 / 0.750` at `+0`).
+5. **Shuffled-order sensitivity harness (`benchmarks/tools/order_sensitivity.py`, 10 seeds):**
+   - `FirstOnly` recall spread `0.286` (mean `0.336`); `RecencyOnly` spread `0.429` (mean `0.311`); `BM25Latest(t=2.0)` spread **`0.000`** (`0.679 / 0.821`).
+6. **Tier 2 expanded from 5 → 8 logs (`30–36` turns each) + tightened `StructuredPivot`:**
+   - Added `t2_06_sec_incident_csrf`, `t2_07_dist_clock_skew`, `t2_08_fe_cors_cache` (all validated clean).
+   - Prioritizing `is_reject` before `is_cond` cut unlabelled dead-end leaks in half (`4/22` → **`2/22`**, vs `9/22` for `KeywordReceipt`), with a measured tradeoff (`cf_turn_retention` `19/22` → `18/22`, `cond_turn_retention` `10/13` → `9/13`), confirming the need for separate semantic warning/condition fields rather than flat regex tagging.

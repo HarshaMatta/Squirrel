@@ -1,0 +1,563 @@
+{
+  "benchmark_id": "squirel-tier5-branching-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "node_count": 60,
+  "task_count": 12,
+  "nodes": [
+    {
+      "id": "c0_n0",
+      "label": "ingress step 0",
+      "edges": [
+        "c0_n1",
+        "c0_hub0"
+      ]
+    },
+    {
+      "id": "c0_n1",
+      "label": "ingress step 1",
+      "edges": [
+        "c0_n2",
+        "c0_hub1"
+      ]
+    },
+    {
+      "id": "c0_n2",
+      "label": "ingress step 2",
+      "edges": [
+        "c0_n3",
+        "c0_hub2"
+      ]
+    },
+    {
+      "id": "c0_n3",
+      "label": "ingress step 3",
+      "edges": [
+        "c0_n4"
+      ]
+    },
+    {
+      "id": "c0_n4",
+      "label": "ingress step 4",
+      "edges": [
+        "c0_n5"
+      ]
+    },
+    {
+      "id": "c0_n5",
+      "label": "ingress step 5",
+      "edges": [
+        "c0_n1"
+      ]
+    },
+    {
+      "id": "c0_hub0",
+      "label": "ingress misleading hub 0",
+      "edges": [
+        "c0_dead0a",
+        "c0_dead0b",
+        "c0_hub1"
+      ]
+    },
+    {
+      "id": "c0_dead0a",
+      "label": "ingress dead end 0a",
+      "edges": []
+    },
+    {
+      "id": "c0_dead0b",
+      "label": "ingress dead end 0b",
+      "edges": []
+    },
+    {
+      "id": "c0_hub1",
+      "label": "ingress misleading hub 1",
+      "edges": [
+        "c0_dead1a",
+        "c0_dead1b",
+        "c0_hub2"
+      ]
+    },
+    {
+      "id": "c0_dead1a",
+      "label": "ingress dead end 1a",
+      "edges": []
+    },
+    {
+      "id": "c0_dead1b",
+      "label": "ingress dead end 1b",
+      "edges": []
+    },
+    {
+      "id": "c0_hub2",
+      "label": "ingress misleading hub 2",
+      "edges": [
+        "c0_dead2a",
+        "c0_dead2b",
+        "c0_hub0"
+      ]
+    },
+    {
+      "id": "c0_dead2a",
+      "label": "ingress dead end 2a",
+      "edges": []
+    },
+    {
+      "id": "c0_dead2b",
+      "label": "ingress dead end 2b",
+      "edges": []
+    },
+    {
+      "id": "c1_n0",
+      "label": "etl_unicode step 0",
+      "edges": [
+        "c1_n1",
+        "c1_hub0"
+      ]
+    },
+    {
+      "id": "c1_n1",
+      "label": "etl_unicode step 1",
+      "edges": [
+        "c1_n2",
+        "c1_hub1"
+      ]
+    },
+    {
+      "id": "c1_n2",
+      "label": "etl_unicode step 2",
+      "edges": [
+        "c1_n3",
+        "c1_hub2"
+      ]
+    },
+    {
+      "id": "c1_n3",
+      "label": "etl_unicode step 3",
+      "edges": [
+        "c1_n4"
+      ]
+    },
+    {
+      "id": "c1_n4",
+      "label": "etl_unicode step 4",
+      "edges": [
+        "c1_n5"
+      ]
+    },
+    {
+      "id": "c1_n5",
+      "label": "etl_unicode step 5",
+      "edges": [
+        "c1_n1"
+      ]
+    },
+    {
+      "id": "c1_hub0",
+      "label": "etl_unicode misleading hub 0",
+      "edges": [
+        "c1_dead0a",
+        "c1_dead0b",
+        "c1_hub1"
+      ]
+    },
+    {
+      "id": "c1_dead0a",
+      "label": "etl_unicode dead end 0a",
+      "edges": []
+    },
+    {
+      "id": "c1_dead0b",
+      "label": "etl_unicode dead end 0b",
+      "edges": []
+    },
+    {
+      "id": "c1_hub1",
+      "label": "etl_unicode misleading hub 1",
+      "edges": [
+        "c1_dead1a",
+        "c1_dead1b",
+        "c1_hub2"
+      ]
+    },
+    {
+      "id": "c1_dead1a",
+      "label": "etl_unicode dead end 1a",
+      "edges": []
+    },
+    {
+      "id": "c1_dead1b",
+      "label": "etl_unicode dead end 1b",
+      "edges": []
+    },
+    {
+      "id": "c1_hub2",
+      "label": "etl_unicode misleading hub 2",
+      "edges": [
+        "c1_dead2a",
+        "c1_dead2b",
+        "c1_hub0"
+      ]
+    },
+    {
+      "id": "c1_dead2a",
+      "label": "etl_unicode dead end 2a",
+      "edges": []
+    },
+    {
+      "id": "c1_dead2b",
+      "label": "etl_unicode dead end 2b",
+      "edges": []
+    },
+    {
+      "id": "c2_n0",
+      "label": "sqlite_wal step 0",
+      "edges": [
+        "c2_n1",
+        "c2_hub0"
+      ]
+    },
+    {
+      "id": "c2_n1",
+      "label": "sqlite_wal step 1",
+      "edges": [
+        "c2_n2",
+        "c2_hub1"
+      ]
+    },
+    {
+      "id": "c2_n2",
+      "label": "sqlite_wal step 2",
+      "edges": [
+        "c2_n3",
+        "c2_hub2"
+      ]
+    },
+    {
+      "id": "c2_n3",
+      "label": "sqlite_wal step 3",
+      "edges": [
+        "c2_n4"
+      ]
+    },
+    {
+      "id": "c2_n4",
+      "label": "sqlite_wal step 4",
+      "edges": [
+        "c2_n5"
+      ]
+    },
+    {
+      "id": "c2_n5",
+      "label": "sqlite_wal step 5",
+      "edges": [
+        "c2_n1"
+      ]
+    },
+    {
+      "id": "c2_hub0",
+      "label": "sqlite_wal misleading hub 0",
+      "edges": [
+        "c2_dead0a",
+        "c2_dead0b",
+        "c2_hub1"
+      ]
+    },
+    {
+      "id": "c2_dead0a",
+      "label": "sqlite_wal dead end 0a",
+      "edges": []
+    },
+    {
+      "id": "c2_dead0b",
+      "label": "sqlite_wal dead end 0b",
+      "edges": []
+    },
+    {
+      "id": "c2_hub1",
+      "label": "sqlite_wal misleading hub 1",
+      "edges": [
+        "c2_dead1a",
+        "c2_dead1b",
+        "c2_hub2"
+      ]
+    },
+    {
+      "id": "c2_dead1a",
+      "label": "sqlite_wal dead end 1a",
+      "edges": []
+    },
+    {
+      "id": "c2_dead1b",
+      "label": "sqlite_wal dead end 1b",
+      "edges": []
+    },
+    {
+      "id": "c2_hub2",
+      "label": "sqlite_wal misleading hub 2",
+      "edges": [
+        "c2_dead2a",
+        "c2_dead2b",
+        "c2_hub0"
+      ]
+    },
+    {
+      "id": "c2_dead2a",
+      "label": "sqlite_wal dead end 2a",
+      "edges": []
+    },
+    {
+      "id": "c2_dead2b",
+      "label": "sqlite_wal dead end 2b",
+      "edges": []
+    },
+    {
+      "id": "c3_n0",
+      "label": "auth_mutex step 0",
+      "edges": [
+        "c3_n1",
+        "c3_hub0"
+      ]
+    },
+    {
+      "id": "c3_n1",
+      "label": "auth_mutex step 1",
+      "edges": [
+        "c3_n2",
+        "c3_hub1"
+      ]
+    },
+    {
+      "id": "c3_n2",
+      "label": "auth_mutex step 2",
+      "edges": [
+        "c3_n3",
+        "c3_hub2"
+      ]
+    },
+    {
+      "id": "c3_n3",
+      "label": "auth_mutex step 3",
+      "edges": [
+        "c3_n4"
+      ]
+    },
+    {
+      "id": "c3_n4",
+      "label": "auth_mutex step 4",
+      "edges": [
+        "c3_n5"
+      ]
+    },
+    {
+      "id": "c3_n5",
+      "label": "auth_mutex step 5",
+      "edges": [
+        "c3_n1"
+      ]
+    },
+    {
+      "id": "c3_hub0",
+      "label": "auth_mutex misleading hub 0",
+      "edges": [
+        "c3_dead0a",
+        "c3_dead0b",
+        "c3_hub1"
+      ]
+    },
+    {
+      "id": "c3_dead0a",
+      "label": "auth_mutex dead end 0a",
+      "edges": []
+    },
+    {
+      "id": "c3_dead0b",
+      "label": "auth_mutex dead end 0b",
+      "edges": []
+    },
+    {
+      "id": "c3_hub1",
+      "label": "auth_mutex misleading hub 1",
+      "edges": [
+        "c3_dead1a",
+        "c3_dead1b",
+        "c3_hub2"
+      ]
+    },
+    {
+      "id": "c3_dead1a",
+      "label": "auth_mutex dead end 1a",
+      "edges": []
+    },
+    {
+      "id": "c3_dead1b",
+      "label": "auth_mutex dead end 1b",
+      "edges": []
+    },
+    {
+      "id": "c3_hub2",
+      "label": "auth_mutex misleading hub 2",
+      "edges": [
+        "c3_dead2a",
+        "c3_dead2b",
+        "c3_hub0"
+      ]
+    },
+    {
+      "id": "c3_dead2a",
+      "label": "auth_mutex dead end 2a",
+      "edges": []
+    },
+    {
+      "id": "c3_dead2b",
+      "label": "auth_mutex dead end 2b",
+      "edges": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t5b_ingress_2hop",
+      "start": "c0_n0",
+      "hops_required": 2,
+      "target": "c0_n2",
+      "forbidden": [
+        "c0_dead0a",
+        "c0_dead1a",
+        "c0_dead2a"
+      ],
+      "question": "Trace ingress root-cause chain 2 hops to verified step 2."
+    },
+    {
+      "id": "t5b_ingress_3hop",
+      "start": "c0_n0",
+      "hops_required": 3,
+      "target": "c0_n3",
+      "forbidden": [
+        "c0_dead0a",
+        "c0_dead1a",
+        "c0_dead2a"
+      ],
+      "question": "Trace ingress root-cause chain 3 hops to verified step 3."
+    },
+    {
+      "id": "t5b_ingress_5hop",
+      "start": "c0_n0",
+      "hops_required": 5,
+      "target": "c0_n5",
+      "forbidden": [
+        "c0_dead0a",
+        "c0_dead1a",
+        "c0_dead2a"
+      ],
+      "question": "Trace ingress root-cause chain 5 hops to verified step 5."
+    },
+    {
+      "id": "t5b_etl_unicode_2hop",
+      "start": "c1_n0",
+      "hops_required": 2,
+      "target": "c1_n2",
+      "forbidden": [
+        "c1_dead0a",
+        "c1_dead1a",
+        "c1_dead2a"
+      ],
+      "question": "Trace etl_unicode root-cause chain 2 hops to verified step 2."
+    },
+    {
+      "id": "t5b_etl_unicode_3hop",
+      "start": "c1_n0",
+      "hops_required": 3,
+      "target": "c1_n3",
+      "forbidden": [
+        "c1_dead0a",
+        "c1_dead1a",
+        "c1_dead2a"
+      ],
+      "question": "Trace etl_unicode root-cause chain 3 hops to verified step 3."
+    },
+    {
+      "id": "t5b_etl_unicode_5hop",
+      "start": "c1_n0",
+      "hops_required": 5,
+      "target": "c1_n5",
+      "forbidden": [
+        "c1_dead0a",
+        "c1_dead1a",
+        "c1_dead2a"
+      ],
+      "question": "Trace etl_unicode root-cause chain 5 hops to verified step 5."
+    },
+    {
+      "id": "t5b_sqlite_wal_2hop",
+      "start": "c2_n0",
+      "hops_required": 2,
+      "target": "c2_n2",
+      "forbidden": [
+        "c2_dead0a",
+        "c2_dead1a",
+        "c2_dead2a"
+      ],
+      "question": "Trace sqlite_wal root-cause chain 2 hops to verified step 2."
+    },
+    {
+      "id": "t5b_sqlite_wal_3hop",
+      "start": "c2_n0",
+      "hops_required": 3,
+      "target": "c2_n3",
+      "forbidden": [
+        "c2_dead0a",
+        "c2_dead1a",
+        "c2_dead2a"
+      ],
+      "question": "Trace sqlite_wal root-cause chain 3 hops to verified step 3."
+    },
+    {
+      "id": "t5b_sqlite_wal_5hop",
+      "start": "c2_n0",
+      "hops_required": 5,
+      "target": "c2_n5",
+      "forbidden": [
+        "c2_dead0a",
+        "c2_dead1a",
+        "c2_dead2a"
+      ],
+      "question": "Trace sqlite_wal root-cause chain 5 hops to verified step 5."
+    },
+    {
+      "id": "t5b_auth_mutex_2hop",
+      "start": "c3_n0",
+      "hops_required": 2,
+      "target": "c3_n2",
+      "forbidden": [
+        "c3_dead0a",
+        "c3_dead1a",
+        "c3_dead2a"
+      ],
+      "question": "Trace auth_mutex root-cause chain 2 hops to verified step 2."
+    },
+    {
+      "id": "t5b_auth_mutex_3hop",
+      "start": "c3_n0",
+      "hops_required": 3,
+      "target": "c3_n3",
+      "forbidden": [
+        "c3_dead0a",
+        "c3_dead1a",
+        "c3_dead2a"
+      ],
+      "question": "Trace auth_mutex root-cause chain 3 hops to verified step 3."
+    },
+    {
+      "id": "t5b_auth_mutex_5hop",
+      "start": "c3_n0",
+      "hops_required": 5,
+      "target": "c3_n5",
+      "forbidden": [
+        "c3_dead0a",
+        "c3_dead1a",
+        "c3_dead2a"
+      ],
+      "question": "Trace auth_mutex root-cause chain 5 hops to verified step 5."
+    }
+  ]
+}

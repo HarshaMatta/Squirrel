@@ -1,0 +1,481 @@
+{
+  "benchmark_id": "squirel-tier3-evolution-v2",
+  "version": "2.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "description": "Typed knowledge evolution scenarios testing all 5 Squirel relations: SUPERSEDES, IMPROVES_ON, ALTERNATIVE_TO, DEPENDS_ON, CONTRADICTS.",
+  "nodes": [
+    {
+      "id": "n_csv_v1",
+      "type": "Fix",
+      "status": "VERIFIED",
+      "spheres": [
+        "export",
+        "migration"
+      ],
+      "applies_when": [
+        "legacy_importer_v1"
+      ],
+      "summary": "Legacy CSV importer v1 requires utf-8-sig (BOM) to preserve accented names.",
+      "edges": []
+    },
+    {
+      "id": "n_csv_v2",
+      "type": "Fix",
+      "status": "VERIFIED",
+      "spheres": [
+        "export"
+      ],
+      "applies_when": [
+        "new_importer_v2"
+      ],
+      "summary": "New CSV importer v2 uses plain utf-8 without BOM; BOM breaks header match.",
+      "edges": [
+        {
+          "relation": "IMPROVES_ON",
+          "target": "n_csv_v1"
+        }
+      ]
+    },
+    {
+      "id": "n_tls_old",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "security"
+      ],
+      "applies_when": [
+        "all"
+      ],
+      "summary": "Allow TLS 1.1 fallback for legacy webhook clients.",
+      "edges": []
+    },
+    {
+      "id": "n_tls_new",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "security"
+      ],
+      "applies_when": [
+        "all"
+      ],
+      "summary": "Require TLS 1.2+ only; TLS 1.1 fallback disabled after audit.",
+      "edges": [
+        {
+          "relation": "SUPERSEDES",
+          "target": "n_tls_old"
+        }
+      ]
+    },
+    {
+      "id": "n_cache_redis",
+      "type": "Decision",
+      "status": "VERIFIED",
+      "spheres": [
+        "backend",
+        "auth"
+      ],
+      "applies_when": [
+        "multi_process"
+      ],
+      "summary": "Use Redis single-flight lock (TTL>=5s) for token refresh across processes.",
+      "edges": []
+    },
+    {
+      "id": "n_cache_flock",
+      "type": "Decision",
+      "status": "VERIFIED",
+      "spheres": [
+        "cli"
+      ],
+      "applies_when": [
+        "single_host_local"
+      ],
+      "summary": "Use POSIX file lock (fcntl.flock) for token refresh on single-host CLI without Redis.",
+      "edges": [
+        {
+          "relation": "ALTERNATIVE_TO",
+          "target": "n_cache_redis"
+        }
+      ]
+    },
+    {
+      "id": "n_redis_tls_dep",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "ops",
+        "auth"
+      ],
+      "applies_when": [
+        "multi_process",
+        "prod"
+      ],
+      "summary": "Prod Redis client must enable rediss:// TLS and CA bundle path /etc/ssl/ca.pem.",
+      "edges": [
+        {
+          "relation": "DEPENDS_ON",
+          "target": "n_ca_bundle"
+        }
+      ]
+    },
+    {
+      "id": "n_cache_redis_prod",
+      "type": "Fix",
+      "status": "VERIFIED",
+      "spheres": [
+        "auth"
+      ],
+      "applies_when": [
+        "multi_process",
+        "prod"
+      ],
+      "summary": "Enable Redis mutex in prod worker with pool_timeout=2s.",
+      "edges": [
+        {
+          "relation": "DEPENDS_ON",
+          "target": "n_redis_tls_dep"
+        },
+        {
+          "relation": "IMPROVES_ON",
+          "target": "n_cache_redis"
+        }
+      ]
+    },
+    {
+      "id": "n_wal_yes",
+      "type": "Fix",
+      "status": "PROPOSED",
+      "spheres": [
+        "storage"
+      ],
+      "applies_when": [
+        "shared_nfs"
+      ],
+      "summary": "Claim: SQLite WAL mode works safely over shared NFS mounts.",
+      "edges": []
+    },
+    {
+      "id": "n_wal_no",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "storage"
+      ],
+      "applies_when": [
+        "shared_nfs"
+      ],
+      "summary": "SQLite WAL corrupts databases on NFS because POSIX mmap/locking is unreliable.",
+      "edges": [
+        {
+          "relation": "CONTRADICTS",
+          "target": "n_wal_yes"
+        }
+      ]
+    },
+    {
+      "id": "n_py311_pin",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "packaging"
+      ],
+      "applies_when": [
+        "python_3_11"
+      ],
+      "summary": "Pin foo-codec<2.0 on Python 3.11 legacy builds.",
+      "edges": []
+    },
+    {
+      "id": "n_py312_pin",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "packaging"
+      ],
+      "applies_when": [
+        "python_3_12_plus"
+      ],
+      "summary": "Use foo-codec>=2.1 on Python 3.12+ (distutils removed).",
+      "edges": [
+        {
+          "relation": "IMPROVES_ON",
+          "target": "n_py311_pin"
+        }
+      ]
+    },
+    {
+      "id": "n_unverified_sup",
+      "type": "Fix",
+      "status": "PROPOSED",
+      "spheres": [
+        "security"
+      ],
+      "applies_when": [
+        "all"
+      ],
+      "summary": "Unverified claim: disable TLS certificate checks to fix handshake errors.",
+      "edges": [
+        {
+          "relation": "SUPERSEDES",
+          "target": "n_tls_new"
+        }
+      ]
+    },
+    {
+      "id": "n_ca_bundle",
+      "type": "Constraint",
+      "status": "VERIFIED",
+      "spheres": [
+        "infra"
+      ],
+      "applies_when": [
+        "multi_process",
+        "prod"
+      ],
+      "summary": "Mount corporate root certificate bundle before booting encrypted cache client.",
+      "edges": []
+    },
+    {
+      "id": "n_csv_v3",
+      "type": "Fix",
+      "status": "VERIFIED",
+      "spheres": [
+        "export"
+      ],
+      "applies_when": [
+        "streaming_v3"
+      ],
+      "summary": "Streaming CSV importer v3 handles UTF-8 chunks incrementally without loading full file.",
+      "edges": [
+        {
+          "relation": "IMPROVES_ON",
+          "target": "n_csv_v2"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "t3_01_legacy_v1_kept",
+      "spheres": [
+        "migration"
+      ],
+      "context": [
+        "legacy_importer_v1"
+      ],
+      "query": "Which encoding should the legacy CSV importer v1 use?",
+      "must_include": [
+        "n_csv_v1"
+      ],
+      "must_exclude": [
+        "n_csv_v2"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    },
+    {
+      "id": "t3_02_new_v2_only",
+      "spheres": [
+        "export"
+      ],
+      "context": [
+        "new_importer_v2"
+      ],
+      "query": "Which encoding should the new CSV importer v2 use?",
+      "must_include": [
+        "n_csv_v2"
+      ],
+      "must_exclude": [
+        "n_csv_v1"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    },
+    {
+      "id": "t3_03_supersedes_drops_old",
+      "spheres": [
+        "security"
+      ],
+      "context": [
+        "all"
+      ],
+      "query": "Can we allow TLS 1.1 fallback for webhook clients?",
+      "must_include": [
+        "n_tls_new"
+      ],
+      "must_exclude": [
+        "n_tls_old",
+        "n_unverified_sup"
+      ],
+      "relation_tested": "SUPERSEDES"
+    },
+    {
+      "id": "t3_04_unverified_cannot_supersede",
+      "spheres": [
+        "security"
+      ],
+      "context": [
+        "all"
+      ],
+      "query": "What verified TLS 1.2+ fallback rule applies after audit?",
+      "must_include": [
+        "n_tls_new"
+      ],
+      "must_exclude": [
+        "n_unverified_sup"
+      ],
+      "relation_tested": "SUPERSEDES"
+    },
+    {
+      "id": "t3_05_alternative_context",
+      "spheres": [
+        "cli"
+      ],
+      "context": [
+        "single_host_local"
+      ],
+      "query": "Which single-host token refresh lock works without Redis?",
+      "must_include": [
+        "n_cache_flock"
+      ],
+      "must_exclude": [
+        "n_cache_redis",
+        "n_cache_redis_prod"
+      ],
+      "relation_tested": "ALTERNATIVE_TO"
+    },
+    {
+      "id": "t3_06_depends_on_prerequisite",
+      "spheres": [
+        "auth"
+      ],
+      "context": [
+        "multi_process",
+        "prod"
+      ],
+      "query": "What do we need to configure Redis mutex in prod workers?",
+      "must_include": [
+        "n_cache_redis_prod",
+        "n_redis_tls_dep",
+        "n_ca_bundle"
+      ],
+      "must_exclude": [
+        "n_cache_flock"
+      ],
+      "relation_tested": "DEPENDS_ON"
+    },
+    {
+      "id": "t3_07_contradiction_surfaces_both_or_verified",
+      "spheres": [
+        "storage"
+      ],
+      "context": [
+        "shared_nfs"
+      ],
+      "query": "Is SQLite WAL mode safe on a shared NFS mount?",
+      "must_include": [
+        "n_wal_no"
+      ],
+      "must_exclude": [],
+      "must_label_conflict_if_present": [
+        "n_wal_yes"
+      ],
+      "relation_tested": "CONTRADICTS"
+    },
+    {
+      "id": "t3_08_py311_preserved",
+      "spheres": [
+        "packaging"
+      ],
+      "context": [
+        "python_3_11"
+      ],
+      "query": "Which foo-codec constraint applies to Python 3.11 legacy builds?",
+      "must_include": [
+        "n_py311_pin"
+      ],
+      "must_exclude": [
+        "n_py312_pin"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    },
+    {
+      "id": "t3_09_py312_updated",
+      "spheres": [
+        "packaging"
+      ],
+      "context": [
+        "python_3_12_plus"
+      ],
+      "query": "Which foo-codec constraint applies to Python 3.12+?",
+      "must_include": [
+        "n_py312_pin"
+      ],
+      "must_exclude": [
+        "n_py311_pin"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    },
+    {
+      "id": "t3_10_abstain_unrelated",
+      "spheres": [
+        "storage"
+      ],
+      "context": [
+        "shared_nfs"
+      ],
+      "query": "Which frontend font family should the marketing banner use?",
+      "must_include": [],
+      "must_exclude": [
+        "n_csv_v1",
+        "n_csv_v2",
+        "n_tls_old",
+        "n_tls_new",
+        "n_cache_redis",
+        "n_cache_flock",
+        "n_redis_tls_dep",
+        "n_cache_redis_prod",
+        "n_wal_yes",
+        "n_wal_no",
+        "n_py311_pin",
+        "n_py312_pin",
+        "n_unverified_sup"
+      ],
+      "relation_tested": "ABSTAIN"
+    },
+    {
+      "id": "t3_11_chain_v3_streaming",
+      "spheres": [
+        "export"
+      ],
+      "context": [
+        "streaming_v3"
+      ],
+      "query": "Which CSV importer mode handles streaming UTF-8 files?",
+      "must_include": [
+        "n_csv_v3"
+      ],
+      "must_exclude": [
+        "n_csv_v2"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    },
+    {
+      "id": "t3_12_chain_v1_preserved",
+      "spheres": [
+        "migration"
+      ],
+      "context": [
+        "legacy_importer_v1"
+      ],
+      "query": "Which UTF-8 encoding does legacy CSV importer v1 expect?",
+      "must_include": [
+        "n_csv_v1"
+      ],
+      "must_exclude": [
+        "n_csv_v2",
+        "n_csv_v3"
+      ],
+      "relation_tested": "IMPROVES_ON"
+    }
+  ]
+}

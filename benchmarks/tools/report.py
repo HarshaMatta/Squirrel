@@ -17,7 +17,7 @@ def build_manifest(root: Path) -> dict:
         "status": "DRAFT_UNAPPROVED",
         "datasets": {},
     }
-    for name in ("tier1_dev_v1.json", "tier1_expanded_v1.json"):
+    for name in ("tier1_dev_v1.json", "tier1_expanded_v1.json", "tier1_hard_traps_v1.json"):
         p = drafts / name
         if p.exists():
             data = json.loads(p.read_text(encoding="utf-8"))

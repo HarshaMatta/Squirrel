@@ -71,10 +71,11 @@ class BenchmarkToolsAndDrafts(unittest.TestCase):
 
 class ResearchPrototypes(unittest.TestCase):
     def test_compression_prototypes(self):
+        n_logs = len(list((ROOT / "benchmarks/drafts/tier2_logs_v1/inputs").glob("*.json")))
         out = run_compression(ROOT / "benchmarks/drafts/tier2_logs_v1")["summary"]
-        self.assertEqual(out["TailWindow(k=8)"]["pivot_retention"], "0/5")
-        self.assertEqual(out["StructuredPivot"]["pivot_retention"], "5/5")
-        self.assertEqual(out["StructuredPivot"]["evidence_retention"], "5/5")
+        self.assertEqual(out["TailWindow(k=8)"]["pivot_retention"], f"0/{n_logs}")
+        self.assertEqual(out["StructuredPivot"]["pivot_retention"], f"{n_logs}/{n_logs}")
+        self.assertEqual(out["StructuredPivot"]["evidence_retention"], f"{n_logs}/{n_logs}")
         sp_leaks = int(out["StructuredPivot"]["dead_end_unlabelled_leaks"].split("/")[0])
         kw_leaks = int(out["KeywordReceipt"]["dead_end_unlabelled_leaks"].split("/")[0])
         self.assertLess(sp_leaks, kw_leaks)

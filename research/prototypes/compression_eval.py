@@ -52,14 +52,19 @@ def compress_structured_pivot(turns: list[dict]) -> dict:
         is_pivot = bool(PIVOT_MARKERS.search(txt))
         is_ev = bool(EVIDENCE_MARKERS.search(txt))
         is_cond = bool(COND_MARKERS.search(txt))
-        # Also include command line turn immediately preceding exit 0 evidence
-        if is_pivot or is_ev or is_cond:
+        # Prioritize explicit pivot & exit-0 evidence, then explicit rejection markers,
+        # so failed/unsafe approaches containing words like "only"/"must"/"unsafe"
+        # are tagged [REJECTED] instead of unlabelled [CONDITION].
+        if is_pivot or is_ev:
             kept.append(tn)
-            tag = "PIVOT" if is_pivot else ("VERIFIED" if is_ev else "CONDITION")
+            tag = "PIVOT" if is_pivot else "VERIFIED"
             lines.append(f"[{tag} t{tn}] {txt}")
         elif is_reject:
             rejected.append(tn)
             lines.append(f"[REJECTED t{tn}] {txt}")
+        elif is_cond:
+            kept.append(tn)
+            lines.append(f"[CONDITION t{tn}] {txt}")
     return {
         "strategy": "StructuredPivot",
         "kept_turns": sorted(set(kept)),

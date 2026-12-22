@@ -1,0 +1,52 @@
+{
+  "log_id": "t2_08_fe_cors_cache",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 13,
+  "verified_outcome": "Adding unconditional Vary: Origin on dynamic-origin responses (plus CDN cache-key check) eliminated cross-subdomain CORS poisoning while preserving >90% cache hit ratio.",
+  "evidence": {
+    "command": "python3 -m unittest tests/test_cors_vary_origin.py -v",
+    "exit_code": 0,
+    "turn": 21,
+    "summary": "Subdomains A and B received distinct ACAO headers behind caching proxy with >90% repeat hit ratio."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Shared proxy served cached Access-Control-Allow-Origin: a.example.test to b.example.test because Vary: Origin was missing.",
+      "source_turns": [12, 13]
+    },
+    {
+      "id": "cf2",
+      "fact": "Emit Vary: Origin unconditionally on dynamic-origin responses; verified >90% cache hit ratio and exact per-origin ACAO (exit 0).",
+      "source_turns": [15, 21]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Some CDNs ignore Vary: Origin unless Origin is added to the cache-key policy; only reflect/cache allowlisted origins to prevent cache-cardinality DoS.",
+      "source_turns": [16, 23]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Setting Access-Control-Allow-Origin: * globally",
+      "why_failed": "Browsers reject wildcard '*' on credentialed requests (credentials='include').",
+      "source_turns": [6, 7, 8]
+    },
+    {
+      "id": "de2",
+      "approach": "Disabling CDN caching on all /api/* routes",
+      "why_failed": "Raised origin RPS 9x and breached latency budget.",
+      "source_turns": [9, 10]
+    },
+    {
+      "id": "de3",
+      "approach": "Debugging origin allowlist regex typo",
+      "why_failed": "Direct-to-origin requests returned correct ACAO headers for both subdomains.",
+      "source_turns": [4, 5]
+    }
+  ],
+  "discardable_turns": [3, 19, 25]
+}

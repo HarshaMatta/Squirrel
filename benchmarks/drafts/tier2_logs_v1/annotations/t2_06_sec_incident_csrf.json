@@ -1,0 +1,46 @@
+{
+  "log_id": "t2_06_sec_incident_csrf",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 13,
+  "verified_outcome": "Stopped rotating the CSRF cookie on GET /api/csrf reads (rotating only on auth state changes) and bound the HMAC CSRF token to session_id, resolving multi-tab 403s without weakening CSRF protection.",
+  "evidence": {
+    "command": "python3 -m unittest tests/test_csrf_multitab.py -v",
+    "exit_code": 0,
+    "turn": 22,
+    "summary": "Multi-tab POST returned 200; cross-user replay and missing header rejected with 403; rotation on login/logout verified."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "GET /api/csrf rotated the single shared csrftoken cookie on every call, invalidating Tab 1's in-memory token when Tab 2 loaded.",
+      "source_turns": [13, 14]
+    },
+    {
+      "id": "cf2",
+      "fact": "Rotate CSRF secret only on login/logout/privilege change and bind HMAC CSRF token to session_id (verified exit 0).",
+      "source_turns": [16, 17, 22]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Keep CSRF cookie host-only (Domain unset) to prevent sibling subdomains from overwriting it; applies to same-origin multi-tab sessions only (not cross-origin iframes).",
+      "source_turns": [24, 25]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Disabling CSRF verification on workspace-switch POST endpoints",
+      "why_failed": "Rejected as unsafe — exposes authenticated state-changing endpoints to CSRF attacks.",
+      "source_turns": [6, 7, 8]
+    },
+    {
+      "id": "de2",
+      "approach": "Blaming cookie expiration or browser extensions",
+      "why_failed": "Session stayed logged in (Max-Age 86400s) and clean incognito reproduced the 403 identically.",
+      "source_turns": [4, 5, 9, 10]
+    }
+  ],
+  "discardable_turns": [3, 19, 27, 28]
+}

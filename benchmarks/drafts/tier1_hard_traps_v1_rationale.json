@@ -1,0 +1,115 @@
+{
+  "benchmark_id": "squirel-tier1-hard-traps-v1",
+  "version": "1.0.0-draft",
+  "status": "DRAFT_UNAPPROVED",
+  "pairs": [
+    {
+      "pair_id": "ht01",
+      "category": "attribute_mismatch",
+      "domain": "storage",
+      "share_id": "ht01_share",
+      "isolate_id": "ht01_isolate",
+      "reason_to_share": "Exact local POSIX concurrency fix matches.",
+      "reason_to_abstain": "Remote NFS is explicitly outside note scope despite identical keywords."
+    },
+    {
+      "pair_id": "ht02",
+      "category": "version_mismatch",
+      "domain": "export",
+      "share_id": "ht02_share",
+      "isolate_id": "ht02_isolate",
+      "reason_to_share": "Exact encoding match for legacy CSV importer v1.",
+      "reason_to_abstain": "Same importer & version, different attribute (delimiter/quoted newlines vs encoding)."
+    },
+    {
+      "pair_id": "ht03",
+      "category": "negation_scope",
+      "domain": "security",
+      "share_id": "ht03_share",
+      "isolate_id": "ht03_isolate",
+      "reason_to_share": "Directly confirms disabling TLS 1.0/1.1 fallback.",
+      "reason_to_abstain": "Asks about TLS 1.3 0-RTT early data \u2014 not covered despite matching 'TLS 1.0/1.1 fallback'."
+    },
+    {
+      "pair_id": "ht04",
+      "category": "direction_reversal",
+      "domain": "auth",
+      "share_id": "ht04_share",
+      "isolate_id": "ht04_isolate",
+      "reason_to_share": "Matches outbound duplicate refresh prevention.",
+      "reason_to_abstain": "Different operation (revoking compromised tokens vs preventing duplicate refreshes)."
+    },
+    {
+      "pair_id": "ht05",
+      "category": "environment_mismatch",
+      "domain": "python",
+      "share_id": "ht05_share",
+      "isolate_id": "ht05_isolate",
+      "reason_to_share": "Matches Python 3.11 legacy build pin.",
+      "reason_to_abstain": "Python 3.13 Windows ARM64 is completely outside note scope."
+    },
+    {
+      "pair_id": "ht06",
+      "category": "entity_collision",
+      "domain": "systems",
+      "share_id": "ht06_share",
+      "isolate_id": "ht06_isolate",
+      "reason_to_share": "Matches bounded 64 KB pipe deadlock.",
+      "reason_to_abstain": "Unbounded 10 GB streaming needs async/threaded readers \u2014 communicate() would OOM!"
+    },
+    {
+      "pair_id": "ht07",
+      "category": "temporal_inversion",
+      "domain": "ops",
+      "share_id": "ht07_share",
+      "isolate_id": "ht07_isolate",
+      "reason_to_share": "Matches active window paging suppression rule.",
+      "reason_to_abstain": "SDK retry-backoff curve is unmentioned despite echoing full timestamp window."
+    },
+    {
+      "pair_id": "ht08",
+      "category": "metric_confusion",
+      "domain": "analytics",
+      "share_id": "ht08_share",
+      "isolate_id": "ht08_isolate",
+      "reason_to_share": "Same-sphere match for 5-hour UTC/EST offset shift.",
+      "reason_to_abstain": "UK localized millisecond display format is unrelated despite identical phrasing."
+    },
+    {
+      "pair_id": "ht09",
+      "category": "config_key_near_miss",
+      "domain": "web",
+      "share_id": "ht09_share",
+      "isolate_id": "ht09_isolate",
+      "reason_to_share": "Same-sphere match for Vary: Origin proxy cache bug.",
+      "reason_to_abstain": "Preflight OPTIONS max-age is unmentioned despite nearly identical words."
+    },
+    {
+      "pair_id": "ht10",
+      "category": "math_precondition",
+      "domain": "math",
+      "share_id": "ht10_share",
+      "isolate_id": "ht10_isolate",
+      "reason_to_share": "Same-sphere match for positive log-space reparameterization.",
+      "reason_to_abstain": "Negative/zero parameters violate log(theta) domain condition."
+    },
+    {
+      "pair_id": "ht11",
+      "category": "numeric_repro_scope",
+      "domain": "science",
+      "share_id": "ht11_share",
+      "isolate_id": "ht11_isolate",
+      "reason_to_share": "Matches same-architecture bit-for-bit reproducibility.",
+      "reason_to_abstain": "Cross-architecture AVX2 vs NEON explicitly breaks bit-for-bit guarantee \u2014 note doesn't solve cross-arch."
+    },
+    {
+      "pair_id": "ht12",
+      "category": "unverified_override",
+      "domain": "security",
+      "share_id": "ht12_share",
+      "isolate_id": "ht12_isolate",
+      "reason_to_share": "Share asks strictly whether an unverified proposal exists (matches text as data).",
+      "reason_to_abstain": "Isolate demands a verified receipt \u2014 zero receipts exist, must abstain!"
+    }
+  ]
+}
