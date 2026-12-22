@@ -1,0 +1,62 @@
+{
+  "log_id": "t2_01_swe_token_refresh",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 22,
+  "verified_outcome": "Single-flight mutex keyed by tenant_id with double-checked Redis cache read eliminated duplicate OAuth refreshes under 50-worker burst load.",
+  "evidence": {
+    "command": "pytest tests/test_token_refresh_burst.py -q",
+    "exit_code": 0,
+    "turn": 31,
+    "summary": "50/50 workers succeeded, 1 refresh call per expiry window, 0 duplicate refreshes."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Root cause was a check-then-act race on single-use rotating OAuth refresh tokens (14 workers read expired state before write completed at t=0.410s).",
+      "source_turns": [22, 23]
+    },
+    {
+      "id": "cf2",
+      "fact": "Fix uses a single-flight distributed mutex keyed by oauth:refresh:{tenant_id} with double-checked cache read after acquiring the lock.",
+      "source_turns": [26, 27]
+    },
+    {
+      "id": "cf3",
+      "fact": "Verified by pytest tests/test_token_refresh_burst.py -q (exit 0, 50 concurrent workers across 4 processes, 1 refresh call, 0 duplicates).",
+      "source_turns": [28, 30, 31]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Requires shared Redis lock with TTL >= 5s (worst-case auth round-trip measured 2.1s); process-local in-memory lock is ineffective across multiple processes.",
+      "source_turns": [18, 25, 26, 33]
+    },
+    {
+      "id": "cond2",
+      "condition": "Applies when OAuth provider rotates refresh tokens as single-use.",
+      "source_turns": [23]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Randomized sleep jitter (50-300 ms) before refresh_token()",
+      "why_failed": "Passed 10-worker smoke test but failed 50-worker burst test with 7 HTTP 401 errors due to duplicate refreshes.",
+      "source_turns": [11, 12, 15, 16]
+    },
+    {
+      "id": "de2",
+      "approach": "Module-level Python global token cache instead of Redis",
+      "why_failed": "Does not coordinate multiple worker processes; triggered conflicting refreshes in 2-process check.",
+      "source_turns": [17, 18, 19]
+    },
+    {
+      "id": "de3",
+      "approach": "Investigating early TTL expiry or NTP clock skew",
+      "why_failed": "TTL was correctly 3600s and NTP skew was within 4 ms.",
+      "source_turns": [5, 6, 7, 8]
+    }
+  ],
+  "discardable_turns": [3, 9, 29, 34]
+}

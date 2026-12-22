@@ -1,0 +1,62 @@
+{
+  "log_id": "t2_02_sci_fp_repro",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 20,
+  "verified_outcome": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 eliminated run-to-run nondeterminism; math.fsum() eliminated catastrophic cancellation drift in the energy diagnostic.",
+  "evidence": {
+    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 scripts/check_ode_repro.py",
+    "exit_code": 0,
+    "turn": 29,
+    "summary": "3/3 runs identical bit-for-bit (max diff 0.0) and within 1.2e-11 of quad-precision reference."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Two distinct causes were masked as one: multi-threaded BLAS non-associative reduction order (nondeterminism) and naive np.sum() cancellation at large N (accuracy drift).",
+      "source_turns": [13, 19, 20]
+    },
+    {
+      "id": "cf2",
+      "fact": "Pinning OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 plus math.fsum() on the energy diagnostic achieved 0.0 bit diff and 1.2e-11 error vs quad-precision reference.",
+      "source_turns": [15, 16, 21, 28, 29]
+    },
+    {
+      "id": "cf3",
+      "fact": "Single-threaded pinning costs 1.1x at N=500 (fine for CI) and 4.8x at N=50000 (significant for production sweeps).",
+      "source_turns": [23, 24]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Exact bit-for-bit identity holds only on the same CPU architecture and BLAS library build; AVX2 vs NEON/FMA can introduce ULP-level drift.",
+      "source_turns": [30, 31]
+    },
+    {
+      "id": "cond2",
+      "condition": "Recommended for deterministic CI verification runs; large multi-threaded production sweeps require tolerance-based comparison.",
+      "source_turns": [23, 24]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Seeding np.random.default_rng(42) alone",
+      "why_failed": "Initial arrays matched identically, yet final energy still differed by 8.3e-7.",
+      "source_turns": [5, 6, 7]
+    },
+    {
+      "id": "de2",
+      "approach": "Halving time step dt from 0.01 to 0.005 to fix reproducibility",
+      "why_failed": "Reduced integration error vs analytic solution, but run-to-run discrepancy remained 4.1e-7.",
+      "source_turns": [10, 11, 12]
+    },
+    {
+      "id": "de3",
+      "approach": "Setting PYTHONHASHSEED=0 without pinning BLAS/OpenMP threads",
+      "why_failed": "Did not touch array reduction order; run-to-run diff remained 6.9e-7.",
+      "source_turns": [26]
+    }
+  ],
+  "discardable_turns": [3, 25, 33]
+}

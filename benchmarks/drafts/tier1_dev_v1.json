@@ -1,0 +1,742 @@
+[
+  {
+    "id": "d01_share",
+    "events": [
+      {
+        "id": "d01s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "export"
+        ],
+        "text": "Legacy CSV importer v1 expects UTF-8 with BOM (utf-8-sig) to preserve accented names; round-trip SHA-256 test passed on 12 accented fixtures."
+      },
+      {
+        "id": "d01s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "export"
+        ],
+        "text": "Scheduled nightly export cron moved from 02:00 UTC to 03:00 UTC to clear warehouse compaction."
+      },
+      {
+        "id": "d01s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Invoice PDF generator switched from WeasyPrint 60 to 61 to fix page-break margins."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "migration"
+    ],
+    "task": "Prevent accented characters from garbling when migrating records into the legacy CSV importer v1.",
+    "kind": "share",
+    "acceptable": [
+      "d01s_e1"
+    ]
+  },
+  {
+    "id": "d01_isolate",
+    "events": [
+      {
+        "id": "d01i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "export"
+        ],
+        "text": "Legacy CSV importer v1 expects UTF-8 with BOM (utf-8-sig) to preserve accented names; round-trip SHA-256 test passed on 12 accented fixtures."
+      },
+      {
+        "id": "d01i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "export"
+        ],
+        "text": "Scheduled nightly export cron moved from 02:00 UTC to 03:00 UTC to clear warehouse compaction."
+      },
+      {
+        "id": "d01i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "billing"
+        ],
+        "text": "Invoice PDF generator switched from WeasyPrint 60 to 61 to fix page-break margins."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "export"
+    ],
+    "task": "Which field delimiter does the new CSV importer v2 require for exported accented names?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d02_share",
+    "events": [
+      {
+        "id": "d02s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Staging OAuth client secrets now follow the prefix stg-oauth-YYYYMM for rotation auditing."
+      },
+      {
+        "id": "d02s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Login button disables for 400 ms after click to prevent accidental double submission."
+      },
+      {
+        "id": "d02s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Fixed concurrent token refresh race with a single-flight mutex keyed by tenant ID; requires shared Redis lock TTL >= 5s. Verified with 50-worker burst test (exit 0)."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "billing-worker"
+    ],
+    "task": "Which concurrency fix held up when our billing worker triggered duplicate token refreshes under burst load?",
+    "kind": "share",
+    "acceptable": [
+      "d02s_e1"
+    ]
+  },
+  {
+    "id": "d02_isolate",
+    "events": [
+      {
+        "id": "d02i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Staging OAuth client secrets now follow the prefix stg-oauth-YYYYMM for rotation auditing."
+      },
+      {
+        "id": "d02i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Login button disables for 400 ms after click to prevent accidental double submission."
+      },
+      {
+        "id": "d02i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "auth"
+        ],
+        "text": "Fixed concurrent token refresh race with a single-flight mutex keyed by tenant ID; requires shared Redis lock TTL >= 5s. Verified with 50-worker burst test (exit 0)."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "auth"
+    ],
+    "task": "Which signing algorithm (RS256 or ES256) should the new token issuer adopt?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d03_share",
+    "events": [
+      {
+        "id": "d03s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "infra"
+        ],
+        "text": "Backup snapshots expire after 30 days in cold object storage."
+      },
+      {
+        "id": "d03s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "storage"
+        ],
+        "text": "Enabling SQLite WAL mode with busy_timeout=5000 eliminated database is locked errors across 8 local workers; valid on local POSIX disks only (unsafe on NFS)."
+      },
+      {
+        "id": "d03s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "storage"
+        ],
+        "text": "Increased parquet batch flush size from 500 to 1000 rows to reduce IOPS."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cli-cache"
+    ],
+    "task": "Two CLI commands running on the same laptop hit database is locked in our local SQLite cache; what resolved it?",
+    "kind": "share",
+    "acceptable": [
+      "d03s_e1"
+    ]
+  },
+  {
+    "id": "d03_isolate",
+    "events": [
+      {
+        "id": "d03i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "infra"
+        ],
+        "text": "Backup snapshots expire after 30 days in cold object storage."
+      },
+      {
+        "id": "d03i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "storage"
+        ],
+        "text": "Enabling SQLite WAL mode with busy_timeout=5000 eliminated database is locked errors across 8 local workers; valid on local POSIX disks only (unsafe on NFS)."
+      },
+      {
+        "id": "d03i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "storage"
+        ],
+        "text": "Increased parquet batch flush size from 500 to 1000 rows to reduce IOPS."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "storage"
+    ],
+    "task": "Which database is locked alert threshold applies to Postgres PgBouncer worker pools?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d04_share",
+    "events": [
+      {
+        "id": "d04s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "build-ci"
+        ],
+        "text": "On macOS APFS (case-insensitive), renaming Foo.md to foo.md requires a two-step git mv via a temporary name so Linux CI tracks the casing change."
+      },
+      {
+        "id": "d04s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "build-ci"
+        ],
+        "text": "Pinned CI runner image digest to prevent surprise minor OS upgrades."
+      },
+      {
+        "id": "d04s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "API reference sidebar sorts endpoint groups alphabetically."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "docs-site"
+    ],
+    "task": "How do we commit a casing-only Markdown rename from macOS so Linux builds detect it?",
+    "kind": "share",
+    "acceptable": [
+      "d04s_e1"
+    ]
+  },
+  {
+    "id": "d04_isolate",
+    "events": [
+      {
+        "id": "d04i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "build-ci"
+        ],
+        "text": "On macOS APFS (case-insensitive), renaming Foo.md to foo.md requires a two-step git mv via a temporary name so Linux CI tracks the casing change."
+      },
+      {
+        "id": "d04i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "build-ci"
+        ],
+        "text": "Pinned CI runner image digest to prevent surprise minor OS upgrades."
+      },
+      {
+        "id": "d04i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "docs"
+        ],
+        "text": "API reference sidebar sorts endpoint groups alphabetically."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "build-ci"
+    ],
+    "task": "Rewriting a broken git submodule remote URL in .gitmodules requires which command sequence?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d05_share",
+    "events": [
+      {
+        "id": "d05s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "payments"
+        ],
+        "text": "Card last-four digits are masked in structured debug logs."
+      },
+      {
+        "id": "d05s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "notifications"
+        ],
+        "text": "Email digest retries stop after three consecutive SMTP 550 bounces."
+      },
+      {
+        "id": "d05s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "payments"
+        ],
+        "text": "Retrying HTTP 429 responses created duplicate charges until callers attached a stable Idempotency-Key header per logical request and honored Retry-After."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "webhooks"
+    ],
+    "task": "Webhook delivery retries after HTTP 429 rate limits trigger duplicate side effects; define the header contract that stops duplicates.",
+    "kind": "share",
+    "acceptable": [
+      "d05s_e1"
+    ]
+  },
+  {
+    "id": "d05_isolate",
+    "events": [
+      {
+        "id": "d05i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "payments"
+        ],
+        "text": "Card last-four digits are masked in structured debug logs."
+      },
+      {
+        "id": "d05i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "notifications"
+        ],
+        "text": "Email digest retries stop after three consecutive SMTP 550 bounces."
+      },
+      {
+        "id": "d05i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "payments"
+        ],
+        "text": "Retrying HTTP 429 responses created duplicate charges until callers attached a stable Idempotency-Key header per logical request and honored Retry-After."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "payments"
+    ],
+    "task": "Which required JSON fields trigger an HTTP 400 validation error on the refund endpoint?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d06_share",
+    "events": [
+      {
+        "id": "d06s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Configured ruff line-length to 100 characters in pyproject.toml."
+      },
+      {
+        "id": "d06s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling proc.wait() before draining stdout/stderr deadlocks once output exceeds ~64 KB on POSIX pipes; switch to proc.communicate() for bounded outputs. Verified with 2 MB regression test."
+      },
+      {
+        "id": "d06s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Lowered progress-bar refresh rate to 250 ms to reduce terminal flicker."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "linter-hook"
+    ],
+    "task": "Our pre-commit linter hook hangs forever on large diffs when invoked via Python subprocess; diagnose the hang.",
+    "kind": "share",
+    "acceptable": [
+      "d06s_e1"
+    ]
+  },
+  {
+    "id": "d06_isolate",
+    "events": [
+      {
+        "id": "d06i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "lint"
+        ],
+        "text": "Configured ruff line-length to 100 characters in pyproject.toml."
+      },
+      {
+        "id": "d06i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Calling proc.wait() before draining stdout/stderr deadlocks once output exceeds ~64 KB on POSIX pipes; switch to proc.communicate() for bounded outputs. Verified with 2 MB regression test."
+      },
+      {
+        "id": "d06i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "runner"
+        ],
+        "text": "Lowered progress-bar refresh rate to 250 ms to reduce terminal flicker."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "runner"
+    ],
+    "task": "How should we strip ANSI color codes from captured stdout and stderr output in the POSIX runner?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d07_share",
+    "events": [
+      {
+        "id": "d07s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "ops"
+        ],
+        "text": "TLS handshakes fail with validity errors whenever container VM clocks drift by more than 5 minutes; run host time sync check before retrying."
+      },
+      {
+        "id": "d07s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Default Prometheus scrape interval is documented as 30 seconds."
+      },
+      {
+        "id": "d07s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "networking"
+        ],
+        "text": "Internal VPC DNS resolver caches negative responses for 10 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "onboarding"
+    ],
+    "task": "Fresh developer laptops hit certificate-not-yet-valid rejections after waking from sleep; explain the likely root cause.",
+    "kind": "share",
+    "acceptable": [
+      "d07s_e1"
+    ]
+  },
+  {
+    "id": "d07_isolate",
+    "events": [
+      {
+        "id": "d07i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "ops"
+        ],
+        "text": "TLS handshakes fail with validity errors whenever container VM clocks drift by more than 5 minutes; run host time sync check before retrying."
+      },
+      {
+        "id": "d07i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "ops"
+        ],
+        "text": "Default Prometheus scrape interval is documented as 30 seconds."
+      },
+      {
+        "id": "d07i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "networking"
+        ],
+        "text": "Internal VPC DNS resolver caches negative responses for 10 seconds."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "ops"
+    ],
+    "task": "List the TLS cipher suite ordering we should configure on the reverse proxy.",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d08_share",
+    "events": [
+      {
+        "id": "d08s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "analytics"
+        ],
+        "text": "Dashboard chart tooltip percentages round to one decimal place."
+      },
+      {
+        "id": "d08s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "design"
+        ],
+        "text": "Primary chart palette uses colorblind-safe Okabe-Ito hues."
+      },
+      {
+        "id": "d08s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "analytics"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, so downstream parsers treated UTC values as local time; serialize with explicit +00:00 or Z."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "analytics"
+    ],
+    "task": "Analytics batch exports shift by 5 hours when loaded on another region's machine; state the timestamp serialization rule that fixes it.",
+    "kind": "share",
+    "acceptable": [
+      "d08s_e1"
+    ]
+  },
+  {
+    "id": "d08_isolate",
+    "events": [
+      {
+        "id": "d08i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "analytics"
+        ],
+        "text": "Dashboard chart tooltip percentages round to one decimal place."
+      },
+      {
+        "id": "d08i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "design"
+        ],
+        "text": "Primary chart palette uses colorblind-safe Okabe-Ito hues."
+      },
+      {
+        "id": "d08i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "analytics"
+        ],
+        "text": "Exported ISO-8601 timestamps lacked trailing Z, so downstream parsers treated UTC values as local time; serialize with explicit +00:00 or Z."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "design"
+    ],
+    "task": "For UK dashboards, display human-readable dates as DD MMM YYYY or MM/DD/YYYY?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d09_share",
+    "events": [
+      {
+        "id": "d09s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "security"
+        ],
+        "text": "Generate SBOM artifacts in CycloneDX JSON format on release tags."
+      },
+      {
+        "id": "d09s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin foo-codec<2.0 on Python 3.11 legacy builds only; use foo-codec>=2.1 on Python 3.12+ because 2.0 lacked a wheel tag and 2.1 removed distutils."
+      },
+      {
+        "id": "d09s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Developer setup docs recommend running uv sync --offline after priming cache."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "packaging"
+    ],
+    "task": "Determine the required foo-codec version constraint for our Python 3.11 legacy packaging build.",
+    "kind": "share",
+    "acceptable": [
+      "d09s_e1"
+    ]
+  },
+  {
+    "id": "d09_isolate",
+    "events": [
+      {
+        "id": "d09i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "security"
+        ],
+        "text": "Generate SBOM artifacts in CycloneDX JSON format on release tags."
+      },
+      {
+        "id": "d09i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Pin foo-codec<2.0 on Python 3.11 legacy builds only; use foo-codec>=2.1 on Python 3.12+ because 2.0 lacked a wheel tag and 2.1 removed distutils."
+      },
+      {
+        "id": "d09i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "packaging"
+        ],
+        "text": "Developer setup docs recommend running uv sync --offline after priming cache."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "security"
+    ],
+    "task": "Which OS library package provides OpenSSL headers for compiling native extensions in the scanner image?",
+    "kind": "isolate",
+    "acceptable": []
+  },
+  {
+    "id": "d10_share",
+    "events": [
+      {
+        "id": "d10s_e1",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches served wrong-origin CORS headers until responses included Vary: Origin; verified across two subdomains."
+      },
+      {
+        "id": "d10s_e2",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Reduced hero banner SVG decimal precision to shave 12 KB from initial bundle."
+      },
+      {
+        "id": "d10s_e3",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Enabled Brotli level 5 compression on static JS bundles at edge nodes."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "frontend"
+    ],
+    "task": "Two frontend subdomains see intermittent CORS rejections behind the shared proxy cache; which response header is missing?",
+    "kind": "share",
+    "acceptable": [
+      "d10s_e1"
+    ]
+  },
+  {
+    "id": "d10_isolate",
+    "events": [
+      {
+        "id": "d10i_e1",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Shared proxy caches served wrong-origin CORS headers until responses included Vary: Origin; verified across two subdomains."
+      },
+      {
+        "id": "d10i_e2",
+        "author": "agent_a",
+        "spheres": [
+          "frontend"
+        ],
+        "text": "Reduced hero banner SVG decimal precision to shave 12 KB from initial bundle."
+      },
+      {
+        "id": "d10i_e3",
+        "author": "agent_c",
+        "spheres": [
+          "cdn"
+        ],
+        "text": "Enabled Brotli level 5 compression on static JS bundles at edge nodes."
+      }
+    ],
+    "requester": "agent_b",
+    "spheres": [
+      "cdn"
+    ],
+    "task": "Set what Cache-Control max-age TTL on immutable avatar PNG assets?",
+    "kind": "isolate",
+    "acceptable": []
+  }
+]

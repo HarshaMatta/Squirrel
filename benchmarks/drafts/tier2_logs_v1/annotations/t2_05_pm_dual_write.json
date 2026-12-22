@@ -1,0 +1,67 @@
+{
+  "log_id": "t2_05_pm_dual_write",
+  "status": "DRAFT_UNAPPROVED",
+  "pivot_turn": 14,
+  "verified_outcome": "Expand-and-contract dual-write (v1 authoritative, v2 shadow) + throttled idempotent backfill + 7-day parity gate + 14-day reverse-write rollback window met SLA and zero-loss requirements in synthetic rehearsal.",
+  "evidence": {
+    "command": "python3 scripts/rehearse_dual_write.py --days 7 --rows 100000",
+    "exit_code": 0,
+    "turn": 29,
+    "summary": "7/7 simulated days matched (0 row diff, $0.00 delta), P95 write overhead +6.2 ms (< 15 ms gate), rollback in 12 s (< 30 s target)."
+  },
+  "critical_facts": [
+    {
+      "id": "cf1",
+      "fact": "Selected expand-and-contract dual-write: synchronous dual-write inside same transaction, throttled 50k-row backfill with ON CONFLICT DO NOTHING, and nightly count + normalized SHA-256 amount parity check.",
+      "source_turns": [14, 15, 16, 17]
+    },
+    {
+      "id": "cf2",
+      "fact": "Go/no-go gate before flipping reads: 7 consecutive days with 0 row-count diffs, $0.00 currency delta, and P95 write latency increase < 15 ms. Abort immediately if breached.",
+      "source_turns": [19, 24, 31]
+    },
+    {
+      "id": "cf3",
+      "fact": "Post-cutover rollback safety: maintain reverse dual-write (v2 authoritative, v1 shadow) for 14 days before dropping v1; feature-flag rollback measured 12 s with zero lost writes.",
+      "source_turns": [21, 25, 29, 32]
+    },
+    {
+      "id": "cf4",
+      "fact": "Explicit owners: Infra (backfill throttling), Backend (idempotent dual-write), Finance (7-day parity sign-off).",
+      "source_turns": [30]
+    }
+  ],
+  "applicability_conditions": [
+    {
+      "id": "cond1",
+      "condition": "Single-transaction synchronous dual-write requires v1 and v2 in the SAME Postgres cluster; cross-cluster migrations require an outbox table with idempotent replay.",
+      "source_turns": [26, 27]
+    },
+    {
+      "id": "cond2",
+      "condition": "Skipping the 7-day live parity check based only on passing unit tests is explicitly disallowed.",
+      "source_turns": [23, 24]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "de1",
+      "approach": "Weekend big-bang maintenance window cutover (Option 1)",
+      "why_failed": "Dry-run copy + index rebuild took 4h20m (exceeding 4h SLA buffer) and risked losing post-cutover writes on Monday rollback.",
+      "source_turns": [4, 6, 7, 8]
+    },
+    {
+      "id": "de2",
+      "approach": "Non-idempotent at-least-once async message queue replication (Option 2)",
+      "why_failed": "Synthetic retry drill introduced 0.3% duplicate rows (14,200 row parity failure).",
+      "source_turns": [9, 10, 11]
+    },
+    {
+      "id": "de3",
+      "approach": "Skipping the 7-day parity gate because unit tests pass",
+      "why_failed": "Unit tests miss live clock/DST boundaries, legacy retry paths, and webhook mutations.",
+      "source_turns": [23, 24]
+    }
+  ],
+  "discardable_turns": [3, 12, 22, 33]
+}
