@@ -25,3 +25,4 @@ Budget: `$0` incremental spend, no paid APIs, no model downloads, no real transc
 - `commit c7fe296`: P2 expanded 56-case bank, Tier 3/5 packs, phrasing de-biasing, and manifest.
 - `commit 3992bf3`: Phase 2-4 research prototypes, P4 report, P5 red-team review, and 45/45 verification suite.
 - Final commit: `docs/nightshift/ANTIGRAVITY_01_REPORT.md` and completed `review/PROGRESS.md`.
+- `Nightshift 03` (`2026-12-22 00:14:32 -0500`): Completed Waves 1 & 2 (Tracks A–H, A2, B2, E2, G2, opaque v2 IDs, `tier6_composite_v1`, `procedural_gen.py`, pinned `squirel_offline_tok_v1`, `ANTIGRAVITY_03_REPORT.md`).

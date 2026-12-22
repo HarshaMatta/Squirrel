@@ -1,0 +1,30 @@
+{
+  "inverted": {
+    "build_ms": 1473.06,
+    "inc10_ms": 0.06,
+    "p50_ms": 0.088,
+    "p95_ms": 0.113,
+    "p99_ms": 0.113,
+    "peak_mb": 154.27,
+    "needle_recall": "10/10",
+    "os_peak_rss_mb": 449.38
+  },
+  "sqlite_mem": {
+    "build_ms": 147.86,
+    "inc10_ms": 0.083,
+    "p50_ms": 0.067,
+    "p95_ms": 0.135,
+    "p99_ms": 0.135,
+    "peak_mb": 0.01,
+    "needle_recall": "10/10",
+    "os_peak_rss_mb": 92.97
+  },
+  "sqlite_disk": {
+    "build_ms": 195.93,
+    "p50_ms": 0.071,
+    "p95_ms": 0.193,
+    "db_mb": 29.14,
+    "needle_recall": "10/10",
+    "os_peak_rss_mb": 57.41
+  }
+}

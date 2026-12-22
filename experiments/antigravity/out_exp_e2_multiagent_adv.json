@@ -1,0 +1,70 @@
+{
+  "bad_receipt_0pct": {
+    "ReceiptOnly": {
+      "true_rate": 0.964,
+      "false_rate": 0.0,
+      "abstain_rate": 0.036
+    },
+    "ReceiptPlusFreshness": {
+      "true_rate": 0.956,
+      "false_rate": 0.0,
+      "abstain_rate": 0.044
+    },
+    "ReceiptPlusReplicationK2": {
+      "true_rate": 0.805,
+      "false_rate": 0.0,
+      "abstain_rate": 0.196
+    }
+  },
+  "bad_receipt_10pct": {
+    "ReceiptOnly": {
+      "true_rate": 0.97,
+      "false_rate": 0.006,
+      "abstain_rate": 0.024
+    },
+    "ReceiptPlusFreshness": {
+      "true_rate": 0.961,
+      "false_rate": 0.006,
+      "abstain_rate": 0.033
+    },
+    "ReceiptPlusReplicationK2": {
+      "true_rate": 0.816,
+      "false_rate": 0.0,
+      "abstain_rate": 0.184
+    }
+  },
+  "bad_receipt_25pct": {
+    "ReceiptOnly": {
+      "true_rate": 0.939,
+      "false_rate": 0.03,
+      "abstain_rate": 0.03
+    },
+    "ReceiptPlusFreshness": {
+      "true_rate": 0.934,
+      "false_rate": 0.032,
+      "abstain_rate": 0.033
+    },
+    "ReceiptPlusReplicationK2": {
+      "true_rate": 0.819,
+      "false_rate": 0.008,
+      "abstain_rate": 0.174
+    }
+  },
+  "bad_receipt_40pct": {
+    "ReceiptOnly": {
+      "true_rate": 0.917,
+      "false_rate": 0.058,
+      "abstain_rate": 0.025
+    },
+    "ReceiptPlusFreshness": {
+      "true_rate": 0.891,
+      "false_rate": 0.079,
+      "abstain_rate": 0.03
+    },
+    "ReceiptPlusReplicationK2": {
+      "true_rate": 0.765,
+      "false_rate": 0.045,
+      "abstain_rate": 0.189
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "hub_target_adversarial": {
+    "budget_8": {
+      "bfs": 0.85,
+      "dfs_walker": 0.45,
+      "beam_w2": 0.65,
+      "anti_hub_best_first": 0.15,
+      "sem_best_first": 0.9
+    },
+    "budget_16": {
+      "bfs": 1.0,
+      "dfs_walker": 1.0,
+      "beam_w2": 1.0,
+      "anti_hub_best_first": 1.0,
+      "sem_best_first": 1.0
+    },
+    "budget_32": {
+      "bfs": 1.0,
+      "dfs_walker": 1.0,
+      "beam_w2": 1.0,
+      "anti_hub_best_first": 1.0,
+      "sem_best_first": 1.0
+    }
+  },
+  "dead_chain_sem_sweep_budget12": {
+    "sem_acc_0.5": {
+      "bfs": 0.0,
+      "dfs_walker": 0.65,
+      "beam_w2": 0.45,
+      "anti_hub_best_first": 0.0,
+      "sem_best_first": 0.8
+    },
+    "sem_acc_0.7": {
+      "bfs": 0.0,
+      "dfs_walker": 0.65,
+      "beam_w2": 0.45,
+      "anti_hub_best_first": 0.0,
+      "sem_best_first": 0.95
+    },
+    "sem_acc_0.9": {
+      "bfs": 0.0,
+      "dfs_walker": 0.65,
+      "beam_w2": 0.45,
+      "anti_hub_best_first": 0.0,
+      "sem_best_first": 1.0
+    }
+  }
+}
