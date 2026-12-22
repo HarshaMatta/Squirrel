@@ -6,6 +6,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from .compression import propose
 from .notes import Note, compress, unique
 from .retrieval import search
 from .vault import Vault, evidence_revision
@@ -21,10 +22,11 @@ def parser():
     commands.add_parser("rebuild")
     commands.add_parser("lookup").add_argument("query")
     commands.add_parser("read").add_argument("key")
-    comp = commands.add_parser("compress")
-    comp.add_argument("key")
-    comp.add_argument("--author", required=True)
-    comp.add_argument("--agent", required=True)
+    for action in ("compress", "propose"):
+        comp = commands.add_parser(action)
+        comp.add_argument("key")
+        comp.add_argument("--author", required=True)
+        comp.add_argument("--agent", required=True)
     receipt = commands.add_parser("receipt", help="record an observed result, never execute it")
     receipt.add_argument("key")
     receipt.add_argument("--command", required=True)
@@ -59,6 +61,9 @@ def execute(args):
         args.revision = evidence_revision(args.revision, args.evidence)
     vault = Vault(args.vault)
     match args.action:
+        case "propose":
+            log = json.load(sys.stdin, object_pairs_hook=unique)
+            return asdict(propose(log, args.key, args.author, args.agent))
         case "write" | "compress":
             data = json.load(sys.stdin, object_pairs_hook=unique)
             note = (Note.from_dict(data) if args.action == "write"

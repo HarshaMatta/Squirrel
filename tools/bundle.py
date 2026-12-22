@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("__init__", "__main__", "baselines", "interface", "notes", "graph", "retrieval", "vault")
+MODULES = ("__init__", "__main__", "baselines", "compression", "interface", "notes", "graph", "retrieval", "vault")
 
 
 def bundle(path: Path) -> str:
