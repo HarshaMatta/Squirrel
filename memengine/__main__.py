@@ -1,0 +1,85 @@
+"""Local vault commands. Read JSON input from stdin for write and compress."""
+import argparse
+import json
+import sqlite3
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from .notes import Note, compress, unique
+from .retrieval import search
+from .vault import Vault
+
+
+def parser():
+    root = argparse.ArgumentParser(description=__doc__)
+    root.add_argument("--vault", required=True, type=Path)
+    commands = root.add_subparsers(required=True, dest="action")
+    commands.add_parser("write")
+    commands.add_parser("rebuild")
+    commands.add_parser("lookup").add_argument("query")
+    commands.add_parser("read").add_argument("key")
+    comp = commands.add_parser("compress")
+    comp.add_argument("key")
+    comp.add_argument("--author", required=True)
+    comp.add_argument("--agent", required=True)
+    receipt = commands.add_parser("receipt", help="record an observed result, never execute it")
+    receipt.add_argument("key")
+    receipt.add_argument("--command", required=True)
+    receipt.add_argument("--exit-code", required=True, type=int)
+    receipt.add_argument("--revision", required=True)
+    outcome = commands.add_parser("outcome")
+    outcome.add_argument("key")
+    outcome.add_argument("retrieval")
+    outcome.add_argument("result", choices=["helpful", "unused", "harmful"])
+    commands.add_parser("status").add_argument("--revision", required=True)
+    for name in ("search", "push", "pull"):
+        query = commands.add_parser(name)
+        query.add_argument("task")
+        query.add_argument("--revision", required=True)
+        query.add_argument("--condition", action="append", default=[])
+        query.add_argument("--sphere", action="append", default=[])
+        query.add_argument("--budget", type=int, default=400)
+        query.add_argument("--threshold", type=float)
+        query.add_argument("--hops", type=int, default=0)
+        query.add_argument("--disable", action="append", default=[])
+        query.add_argument("--limit", type=int)
+    return root
+
+
+def execute(args):
+    vault = Vault(args.vault)
+    match args.action:
+        case "write" | "compress":
+            data = json.load(sys.stdin, object_pairs_hook=unique)
+            note = (Note.from_dict(data) if args.action == "write"
+                    else compress(args.key, data, args.author, args.agent))
+            vault.write(note)
+            return {"id": note.id, "digest": note.digest()}
+        case "read":
+            return asdict(vault.read(args.key))
+        case "rebuild":
+            return {"indexed": vault.rebuild()}
+        case "lookup":
+            return vault.lookup(args.query)
+        case "receipt":
+            return {"receipt": vault.receipt(args.key, args.revision, args.command, args.exit_code)}
+        case "outcome":
+            return {"outcome": vault.outcome(args.key, args.retrieval, args.result)}
+        case "status":
+            return vault.statuses(args.revision)
+        case "search" | "pull" | "push":
+            return search(vault, args.task, args.revision, conditions=args.condition,
+                          spheres=args.sphere, threshold=args.threshold, budget=args.budget,
+                          hops=args.hops, disabled=args.disable, limit=args.limit,
+                          channel="push" if args.action == "push" else "pull")
+        case _:
+            raise ValueError("unknown command")
+
+
+if __name__ == "__main__":
+    cli = parser()
+    try:
+        print(json.dumps(execute(cli.parse_args()), ensure_ascii=False, allow_nan=False))
+    except (ValueError, TypeError, OSError, KeyError, sqlite3.Error) as error:
+        cli.error(str(error))
