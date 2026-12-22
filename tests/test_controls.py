@@ -103,3 +103,18 @@ class Controls(unittest.TestCase):
         with patch.object(NoMem, "retrieve", return_value=Result(("item0",), 1)):
             with self.assertRaisesRegex(ValueError, "recount"):
                 measure(self.cases, "no_mem", 400)
+
+    def test_manual_summary_does_not_print_prose(self):
+        import hashlib
+        from eval.human import inspect
+
+        raw = FIXTURES.read_bytes()
+        data = dict(fixture_sha256=hashlib.sha256(raw).hexdigest(),
+                    handoffs={"s01": ["First.", "Second."], "s02": []})
+        encoded = json.dumps(data).encode()
+        result = inspect(raw, encoded, 0)
+        self.assertNotIn("First", json.dumps(result))
+        self.assertEqual(result["over_budget"], ["s01"])
+        self.assertEqual(result["abstained"], 1)
+        with self.assertRaises(ValueError):
+            inspect(raw + b" ", encoded, 400)
