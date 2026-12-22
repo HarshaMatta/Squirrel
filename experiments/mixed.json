@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "split": "engineering",
+  "arms": ["no_mem", "naive_full_share", "bm25_latest", "oracle", "hybrid_rerank", "human_handoff"],
+  "budgets": [0, 200, 400, 800, 1600],
+  "distractor_tokens": [0, 200, 400, 800, 1600],
+  "noise_layout": "mixed",
+  "seed": 41
+}

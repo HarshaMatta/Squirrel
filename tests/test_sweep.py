@@ -86,3 +86,22 @@ class Sweep(unittest.TestCase):
         part.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, "duration"):
             sweep(self.config, self.out)
+
+    def test_mixed_noise_is_paired_and_budgeted(self):
+        from eval.runner import FIXTURES
+        from eval.sweep import engineering_cases
+        from memengine.baselines import count
+
+        cases = json.loads(FIXTURES.read_bytes())
+        mixed = engineering_cases(cases, 201, 19, "mixed")
+        self.assertEqual(mixed[0]["events"], mixed[1]["events"])
+        self.assertEqual(len(mixed[0]["events"]), 12)
+        self.assertEqual(sum(count(e["text"]) for e in mixed[0]["events"]
+                             if e["author"] == "synthetic"), 201)
+        self.assertEqual(len(cases[0]["events"]), 1)
+
+    def test_duplicate_pairs_fail(self):
+        report = sweep(self.config, self.out)
+        report["rows"].append(report["rows"][0])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            regressions(report, report)

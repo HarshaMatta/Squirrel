@@ -118,3 +118,13 @@ class Controls(unittest.TestCase):
         self.assertEqual(result["abstained"], 1)
         with self.assertRaises(ValueError):
             inspect(raw + b" ", encoded, 400)
+
+    def test_truncation_is_not_a_ranking_miss(self):
+        rows = measure(self.cases, "bm25_latest", 0)["observations"]
+        self.assertEqual(rows[0]["ranked"], ["n1"])
+        self.assertEqual(rows[0]["truncated"], ["n1"])
+        self.assertEqual(rows[0]["returned"], [])
+        self.cases[0]["task"] = "quartz"
+        obs = measure(self.cases, "bm25_latest", 400)["observations"][0]
+        self.assertEqual(obs["ranked"], [])
+        self.assertEqual(obs["truncated"], [])

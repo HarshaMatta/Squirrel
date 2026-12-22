@@ -2,7 +2,7 @@
 import math
 import time
 
-from memengine.baselines import REGISTRY, check_budget, count, pack, serialize
+from memengine.baselines import BM25Latest, REGISTRY, check_budget, count, pack, serialize
 from memengine.interface import Event, Result
 from .runner import observe, strings, summarize, validate
 
@@ -54,6 +54,30 @@ def restore(result, events):
     return Result(tuple(original[key] for key in result.ids), result.tokens)
 
 
+def ranking_trace(case, arm, events, ids, budget):
+    """Replay built-in ranking outside the timer to distinguish misses from truncation."""
+    if arm == "bm25_latest":
+        replay = BM25Latest()
+        for event in events.values():
+            replay.write(event)
+        ranked = replay.rank(case["task"])
+    elif arm == "naive_full_share":
+        ranked = list(events.values())
+    elif arm == "oracle":
+        ranked = sorted((events[k] for k in case["acceptable"]),
+                        key=lambda e: (count(serialize(e)), e.id))[:1]
+    elif arm == "no_mem":
+        ranked = []
+    else:
+        return {"ranked": None, "truncated": None}
+    expected = restore(pack(ranked, budget), events).ids
+    if tuple(ids) != expected:
+        raise ValueError("returned IDs disagree with ranking and budget")
+    original = {event.id: key for key, event in events.items()}
+    order = [original[e.id] for e in ranked]
+    return dict(ranked=order, truncated=order[len(ids):])
+
+
 def totals(observations):
     shares = [o for o in observations if o["kind"] == "share"]
     extra = sum(o["extra"] for o in shares)
@@ -98,6 +122,7 @@ def measure(cases, arm: str, budget: int):
             raise ValueError("token recount mismatch")
         if arm == "no_mem" and result.ids:
             raise ValueError("NoMem returned notes")
+        obs.update(ranking_trace(case, arm, events, result.ids, budget))
         obs.update(write_ms=write_ms, candidates=len(events),
                    first_gold_rank=next((i for i, key in enumerate(result.ids, 1)
                                          if key in case["acceptable"]), None))
@@ -117,10 +142,6 @@ def verify_measurement(row, cases, arm, budget):
         ids = tuple(obs["returned"])
         if not set(ids) <= events.keys():
             raise ValueError("unknown ID in trace")
-        if arm == "no_mem" and ids:
-            raise ValueError("NoMem must abstain")
-        if arm == "oracle" and ids != restore(oracle(events, case["acceptable"], budget), events).ids:
-            raise ValueError("invalid oracle result")
         for field in ("ms", "write_ms"):
             value = obs[field]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
@@ -128,6 +149,7 @@ def verify_measurement(row, cases, arm, budget):
         tokens = count("".join(serialize(events[k]) for k in ids))
         checked = observe(case, Result(ids, tokens), budget, obs["ms"])
         ranks = [index for index, key in enumerate(ids, 1) if key in case["acceptable"]]
+        checked.update(ranking_trace(case, arm, events, ids, budget))
         checked.update(write_ms=obs["write_ms"], candidates=len(events),
                        first_gold_rank=min(ranks, default=None))
         rebuilt.append(checked)

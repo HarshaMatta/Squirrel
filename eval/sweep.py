@@ -32,9 +32,10 @@ def atomic(path, content):
 
 
 def check_config(config):
-    if not isinstance(config, dict) or set(config) != {
+    if not isinstance(config, dict) or set(config) - {"noise_layout"} != {
         "version", "split", "arms", "budgets", "distractor_tokens", "seed"
-    }:
+    } or config.get("noise_layout", "tail") not in ("tail", "mixed"):
+
         raise ValueError("invalid experiment config")
     if (type(config["version"]) is not int or config["version"] != 1
             or config["split"] != "engineering" or type(config["seed"]) is not int):
@@ -52,14 +53,24 @@ def check_config(config):
             raise ValueError(key)
 
 
-def engineering_cases(original, noise, seed):
-    """Append one unrelated note of exactly noise body units. Never change source data."""
+def engineering_cases(original, noise, seed, layout="tail"):
+    """Inject exactly noise body units. Never change source data or read gold labels."""
     cases = []
     for case in original:
         events = list(case["events"])
         if noise:
-            events.append(dict(id="engineering-noise", author="synthetic", spheres=["noise"],
-                               text=" ".join(["quartz"] * noise)))
+            if layout == "tail":
+                events.append(dict(id="engineering-noise", author="synthetic", spheres=["noise"],
+                                   text=" ".join(["quartz"] * noise)))
+            else:
+                rng = random.Random(seed)
+                for pos in range(0, noise, 20):
+                    size = min(noise - pos, 20)
+                    words = ["quartz"] * size
+                    if pos % 60 == 0:
+                        words[0] = "CSV"
+                    events.insert(rng.randrange(len(events) + 1), dict(
+                        id=f"noise-{pos}", author="synthetic", spheres=["noise"], text=" ".join(words)))
         cases.append(dict(case, events=events))
     random.Random(seed).shuffle(cases)
     validate(cases)
@@ -73,8 +84,14 @@ def regressions(previous, current):
         raise ValueError("incomparable runs")
 
     def index(report):
-        return {(r["arm"], r["budget"], r["noise"], o["id"]): o
-                for r in report["rows"] for o in r["observations"]}
+        rows = {}
+        for r in report["rows"]:
+            for obs in r["observations"]:
+                key = (r["arm"], r["budget"], r["noise"], obs["id"])
+                if key in rows:
+                    raise ValueError("duplicate observation in paired comparison")
+                rows[key] = obs
+        return rows
 
     old, new = index(previous), index(current)
     if old.keys() != new.keys():
@@ -126,7 +143,7 @@ def sweep(config, output, *, previous=None, command=None, fixture=FIXTURES):
     deferred = {a: DEFERRED[a] for a in config["arms"] if a in DEFERRED}
     rows = []
     for noise in config["distractor_tokens"]:
-        cases = engineering_cases(original, noise, config["seed"])
+        cases = engineering_cases(original, noise, config["seed"], config.get("noise_layout", "tail"))
         for budget in config["budgets"]:
             for arm in config["arms"]:
                 if arm in deferred:
