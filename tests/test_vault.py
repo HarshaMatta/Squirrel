@@ -121,3 +121,24 @@ class Storage(unittest.TestCase):
         self.vault.write(replace(example("untrusted"), body=body))
         self.assertEqual(self.vault.statuses("r")["untrusted"], "PROPOSED")
         self.assertEqual(self.vault.read("untrusted").body, body)
+
+    def test_optional_full_text(self):
+        import sqlite3
+
+        self.vault.rebuild()
+        with self.assertRaisesRegex(ValueError, "rebuild --fts"):
+            self.vault.lookup("csv", full_text=True)
+        self.vault.write(replace(example("noise"), summary="colors", body="palette"))
+        try:
+            self.vault.rebuild(full_text=True)
+        except sqlite3.OperationalError as exc:
+            if "no such module: fts5" in str(exc):
+                self.skipTest("optional SQLite FTS5 unavailable")
+            raise
+        self.assertEqual(self.vault.lookup('CSV " OR *', full_text=True), ["base"])
+        self.assertEqual(self.vault.lookup("!!!", full_text=True), [])
+        self.assertEqual(self.vault.lookup("palet"), ["noise"])
+        self.assertEqual(self.vault.lookup("palet", full_text=True), [])
+        self.vault.write(example("more"))
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.vault.lookup("csv", full_text=True)

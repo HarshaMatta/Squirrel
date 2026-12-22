@@ -19,8 +19,10 @@ def parser():
                       help="bind revision to this local file (repeat for every query)")
     commands = root.add_subparsers(required=True, dest="action")
     commands.add_parser("write")
-    commands.add_parser("rebuild")
-    commands.add_parser("lookup").add_argument("query")
+    commands.add_parser("rebuild").add_argument("--fts", action="store_true")
+    lookup = commands.add_parser("lookup")
+    lookup.add_argument("query")
+    lookup.add_argument("--fts", action="store_true")
     commands.add_parser("read").add_argument("key")
     for action in ("compress", "propose"):
         comp = commands.add_parser(action)
@@ -73,9 +75,9 @@ def execute(args):
         case "read":
             return asdict(vault.read(args.key))
         case "rebuild":
-            return {"indexed": vault.rebuild()}
+            return {"indexed": vault.rebuild(full_text=args.fts)}
         case "lookup":
-            return vault.lookup(args.query)
+            return vault.lookup(args.query, full_text=args.fts)
         case "receipt":
             return {"receipt": vault.receipt(args.key, args.revision, args.command, args.exit_code)}
         case "outcome":

@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
+from .baselines import terms
 from .graph import Graph
 from .notes import Note, encode, safe_key, text, unique
 
@@ -161,7 +162,7 @@ class Vault:
             result[key] = dict(**values, status=states[key], action=action)
         return result
 
-    def rebuild(self) -> int:
+    def rebuild(self, *, full_text: bool = False) -> int:
         notes = self.notes()
         target = self.root / "index.sqlite"
         with NamedTemporaryFile(dir=self.root, delete=False) as tmp:
@@ -172,13 +173,16 @@ class Vault:
                 db.executemany("INSERT INTO notes VALUES (?,?,?)", [
                     (key, n.digest(), (n.summary + "\n" + n.body).casefold())
                     for key, n in notes.items()])
+                if full_text:
+                    db.execute("CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED, content)")
+                    db.execute("INSERT INTO search SELECT id,content FROM notes")
             os.replace(path, target)
         finally:
             path.unlink(missing_ok=True)
         return len(notes)
 
-    def lookup(self, query: str) -> list[str]:
-        """Literal substring lookup. Stale indexes are rejected until rebuilt."""
+    def lookup(self, query: str, *, full_text: bool = False) -> list[str]:
+        """Literal substring or explicit FTS5 lookup. Stale indexes are rejected until rebuilt."""
         path = self.root / "index.sqlite"
         if path.is_symlink() or not path.is_file():
             raise ValueError("run rebuild first")
@@ -186,6 +190,15 @@ class Vault:
             if dict(db.execute("SELECT id,digest FROM notes")) != {
                     key: n.digest() for key, n in self.notes().items()}:
                 raise ValueError("stale index, run rebuild")
+            if full_text:
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE name='search'").fetchone():
+                    raise ValueError("run rebuild --fts first")
+                # Quote literal terms. User text cannot become a MATCH expression.
+                expression = " OR ".join(f'"{t}"' for t in sorted(set(terms(text(query)))) if t.strip("_"))
+                if not expression:
+                    return []
+                return [key for key, in db.execute(
+                    "SELECT id FROM search WHERE search MATCH ? ORDER BY rank, id", (expression,))]
             return [key for key, in db.execute(
                 "SELECT id FROM notes WHERE instr(content, ?) > 0 ORDER BY id",
                 (text(query).casefold(),))]
