@@ -27,6 +27,10 @@ def strings(items):
     return isinstance(items, list) and all(isinstance(x, str) and x.strip() for x in items)
 
 
+def clean_id(value):
+    return isinstance(value, str) and bool(value) and value == value.strip()
+
+
 def validate(cases):
     if not isinstance(cases, list) or not cases:
         raise ValueError("expected nonempty array")
@@ -36,7 +40,8 @@ def validate(cases):
             "id", "events", "requester", "spheres", "task", "kind", "acceptable"
         }:
             raise ValueError("bad case keys")
-        if not strings([case["id"], case["requester"], case["task"]]) or case["id"] in seen:
+        if (not clean_id(case["id"]) or not strings([case["requester"], case["task"]])
+                or case["id"] in seen):
             raise ValueError("empty field or duplicate case")
         seen.add(case["id"])
         if not strings(case["spheres"]) or not isinstance(case["events"], list) or not case["events"]:
@@ -45,7 +50,8 @@ def validate(cases):
         for e in case["events"]:
             if not isinstance(e, dict) or set(e) != {"id", "author", "spheres", "text"}:
                 raise ValueError("bad event keys")
-            if not strings([e["id"], e["author"], e["text"]]) or not strings(e["spheres"]):
+            if (not clean_id(e["id"]) or not strings([e["author"], e["text"]])
+                    or not strings(e["spheres"])):
                 raise ValueError("invalid event")
             if e["id"] in ids:
                 raise ValueError("duplicate event")

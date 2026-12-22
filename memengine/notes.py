@@ -10,8 +10,8 @@ KINDS = {"Fix", "Fact", "Decision", "Constraint", "Scratchpad"}
 RELATIONS = {"SUPERSEDES", "IMPROVES_ON", "ALTERNATIVE_TO", "DEPENDS_ON", "CONTRADICTS"}
 KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 SECRET = re.compile(
-    r"(?i)(-----BEGIN .*PRIVATE KEY|\b(?:password|api[_-]?key|secret|token)\s*[:=]"
-    r"|\bBearer\s+\S+|\b(?:ghp_|sk-)[\w-]{12,})"
+    r"(?i)(-----BEGIN .*PRIVATE KEY|\b(?:password|api[_-]?key|secret|(?:access[_-]?)?token)['\"]?\s*[:=]"
+    r"|\b(?:https?|postgres(?:ql)?|mysql)://[^\s/@:]+:[^\s/@]+@|\bBearer\s+\S+|\b(?:ghp_|sk-)[\w-]{12,})"
 )
 
 

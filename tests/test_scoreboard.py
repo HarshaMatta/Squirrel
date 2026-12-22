@@ -181,3 +181,13 @@ class Scoreboard(unittest.TestCase):
             written = list(pool.map(runner.run, [self.out] * 8))
         rows = [json.loads(line) for line in self.out.read_bytes().splitlines()]
         self.assertCountEqual(written, rows)
+
+    def test_padded_ids(self):
+        self.cases[0]["events"][0]["id"] = " n1"
+        self.cases[0]["acceptable"] = [" n1"]
+        with self.assertRaises(ValueError):
+            runner.validate(self.cases)
+        self.cases = json.loads(runner.FIXTURES.read_bytes())
+        self.cases[0]["id"] += " "
+        with self.assertRaises(ValueError):
+            runner.validate(self.cases)
