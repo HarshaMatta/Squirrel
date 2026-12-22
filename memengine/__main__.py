@@ -82,9 +82,13 @@ def execute(args):
             raise ValueError("unknown command")
 
 
-if __name__ == "__main__":
+def main() -> None:
     cli = parser()
     try:
         print(json.dumps(execute(cli.parse_args()), ensure_ascii=False, allow_nan=False))
     except (ValueError, TypeError, OSError, KeyError, sqlite3.Error) as error:
         cli.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
