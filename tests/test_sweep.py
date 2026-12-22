@@ -33,8 +33,13 @@ class Sweep(unittest.TestCase):
 
     def test_resume_interrupted(self):
         from eval.controls import measure
-        with patch("eval.sweep.measure", side_effect=[measure(
-                json.loads(Path("eval/fixtures/smoke.json").read_bytes()), "oracle", 0), RuntimeError]):
+
+        def interrupted(cases, arm, budget):
+            if arm != "oracle":
+                raise RuntimeError("interrupted")
+            return measure(cases, arm, budget)
+
+        with patch("eval.sweep.measure", side_effect=interrupted):
             with self.assertRaises(RuntimeError):
                 sweep(self.config, self.out)
         self.assertFalse((self.out / "report.json").exists())
@@ -56,3 +61,28 @@ class Sweep(unittest.TestCase):
                        dict(split="heldout"), dict(seed="one"), dict(arms=["hybrid_rerank"])):
             with self.assertRaises(ValueError):
                 check_config(self.config | change)
+
+    def test_inconsistent_metrics_never_checkpoint(self):
+        from eval.controls import measure
+
+        def defective(*args):
+            row = measure(*args)
+            row["total_tokens"] = True
+            return row
+
+        with patch("eval.sweep.measure", side_effect=defective), self.assertRaises(ValueError):
+            sweep(self.config, self.out)
+        self.assertEqual([p.name for p in self.out.iterdir()], ["manifest.json"])
+
+    def test_rehashed_bad_checkpoint(self):
+        from eval.sweep import digest
+        report = sweep(self.config, self.out)
+        part = self.out / "oracle-400-0.json"
+        data = json.loads(part.read_bytes())
+        row = data["row"]
+        row["observations"][0]["write_ms"] = -1
+        key = {k: row[k] for k in ("arm", "noise", "budget")}
+        data["checksum"] = digest([report["manifest"], key, row])
+        part.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "duration"):
+            sweep(self.config, self.out)

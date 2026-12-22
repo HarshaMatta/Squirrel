@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from memengine.baselines import REGISTRY, TOKENIZER
-from .controls import measure
+from .controls import measure, verify_measurement
 from .runner import FIXTURES, code_digest, decode, revision, strings, validate
 
 DEFERRED = {"human_handoff": "awaiting owner prose and fact review",
@@ -114,6 +114,8 @@ def sweep(config, output, *, previous=None, command=None, fixture=FIXTURES):
                     code_sha256=code_digest(), fixture_sha256=hashlib.sha256(raw).hexdigest(),
                     tokenizer=TOKENIZER, python=platform.python_version(), command=command,
                     commit=commit, dirty=dirty, channel="pull", models=[])
+    if previous is not None:
+        manifest["previous_sha256"] = digest(previous)
     output.mkdir(parents=True, exist_ok=True)
     path = output / "manifest.json"
     if path.exists() and path.read_bytes() != canonical(manifest):
@@ -137,6 +139,10 @@ def sweep(config, output, *, previous=None, command=None, fixture=FIXTURES):
                         raise ValueError(f"invalid checkpoint {part}")
                 else:
                     row = dict(**key, **measure(cases, arm, budget))
+                checked = dict(**key, **verify_measurement(row, cases, arm, budget))
+                if canonical(row) != canonical(checked):
+                    raise ValueError(f"inconsistent measurement {key}")
+                if not part.exists():
                     atomic(part, canonical(dict(row=row, checksum=digest([manifest, key, row]))))
                 rows.append(row)
     report = dict(manifest=manifest, deferred=deferred, rows=rows)
