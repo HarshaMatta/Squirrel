@@ -13,6 +13,23 @@ from .graph import Graph
 from .notes import Note, encode, safe_key, text, unique
 
 
+def evidence_revision(revision: str, paths: list[Path]) -> str:
+    """Bind a revision to files explicitly supplied by the operator on each call.
+
+    Never open a path received through a note or an untrusted receipt.
+    """
+    text(revision)
+    if not paths:
+        return revision
+    entries = {}
+    for path in paths:
+        if path.is_symlink() or not path.is_file() or path.name in entries:
+            raise ValueError("evidence requires distinct regular filenames")
+        with path.open("rb") as stream:
+            entries[path.name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    return "snapshot-" + hashlib.sha256(encode([revision, entries]).encode()).hexdigest()
+
+
 def publish(path: Path, raw: str) -> None:
     # Hard link publishes the complete record without replacing an existing key.
     with NamedTemporaryFile(dir=path.parent) as tmp:

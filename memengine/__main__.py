@@ -8,12 +8,14 @@ from pathlib import Path
 
 from .notes import Note, compress, unique
 from .retrieval import search
-from .vault import Vault
+from .vault import Vault, evidence_revision
 
 
 def parser():
     root = argparse.ArgumentParser(description=__doc__)
     root.add_argument("--vault", required=True, type=Path)
+    root.add_argument("--evidence", action="append", type=Path, default=[],
+                      help="bind revision to this local file (repeat for every query)")
     commands = root.add_subparsers(required=True, dest="action")
     commands.add_parser("write")
     commands.add_parser("rebuild")
@@ -51,6 +53,10 @@ def parser():
 
 
 def execute(args):
+    if args.evidence:
+        if not hasattr(args, "revision"):
+            raise ValueError("evidence requires a revision-aware command")
+        args.revision = evidence_revision(args.revision, args.evidence)
     vault = Vault(args.vault)
     match args.action:
         case "write" | "compress":
