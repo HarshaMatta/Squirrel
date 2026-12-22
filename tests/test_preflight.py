@@ -28,3 +28,13 @@ class DraftPreflight(unittest.TestCase):
             (root / name).write_bytes(FIXTURES.read_bytes())
             with self.assertRaisesRegex(ValueError, "drift"):
                 preflight(root)
+
+    def test_id_only_revision(self):
+        from eval.preflight import semantic_digest
+        original = json.loads(FIXTURES.read_bytes())
+        new = json.loads(FIXTURES.read_bytes())
+        new[0]["events"][0]["id"] = "opaque"
+        new[0]["acceptable"] = ["opaque"]
+        self.assertEqual(semantic_digest(original), semantic_digest(new))
+        new[0]["events"][0]["text"] = "Changed"
+        self.assertNotEqual(semantic_digest(original), semantic_digest(new))

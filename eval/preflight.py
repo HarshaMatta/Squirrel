@@ -34,6 +34,17 @@ def audit(cases):
                 matched_event_sets=pairs)
 
 
+def semantic_digest(cases):
+    """Check ID-only revisions without discarding event order or gold membership."""
+    normalized = []
+    for case in cases:
+        events = [dict(e, id=i) for i, e in enumerate(case["events"])]
+        positions = {e["id"]: i for i, e in enumerate(case["events"])}
+        normalized.append(dict(case, events=events,
+                               acceptable=[positions[k] for k in case["acceptable"]]))
+    return digest(normalized)
+
+
 def preflight(root):
     manifest = decode((root / "MANIFEST.json").read_bytes())
     if manifest["status"] != "DRAFT_UNAPPROVED":
@@ -44,12 +55,19 @@ def preflight(root):
             continue
         raw = path.read_bytes()
         cases = decode(raw)
-        expected = manifest["datasets"][path.name]
-        if expected["sha256"] != digest(cases) or expected["cases"] != len(cases):
+        expected = manifest["datasets"].get(path.name)
+        if expected and (expected["sha256"] != digest(cases) or expected["cases"] != len(cases)):
             raise ValueError(f"draft drift: {path.name}")
-        checked[path.name] = dict(**audit(cases), canonical_sha256=digest(cases),
-                                  raw_sha256=hashlib.sha256(raw).hexdigest())
-    if not checked or set(checked) != {k for k in manifest["datasets"] if k.startswith("tier1_")}:
+        result = dict(**audit(cases), canonical_sha256=digest(cases),
+                      manifested=expected is not None, raw_sha256=hashlib.sha256(raw).hexdigest())
+        if path.name.endswith("_v2_opaque.json"):
+            prior = path.with_name(path.name.replace("_v2_opaque.json", "_v1.json"))
+            if semantic_digest(cases) != semantic_digest(decode(prior.read_bytes())):
+                raise ValueError(f"opaque draft changed content or labels: {path.name}")
+            result["id_only_revision"] = True
+        checked[path.name] = result
+    listed = {k for k in manifest["datasets"] if k.startswith("tier1_")}
+    if not listed or not listed <= checked.keys():
         raise ValueError("incomplete draft coverage")
     return dict(approved=False, datasets=checked)
 
