@@ -1273,11 +1273,90 @@ class UnifiedSQLiteVaultEngine:
             inv_ids = []
         inv_json = json.dumps(sorted(inv_ids))
 
+        # Compute step12 + broken_deps cleanly in a standalone query to avoid SQLite
+        # CTE subquery nesting limits (Hardening 03).
+        pre_rows = conn.execute(
+            """
+            WITH RECURSIVE
+            ctx(val) AS (SELECT value FROM json_each(?)),
+            inv(id) AS (SELECT value FROM json_each(?)),
+            eff_nodes AS (
+                SELECT
+                    n.id,
+                    CASE
+                        WHEN COALESCE(n.rolled_back, 0) = 1 THEN 'ROLLED_BACK'
+                        WHEN COALESCE(n.status, 'PROPOSED') != 'VERIFIED' THEN COALESCE(n.status, 'PROPOSED')
+                        WHEN EXISTS (SELECT 1 FROM inv WHERE inv.id = n.id) THEN 'UNCONFIRMED'
+                        ELSE 'VERIFIED'
+                    END AS eff_status,
+                    n.valid_from_day,
+                    n.expires_day,
+                    COALESCE(n.applies_when, '["all"]') AS applies_when,
+                    NOT EXISTS (
+                        SELECT 1 FROM json_each(COALESCE(n.applies_when, '["all"]')) jn
+                        WHERE jn.value != 'all' AND jn.value NOT IN (SELECT val FROM ctx)
+                    ) AS ctx_match_all
+                FROM notes n
+                WHERE n.id IN (SELECT value FROM json_each(?))
+                  AND NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = n.id)
+            ),
+            can_reach(src, dst) AS (
+                SELECT e.source_id, e.target_id
+                FROM edges e JOIN eff_nodes s ON s.id = e.source_id JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation IN ('SUPERSEDES', 'IMPROVES_ON')
+                UNION
+                SELECT r.src, e.target_id
+                FROM can_reach r JOIN edges e ON e.source_id = r.dst JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation IN ('SUPERSEDES', 'IMPROVES_ON')
+            ),
+            cycle_nodes AS (SELECT DISTINCT src AS id FROM can_reach WHERE src = dst),
+            step1_dropped AS (
+                SELECT id FROM eff_nodes
+                WHERE eff_status = 'ROLLED_BACK'
+                   OR (expires_day IS NOT NULL AND ? > expires_day)
+                   OR (valid_from_day IS NOT NULL AND ? < valid_from_day)
+            ),
+            step2_dropped AS (
+                SELECT t.id AS id
+                FROM edges e JOIN eff_nodes s ON s.id = e.source_id JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation = 'SUPERSEDES'
+                  AND s.id NOT IN (SELECT id FROM cycle_nodes)
+                  AND s.id NOT IN (SELECT id FROM step1_dropped)
+                  AND s.eff_status = 'VERIFIED'
+                  AND t.eff_status != 'ROLLED_BACK'
+                  AND s.ctx_match_all = 1
+                UNION
+                SELECT s.id AS id
+                FROM edges e JOIN eff_nodes s ON s.id = e.source_id JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation = 'SUPERSEDES'
+                  AND s.id NOT IN (SELECT id FROM cycle_nodes)
+                  AND s.id NOT IN (SELECT id FROM step1_dropped)
+                  AND s.eff_status != 'VERIFIED'
+                  AND t.eff_status = 'VERIFIED'
+            ),
+            s12 AS (SELECT id FROM step1_dropped UNION SELECT id FROM step2_dropped),
+            broken_deps(id) AS (
+                SELECT e.source_id
+                FROM edges e JOIN eff_nodes s ON s.id = e.source_id LEFT JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation = 'DEPENDS_ON'
+                  AND (t.id IS NULL OR t.eff_status != 'VERIFIED' OR t.id IN (SELECT id FROM s12))
+                UNION
+                SELECT e.source_id
+                FROM broken_deps bd JOIN edges e ON e.target_id = bd.id AND e.relation = 'DEPENDS_ON'
+                JOIN eff_nodes s ON s.id = e.source_id
+            )
+            SELECT DISTINCT id FROM broken_deps
+            """,
+            (ctx_json, inv_json, sub_json, now_day, now_day),
+        ).fetchall()
+        broken_json = json.dumps(sorted(r[0] for r in pre_rows))
+
         # Step 3 (Candidate-subgraph-scoped CTE lineage + DEPENDS_ON + CONTRADICTS)
         lineage_sql = """
             WITH RECURSIVE
             ctx(val) AS (SELECT value FROM json_each(?)),
             inv(id) AS (SELECT value FROM json_each(?)),
+            broken_deps(id) AS (SELECT value FROM json_each(?)),
             eff_nodes AS (
                 SELECT
                     n.id,
@@ -1291,14 +1370,10 @@ class UnifiedSQLiteVaultEngine:
                     n.valid_from_day,
                     n.expires_day,
                     COALESCE(n.applies_when, '["all"]') AS applies_when,
-                    EXISTS (
+                    NOT EXISTS (
                         SELECT 1 FROM json_each(COALESCE(n.applies_when, '["all"]')) jn
-                        WHERE jn.value IN (SELECT val FROM ctx)
-                    ) AS ctx_match_supersedes,
-                    EXISTS (
-                        SELECT 1 FROM json_each(COALESCE(n.applies_when, '[]')) jn
-                        WHERE jn.value IN (SELECT val FROM ctx)
-                    ) AS ctx_match_improves
+                        WHERE jn.value != 'all' AND jn.value NOT IN (SELECT val FROM ctx)
+                    ) AS ctx_match_all
                 FROM notes n
                 WHERE n.id IN (SELECT value FROM json_each(?))
                   AND NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = n.id)
@@ -1335,14 +1410,7 @@ class UnifiedSQLiteVaultEngine:
                   AND s.id NOT IN (SELECT id FROM step1_dropped)
                   AND s.eff_status = 'VERIFIED'
                   AND t.eff_status != 'ROLLED_BACK'
-                  AND (
-                      EXISTS (SELECT 1 FROM json_each(s.applies_when) js WHERE js.value = 'all')
-                      OR NOT EXISTS (
-                          SELECT 1 FROM json_each(t.applies_when) jt
-                          WHERE jt.value NOT IN (SELECT value FROM json_each(s.applies_when))
-                      )
-                      OR (s.ctx_match_supersedes = 1 AND t.ctx_match_supersedes = 1)
-                  )
+                  AND s.ctx_match_all = 1
                 UNION
                 SELECT s.id AS id
                 FROM edges e
@@ -1365,8 +1433,10 @@ class UnifiedSQLiteVaultEngine:
                 JOIN edges e ON e.source_id = s.id AND e.relation = 'IMPROVES_ON'
                 JOIN eff_nodes t ON t.id = e.target_id
                 WHERE s.eff_status = 'VERIFIED'
+                  AND s.ctx_match_all = 1
                   AND s.id NOT IN (SELECT id FROM cycle_nodes)
                   AND s.id NOT IN (SELECT id FROM step12_dropped)
+                  AND s.id NOT IN (SELECT id FROM broken_deps)
                   AND t.id NOT IN (SELECT id FROM cycle_nodes)
                   AND t.id != s.id
                   AND (s.branch = '' OR t.branch = '' OR s.branch = t.branch)
@@ -1377,17 +1447,18 @@ class UnifiedSQLiteVaultEngine:
                 JOIN eff_nodes t ON t.id = e.target_id
                 WHERE ? = 1
                   AND (? = 0 OR ic.cur_status = 'VERIFIED')
+                  AND ic.cur_id NOT IN (SELECT id FROM step12_dropped)
+                  AND ic.cur_id NOT IN (SELECT id FROM broken_deps)
                   AND t.id NOT IN (SELECT id FROM cycle_nodes)
                   AND t.id != ic.start_id
                   AND (ic.cur_branch = '' OR t.branch = '' OR ic.cur_branch = t.branch)
             ),
             step3_dropped AS (
-                SELECT CASE WHEN s.ctx_match_improves = 1 THEN anc.id ELSE s.id END AS id
+                -- Hardening 03: match E Graph.active() — any usable IMPROVES_ON descendant
+                -- replaces its ancestor(s) across verified, unretired, deps-intact links.
+                SELECT DISTINCT ic.cur_id AS id
                 FROM improves_closure ic
-                JOIN eff_nodes s ON s.id = ic.start_id
-                JOIN eff_nodes anc ON anc.id = ic.cur_id
-                WHERE anc.id NOT IN (SELECT id FROM step12_dropped)
-                  AND s.ctx_match_improves != anc.ctx_match_improves
+                WHERE ic.cur_id NOT IN (SELECT id FROM step12_dropped)
             ),
             all_dropped AS (
                 SELECT id FROM step12_dropped
@@ -1399,11 +1470,7 @@ class UnifiedSQLiteVaultEngine:
                 en.eff_status,
                 CASE WHEN EXISTS (SELECT 1 FROM all_dropped ad WHERE ad.id = en.id) THEN 1 ELSE 0 END AS is_dropped,
                 CASE WHEN EXISTS (SELECT 1 FROM cycle_nodes cn WHERE cn.id = en.id) THEN 1 ELSE 0 END AS in_cycle,
-                CASE
-                    WHEN EXISTS (SELECT 1 FROM json_each(en.applies_when) j WHERE j.value = 'all') THEN 1
-                    WHEN en.ctx_match_improves = 1 THEN 1
-                    ELSE 0
-                END AS scope_match
+                en.ctx_match_all AS scope_match
             FROM eff_nodes en
         """
         lin_rows = conn.execute(
@@ -1411,6 +1478,7 @@ class UnifiedSQLiteVaultEngine:
             (
                 ctx_json,
                 inv_json,
+                broken_json,
                 sub_json,
                 now_day,
                 now_day,
@@ -1602,6 +1670,134 @@ class UnifiedSQLiteVaultEngine:
                 }
             )
         return results
+
+    def retrieve_verified(
+        self,
+        query_text: str,
+        context: set[str] | Iterable[str] = ("all",),
+        *,
+        now_day: int = 100,
+        file_hashes: dict[str, str] | None = None,
+        budget: int = 400,
+        max_cards: int = 3,
+        channel: str = "pull",
+        threshold: float | None = None,
+        limit: int = 200,
+    ) -> dict[str, Any]:
+        """Dedicated verified context delivery API (distinct from unrestricted inspector `query()`).
+
+        Guarantees:
+        - PROPOSED, UNCONFIRMED, and ROLLED_BACK notes NEVER enter returned cards.
+        - Transitive DEPENDS_ON and CONTRADICTS companions travel atomically or the bundle is withheld.
+        - Full serialized JSON payload (IDs, summary, conditions, conflict flag, body) is budgeted.
+        - G2 fallback: unusable IMPROVES_ON upgrades (broken deps) cannot retire valid predecessors.
+        """
+        import re
+        from research.tokenizer import count_tokens
+
+        if channel not in {"push", "pull"}:
+            raise ValueError("unknown channel")
+        if threshold is None:
+            threshold = 0.6 if channel == "push" else 0.25
+        ctx_set = set(context)
+        if not ctx_set:
+            ctx_set = set()
+        raw_rows = self.query(
+            query_text,
+            context=ctx_set or ("__none__",),
+            now_day=now_day,
+            file_hashes=file_hashes,
+            limit=limit,
+            candidate_multiplier=8,
+            transitive_improves=True,
+            stop_at_unverified=True,
+            include_dependencies=True,
+            require_deps_satisfied=True,
+            filter_by_scope=True,
+        )
+        # Strict post-CTE verification gate: zero non-VERIFIED notes may ever enter delivery.
+        eligible: dict[str, dict[str, Any]] = {}
+        for r in raw_rows:
+            if r["eff_status"] != "VERIFIED" or not r["deps_satisfied"] or not r["scope_match"]:
+                continue
+            eligible[r["id"]] = r
+
+        # Build atomic DEPENDS_ON + CONTRADICTS bundles over eligible verified notes only
+        q_terms = set(re.findall(r"[a-z0-9]+", query_text.lower()))
+        scores: dict[str, float] = {}
+        for nid, r in eligible.items():
+            d_terms = set(re.findall(r"[a-z0-9]+", (r["summary"] + " " + r["body"]).lower()))
+            scores[nid] = len(q_terms & d_terms) / max(1, len(q_terms))
+        ranked = sorted(eligible.keys(), key=lambda k: (-scores[k], k))
+
+        cards: list[dict[str, Any]] = []
+        lines: list[str] = []
+        delivered: set[str] = set()
+        attempted: set[str] = set()
+        skipped: dict[str, str] = {}
+        for nid in ranked:
+            if nid in delivered or nid in attempted:
+                continue
+            attempted.add(nid)
+            if scores[nid] <= 0 or scores[nid] < threshold:
+                skipped[nid] = "below threshold"
+                continue
+            # Closure over eligible deps + active conflicts
+            bundle = {nid}
+            stack = [nid]
+            unsatisfied_dep = False
+            while stack:
+                cur = stack.pop()
+                for dep in eligible[cur]["dependencies"]:
+                    if dep not in eligible:
+                        unsatisfied_dep = True
+                        break
+                    if dep not in bundle:
+                        bundle.add(dep)
+                        stack.append(dep)
+                if unsatisfied_dep:
+                    break
+                for conf in eligible[cur]["contradicts"]:
+                    if conf in eligible and conf not in bundle:
+                        bundle.add(conf)
+                        stack.append(conf)
+            if unsatisfied_dep:
+                skipped[nid] = "missing eligible dependency"
+                continue
+            ordered = [mid for mid in sorted(bundle) if mid not in delivered]
+            if not ordered:
+                continue
+            batch = []
+            for mid in ordered:
+                mr = eligible[mid]
+                card = {
+                    "id": mid,
+                    "summary": mr["summary"],
+                    "conditions": [c for c in mr["applies_when"] if c != "all"],
+                    "status": "VERIFIED",
+                    "conflict": any(c in eligible for c in mr["contradicts"]),
+                }
+                if channel == "pull":
+                    card["body"] = mr["body"]
+                batch.append(card)
+            batch_lines = [json.dumps(c, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n" for c in batch]
+            candidate_ctx = "".join(lines + batch_lines)
+            if len(cards) + len(batch) > max_cards or count_tokens(candidate_ctx) > budget:
+                skipped[nid] = "bundle exceeds cap"
+                continue
+            delivered.update(ordered)
+            cards.extend(batch)
+            lines.extend(batch_lines)
+
+        final_ctx = "".join(lines)
+        return {
+            "cards": cards,
+            "context": final_ctx,
+            "tokens": count_tokens(final_ctx),
+            "channel": channel,
+            "threshold": threshold,
+            "skipped": skipped,
+        }
 
 
 # ----------------------------------------------------------------------
