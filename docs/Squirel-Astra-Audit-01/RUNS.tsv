@@ -1,0 +1,75 @@
+id	scratch_cwd	argv	pythonhashseed	exit	wall_s	result
+testE	E	python3.12 -m unittest -v	0	0	1.181	87 passed, 0 skipped
+testR	R	python3.12 -m unittest -v	0	0	2.577	72 passed, 0 skipped
+testEpython3.11	E	python3.11 -m unittest	0	0	1.572	87 passed, 0 skipped
+testRpython3.11	R	python3.11 -m unittest	0	0	3.225	72 passed, 0 skipped
+testEpython3	E	python3 -m unittest	0	0	1.297	87 passed, 0 skipped
+testRpython3	R	python3 -m unittest	0	0	3.073	72 passed, 0 skipped
+eval.runner-eval.runne	E	python3.12 -m eval.runner --backend no_mem --tier 1 --mode fast	0	0	0.037	completed
+eval.handoff-eval.hando	E	python3.12 -m eval.handoff	0	0	0.544	completed
+eval.sweep-tail	E	python3.12 -m eval.sweep experiments/engineering.json results/tail	0	0	0.076	completed
+eval.sweep-mixed	E	python3.12 -m eval.sweep experiments/mixed.json results/mixed	0	0	0.099	completed
+eval.ablation-graph	E	python3.12 -m eval.ablation results/graph	0	0	0.151	completed
+eval.preflight-drafts	E	python3.12 -m eval.preflight ../R/benchmarks/drafts	0	0	0.045	completed
+profile	E	python3.12 -m tools.profile_vault --size 100 --repeats 10 --fts	0	0	0.313	completed
+bundle	E	python3.12 tools/bundle.py results/b.pyz	0	0	0.024	completed
+exp_a4_dynamic_traversal	W	python3.12 -m experiments.antigravity.exp_a4_dynamic_traversal	0	0	35.024	completed, compare metrics in audit
+graphcheck	.	python3.12 graphcheck.py	0	0	0.114	scratch probe, see EVIDENCE.md
+exp_b4_slot_abstention	W	python3.12 -m experiments.antigravity.exp_b4_slot_abstention	0	1	3.96	W2 assertion line 1780
+exp_c3_paraphrase_compression	W	python3.12 -m experiments.antigravity.exp_c3_paraphrase_compression	0	0	0.433	completed, compare metrics in audit
+storage	.	python3.12 storage.py	0	0	0.158	scratch probe, see EVIDENCE.md
+exp_e4_collusion_lineage_bridge	W	python3.12 -m experiments.antigravity.exp_e4_collusion_lineage_bridge	0	0	28.265	completed, compare metrics in audit
+exp_g4_sqlite_unified_engine	W	python3.12 -m experiments.antigravity.exp_g4_sqlite_unified_engine	0	0	8.195	completed, compare metrics in audit
+fit0	W	python3.12 ../fit.py	0	0	1.235	scratch probe, see EVIDENCE.md
+fit1	W	python3.12 ../fit.py	1	0	1.269	scratch probe, see EVIDENCE.md
+fit2	W	python3.12 ../fit.py	2	0	1.256	scratch probe, see EVIDENCE.md
+fit3	W	python3.12 ../fit.py	3	0	1.212	scratch probe, see EVIDENCE.md
+fit4	W	python3.12 ../fit.py	4	0	1.306	scratch probe, see EVIDENCE.md
+fit5	W	python3.12 ../fit.py	5	0	1.229	scratch probe, see EVIDENCE.md
+fit6	W	python3.12 ../fit.py	6	0	1.419	scratch probe, see EVIDENCE.md
+fit7	W	python3.12 ../fit.py	7	0	1.22	scratch probe, see EVIDENCE.md
+fit8	W	python3.12 ../fit.py	8	0	1.207	scratch probe, see EVIDENCE.md
+fit9	W	python3.12 ../fit.py	9	0	1.215	scratch probe, see EVIDENCE.md
+fitpython3	W	python3 ../fit.py	0	0	1.171	scratch probe, see EVIDENCE.md
+b4python3	W	python3 -m experiments.antigravity.exp_b4_slot_abstention	0	1	3.547	W2 assertion line 1780
+fitpython3.11	W	python3.11 ../fit.py	0	0	1.199	scratch probe, see EVIDENCE.md
+b4python3.11	W	python3.11 -m experiments.antigravity.exp_b4_slot_abstention	0	1	3.643	W2 assertion line 1780
+sqlprobe	.	python3.12 sqlprobe.py	0	0	0.077	scratch probe, see EVIDENCE.md
+flat	.	python3.12 flat.py	0	0	0.091	scratch probe, see EVIDENCE.md
+packs	.	python3.12 packs.py	0	0	0.088	scratch probe, see EVIDENCE.md
+repeatmixed	E	python3.12 -m eval.sweep experiments/mixed.json results/newmixed	77	0	0.107	completed
+repeatengineering	E	python3.12 -m eval.sweep experiments/engineering.json results/newengineering	77	0	0.074	completed
+repeatG	E	python3.12 -m eval.ablation results/newg	77	0	0.147	completed
+replay	.	python3.12 replay.py	0	0	0.162	scratch probe, see EVIDENCE.md
+observations	.	python3.12 observations.py	0	0	0.726	scratch probe, see EVIDENCE.md
+wprobes	.	python3.12 wprobes.py	0	0	0.463	scratch probe, see EVIDENCE.md
+lineage	.	python3.12 lineage.py	0	0	0.073	scratch probe, see EVIDENCE.md
+exp_a_traversal	W	python3.12 -m experiments.antigravity.exp_a_traversal	0	0	0.248	completed, compare metrics in audit
+exp_a2_traversal_adversarial	W	python3.12 -m experiments.antigravity.exp_a2_traversal_adversarial	0	0	0.031	completed, compare metrics in audit
+exp_a3_portfolio_traversal	W	python3.12 -m experiments.antigravity.exp_a3_portfolio_traversal	0	0	4.641	completed, compare metrics in audit
+exp_b_retrieval	W	python3.12 -m experiments.antigravity.exp_b_retrieval	0	0	0.533	completed, compare metrics in audit
+exp_b2_cross_dataset	W	python3.12 -m experiments.antigravity.exp_b2_cross_dataset	0	0	0.233	completed, compare metrics in audit
+exp_b3_calibration_rrf_cost	W	python3.12 -m experiments.antigravity.exp_b3_calibration_rrf_cost	0	0	3.087	completed, compare metrics in audit
+exp_c_compression	W	python3.12 -m experiments.antigravity.exp_c_compression	0	0	0.084	completed, compare metrics in audit
+exp_c2_condition_compression	W	python3.12 -m experiments.antigravity.exp_c2_condition_compression	0	0	0.163	completed, compare metrics in audit
+exp_d_evolution	W	python3.12 -m experiments.antigravity.exp_d_evolution	0	0	0.02	completed, compare metrics in audit
+exp_d2_evolution_order	W	python3.12 -m experiments.antigravity.exp_d2_evolution_order	0	0	0.054	completed, compare metrics in audit
+exp_e_multiagent	W	python3.12 -m experiments.antigravity.exp_e_multiagent	0	0	0.072	completed, compare metrics in audit
+exp_e2_multiagent_adv	W	python3.12 -m experiments.antigravity.exp_e2_multiagent_adv	0	0	0.065	completed, compare metrics in audit
+contracts	.	python3.12 contracts.py	0	1	0.093	cwd missing relative draft, reran as contracts2
+contracts2	R	python3.12 ../contracts2.py	0	0	0.152	scratch probe, see EVIDENCE.md
+exp_e3_multiagent_forged_vocab	W	python3.12 -m experiments.antigravity.exp_e3_multiagent_forged_vocab	0	0	22.977	completed, compare metrics in audit
+exp_f_tier6_scorer	W	python3.12 -m experiments.antigravity.exp_f_tier6_scorer	0	0	0.08	completed, compare metrics in audit
+exp_g_scale	W	python3.12 -m experiments.antigravity.exp_g_scale	0	0	2.353	completed, compare metrics in audit
+exp_g2_rss_sqlite	W	python3.12 -m experiments.antigravity.exp_g2_rss_sqlite	0	0	2.419	completed, compare metrics in audit
+exp_g3_fts_cte_lineage	W	python3.12 -m experiments.antigravity.exp_g3_fts_cte_lineage	0	0	3.603	completed, compare metrics in audit
+exp_h_architectures	W	python3.12 -m experiments.antigravity.exp_h_architectures	0	0	0.02	completed, compare metrics in audit
+profile1000	E	python3.12 -m tools.profile_vault --size 1000 --repeats 20 --fts	0	0	4.704	completed
+identity	.	python3.12 identity.py	0	0	0.096	scratch probe, see EVIDENCE.md
+profile10000	E	python3.12 -m tools.profile_vault --size 10000 --repeats 20 --fts	0	0	50.986	completed
+edges	.	python3.12 edges.py	0	0	0.609	scratch probe, see EVIDENCE.md
+finalchecks	.	python3.12 finalchecks.py	0	0	0.098	scratch probe, see EVIDENCE.md
+traceE	E	python3.12 ../lines.py	0	0	1.563	87 passed, 0 skipped
+traceR	R	python3.12 ../lines.py	0	0	12.879	72 passed, 0 skipped
+packing	.	python3.12 packing.py	0	0	0.094	scratch probe, see EVIDENCE.md
+exactgate	E	python3 -m eval.runner --backend no_mem --tier 1 --mode fast	0	0	0.074	exact README gate, one additional row
