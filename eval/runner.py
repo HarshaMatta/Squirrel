@@ -1,6 +1,7 @@
 """Tier 1 plumbing smoke test. Run from the project root."""
 import argparse
 import hashlib
+import os
 import json
 import math
 import platform
@@ -10,6 +11,9 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+if os.name == "posix":
+    import fcntl
 
 from memengine.interface import Event, NoMem, Result
 
@@ -95,7 +99,7 @@ def observe(c, r, budget, ms):
     gold = set(c["acceptable"])
     hit = bool(ids & gold) if gold else not ids
     return dict(id=c["id"], kind=c["kind"], returned=list(r.ids), hit=hit,
-                             extra=len(ids-gold), tokens=r.tokens, ms=ms)
+                extra=len(ids-gold), tokens=r.tokens, ms=ms)
 
 
 def summarize(observations):
@@ -124,7 +128,7 @@ def revision():
 
 def code_digest(root=ROOT):
     digest = hashlib.sha256()
-    paths = [root / "schemas/scoreboard.json", root / "schemas/tier1.json"]
+    paths = list((root / "schemas").glob("*.json"))
     for package in ("eval", "memengine"):
         paths.extend((root / package).rglob("*.py"))
     for path in sorted(paths):
@@ -184,6 +188,17 @@ def validate_row(row, schema, cases, fixture_hash, *, history=False):
         schema = dict(schema, required=required,
                       properties=dict(schema["properties"], version={"const": 1}))
     check(row, schema, schema["$defs"])
+    if row["version"] == 2 and row["command"] != ["eval.runner.run"]:
+        command = row["command"]
+        if "-m" not in command or command.index("-m") == 0:
+            raise ValueError("missing module command")
+        args = command[command.index("-m") + 1:]
+        if not args or args[0] != "eval.runner":
+            raise ValueError("wrong module")
+        values = [piece for arg in args[1:] for piece in arg.split("=", 1)]
+        if len(values) != 6 or dict(zip(values[::2], values[1::2])) != {
+                "--backend": "no_mem", "--tier": "1", "--mode": "fast"}:
+            raise ValueError("command disagrees with configuration")
     stamp = datetime.fromisoformat(row["utc"])
     if (stamp.tzinfo != timezone.utc or (row["commit"] is None and row["dirty"] is False)
             or (row["commit"] and row["dirty"] is None)):
@@ -217,6 +232,8 @@ def run(output=OUTPUT, *, command=None):
     line = json.dumps(row, allow_nan=False).encode() + b"\n"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("a+b") as stream:
+        if os.name == "posix":
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
         stream.seek(0)
         for n, previous in enumerate(stream, 1):
             try:
@@ -227,11 +244,13 @@ def run(output=OUTPUT, *, command=None):
                 raise ValueError(f"{output} line {n}: {error}") from error
         if stream.write(line) != len(line):
             raise OSError("short scoreboard write")
+        stream.flush()
+        os.fsync(stream.fileno())
     return row
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name, value in [("backend", "no_mem"), ("tier", "1"), ("mode", "fast")]:
         parser.add_argument("--" + name, choices=[value], required=True)
     parser.parse_args()

@@ -164,3 +164,20 @@ class Scoreboard(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "line 1"):
                     runner.run(self.out)
                 self.assertEqual(prior, self.out.read_bytes())
+
+    def test_arg_mismatch_and_reordering(self):
+        for command in (["other"], ["python", "-m", "eval.runner", "--tier", "2"],
+                        ["python", "-m", "other", "--backend=no_mem", "--tier=1", "--mode=fast"]):
+            with self.assertRaises(ValueError):
+                runner.run(self.out, command=command)
+        self.assertFalse(self.out.exists())
+        command = ["python", "-m", "eval.runner", "--tier=1", "--mode=fast", "--backend=no_mem"]
+        self.assertEqual(runner.run(self.out, command=command)["command"], command)
+
+    def test_concurrent_local_writers(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            written = list(pool.map(runner.run, [self.out] * 8))
+        rows = [json.loads(line) for line in self.out.read_bytes().splitlines()]
+        self.assertCountEqual(written, rows)
