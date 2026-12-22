@@ -1,5 +1,7 @@
 """Deterministic, explainable retrieval over verified local notes."""
 import math
+import os
+import stat
 
 from .baselines import count, terms
 from .interface import check_budget
@@ -8,7 +10,43 @@ from .notes import encode, text
 from .vault import Vault
 
 
-def search(vault: Vault, task: str, revision: str, *, conditions=(), spheres=(),
+class SearchSession:
+    """Optional single-caller cache for a trusted local, immutable-file vault."""
+
+    def __init__(self, vault: Vault):
+        self.vault = vault
+        self._snapshot = None
+
+    def _fingerprint(self, revision):
+        entries = {}
+        for folder, suffix in (("notes", ".md"), ("receipts", ".json")):
+            path = self.vault.root / folder
+            if path.is_symlink():
+                raise ValueError("unexpected symlink")
+            with os.scandir(path) as files:
+                for item in files:
+                    if not item.name.endswith(suffix):
+                        continue
+                    info = item.stat(follow_symlinks=False)
+                    if not stat.S_ISREG(info.st_mode):
+                        raise ValueError("expected regular memory file")
+                    entries[folder, item.name] = (info.st_dev, info.st_ino, info.st_size,
+                                                  info.st_mtime_ns, info.st_ctime_ns)
+        return revision, entries
+
+    def _load(self, revision):
+        current = self._fingerprint(revision)
+        if self._snapshot is None or current != self._snapshot[0]:
+            graph = Graph(self.vault.notes())
+            states = self.vault.statuses(revision, notes=graph.notes)
+            words = {k: set(terms(n.summary + " " + n.body)) for k, n in graph.notes.items()}
+            if current != self._fingerprint(revision):
+                raise RuntimeError("vault changed during snapshot, retry")
+            self._snapshot = (current, graph, states, words)
+        return self._snapshot[1:]
+
+
+def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions=(), spheres=(),
            budget: int = 400, channel: str = "pull", threshold: float | None = None,
            hops: int = 0, disabled=(), limit=None, width=None) -> dict:
     check_budget(budget)
@@ -19,13 +57,18 @@ def search(vault: Vault, task: str, revision: str, *, conditions=(), spheres=(),
     if type(threshold) not in (int, float) or not math.isfinite(threshold) or not 0 <= threshold <= 1:
         raise ValueError("invalid threshold")
     query = set(terms(text(task)))
-    graph = Graph(vault.notes())
-    states = vault.statuses(text(revision), notes=graph.notes)
+    text(revision)
+    if isinstance(vault, SearchSession):
+        graph, states, words = vault._load(revision)
+    else:
+        graph = Graph(vault.notes())
+        states = vault.statuses(revision, notes=graph.notes)
+        words = None
     active = graph.active(states, set(conditions))
     scores = {}
     for key in sorted(active):
         note = graph.notes[key]
-        matches = query & set(terms(note.summary + " " + note.body))
+        matches = query & (words[key] if words is not None else set(terms(note.summary + " " + note.body)))
         score = len(matches) / max(1, len(query))
         if spheres and note.spheres and not set(spheres).intersection(note.spheres):
             score *= 0.9

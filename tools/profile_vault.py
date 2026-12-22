@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from eval.runner import code_digest, revision
 from memengine.notes import Note
-from memengine.retrieval import search
+from memengine.retrieval import SearchSession, search
 from memengine.vault import Vault, publish
 
 
@@ -50,11 +50,16 @@ def profile(size, repeats, *, fts=False):
         vault.rebuild(full_text=fts)
         result["rebuild_ms"] = (time.perf_counter_ns() - start) / 1e6
 
-        def retrieve(task):
-            return [c["id"] for c in search(vault, task, "test")["cards"]]
+        session = SearchSession(vault)
+
+        def retrieve(task, source=vault, channel="pull"):
+            return [c["id"] for c in search(source, task, "test", channel=channel)["cards"]]
 
         result["pull"] = timed(lambda: retrieve("quartz"), [target], repeats)
         result["abstention"] = timed(lambda: retrieve("unrelated"), [], repeats)
+        result["session_cold"] = timed(lambda: retrieve("quartz", session), [target], 1)
+        result["session_pull"] = timed(lambda: retrieve("quartz", session), [target], repeats)
+        result["session_push"] = timed(lambda: retrieve("quartz", session, "push"), [target], repeats)
         result["literal"] = timed(lambda: vault.lookup("quartz"), [target], repeats)
         if fts:
             result["fts"] = timed(lambda: vault.lookup("quartz", full_text=True), [target], repeats)

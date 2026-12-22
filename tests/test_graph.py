@@ -114,3 +114,24 @@ class Knowledge(unittest.TestCase):
         for version in nodes:
             self.assertEqual(graph.active(states, {version}), {version})
         self.assertFalse(graph.active(states, set()))
+
+    def test_session_tracks_external_mutation_and_receipts(self):
+        from memengine.retrieval import SearchSession
+        session = SearchSession(self.v)
+        other = Vault(self.v.root)
+        for rev in ("r", "r", "other", "r"):
+            self.assertEqual(search(session, "csv", rev), search(self.v, "csv", rev))
+        other.receipt("base", "r", "failing check", 1)
+        self.assertEqual(search(session, "csv", "r")["cards"], [])
+        self.add(example("next"))
+        self.assertEqual(search(session, "csv", "r")["cards"][0]["id"], "next")
+        path = self.v.root / "notes/next.md"
+        path.write_bytes(path.read_bytes().replace(b"BOM", b"XYZ"))
+        self.assertEqual(search(session, "csv", "r")["cards"], [])
+
+    def test_session_detects_inconsistent_snapshot(self):
+        from unittest.mock import patch
+        from memengine.retrieval import SearchSession
+        session = SearchSession(self.v)
+        with patch.object(session, "_fingerprint", side_effect=[1, 2]), self.assertRaises(RuntimeError):
+            search(session, "csv", "r")
