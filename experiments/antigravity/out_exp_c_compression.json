@@ -1,0 +1,132 @@
+{
+  "clean_8logs_30_36t": {
+    "TailWindow(8)": {
+      "ratio": 0.243,
+      "cf_ret": 0.364,
+      "cond_ret": 0.538,
+      "pivot": "0/8",
+      "evidence": "5/8",
+      "de_unlabelled_leaks": "0/22",
+      "disc_kept": 13
+    },
+    "KeywordReceipt": {
+      "ratio": 0.474,
+      "cf_ret": 0.955,
+      "cond_ret": 0.615,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "10/22",
+      "disc_kept": 0
+    },
+    "StructuredPivotV2": {
+      "ratio": 0.407,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    },
+    "EvidenceFirstBackward": {
+      "ratio": 0.428,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "7/8",
+      "de_unlabelled_leaks": "1/22",
+      "disc_kept": 1
+    },
+    "StateMachineExtractor": {
+      "ratio": 0.4,
+      "cf_ret": 0.773,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    },
+    "HierarchicalL1L2": {
+      "ratio": 0.46,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "1/22",
+      "disc_kept": 2
+    },
+    "AtomicFactGraph": {
+      "ratio": 0.446,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "7/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    }
+  },
+  "noisy_8logs_75t": {
+    "TailWindow(8)": {
+      "ratio": 0.103,
+      "cf_ret": 0.0,
+      "cond_ret": 0.154,
+      "pivot": "0/8",
+      "evidence": "0/8",
+      "de_unlabelled_leaks": "0/22",
+      "disc_kept": 4
+    },
+    "KeywordReceipt": {
+      "ratio": 0.285,
+      "cf_ret": 0.955,
+      "cond_ret": 0.615,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "10/22",
+      "disc_kept": 0
+    },
+    "StructuredPivotV2": {
+      "ratio": 0.246,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    },
+    "EvidenceFirstBackward": {
+      "ratio": 0.259,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "7/8",
+      "de_unlabelled_leaks": "1/22",
+      "disc_kept": 1
+    },
+    "StateMachineExtractor": {
+      "ratio": 0.242,
+      "cf_ret": 0.773,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    },
+    "HierarchicalL1L2": {
+      "ratio": 0.277,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "8/8",
+      "de_unlabelled_leaks": "1/22",
+      "disc_kept": 2
+    },
+    "AtomicFactGraph": {
+      "ratio": 0.27,
+      "cf_ret": 0.818,
+      "cond_ret": 0.692,
+      "pivot": "8/8",
+      "evidence": "7/8",
+      "de_unlabelled_leaks": "2/22",
+      "disc_kept": 2
+    }
+  }
+}
