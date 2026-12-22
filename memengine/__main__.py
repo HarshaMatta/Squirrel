@@ -34,11 +34,17 @@ def parser():
     receipt.add_argument("--command", required=True)
     receipt.add_argument("--exit-code", required=True, type=int)
     receipt.add_argument("--revision", required=True)
+    receipt.add_argument("--expected-digest", help="reject if note digest changed before recording")
     outcome = commands.add_parser("outcome")
     outcome.add_argument("key")
     outcome.add_argument("retrieval")
     outcome.add_argument("--requester")
-    commands.add_parser("advice").add_argument("--revision", required=True)
+    outcome.add_argument("--revision")
+    outcome.add_argument("--require-issued", action="store_true",
+                         help="enforce S5 issued retrieval binding")
+    advice = commands.add_parser("advice")
+    advice.add_argument("--revision", required=True)
+    advice.add_argument("--require-issued", action="store_true")
     outcome.add_argument("result", choices=["helpful", "unused", "harmful"])
     commands.add_parser("status").add_argument("--revision", required=True)
     for name in ("search", "push", "pull"):
@@ -53,6 +59,8 @@ def parser():
         query.add_argument("--disable", action="append", default=[])
         query.add_argument("--width", type=int)
         query.add_argument("--limit", type=int)
+        query.add_argument("--record-retrieval", help="persist issued retrieval ID for S5 outcome binding")
+        query.add_argument("--requester", help="caller identity recorded with --record-retrieval")
     return root
 
 
@@ -79,18 +87,33 @@ def execute(args):
         case "lookup":
             return vault.lookup(args.query, full_text=args.fts)
         case "receipt":
-            return {"receipt": vault.receipt(args.key, args.revision, args.command, args.exit_code)}
+            return {"receipt": vault.receipt(args.key, args.revision, args.command, args.exit_code,
+                                             expected_digest=args.expected_digest)}
         case "outcome":
-            return {"outcome": vault.outcome(args.key, args.retrieval, args.result, args.requester)}
+            return {"outcome": vault.outcome(args.key, args.retrieval, args.result, args.requester,
+                                             revision=args.revision, require_issued=args.require_issued)}
         case "advice":
-            return vault.advice(args.revision)
+            return vault.advice(args.revision, require_issued=args.require_issued)
         case "status":
             return vault.statuses(args.revision)
         case "search" | "pull" | "push":
-            return search(vault, args.task, args.revision, conditions=args.condition,
-                          spheres=args.sphere, threshold=args.threshold, budget=args.budget,
-                          hops=args.hops, disabled=args.disable, limit=args.limit,
-                          channel="push" if args.action == "push" else "pull")
+            channel = "push" if args.action == "push" else "pull"
+            res = search(vault, args.task, args.revision, conditions=args.condition,
+                         spheres=args.sphere, threshold=args.threshold, budget=args.budget,
+                         hops=args.hops, disabled=args.disable, limit=args.limit,
+                         width=args.width, channel=channel)
+            if args.record_retrieval:
+                if not args.requester:
+                    raise ValueError("--record-retrieval requires --requester")
+                vault.issue_retrieval(
+                    args.record_retrieval,
+                    args.revision,
+                    [c["id"] for c in res["cards"]],
+                    args.requester,
+                    channel=channel,
+                )
+                res["retrieval_id"] = args.record_retrieval
+            return res
         case _:
             raise ValueError("unknown command")
 

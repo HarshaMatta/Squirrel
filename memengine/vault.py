@@ -191,7 +191,7 @@ class Vault:
                 states[key] = "UNCONFIRMED"
         return states
 
-    def advice(self, revision: str) -> dict:
+    def advice(self, revision: str, *, require_issued: bool = False) -> dict:
         """Surface evidence for human review. Never mutate routing or verification."""
         notes = self.notes()
         states = self.statuses(revision, notes=notes)
@@ -209,6 +209,15 @@ class Vault:
             seen.add(pair)
             if row["digest"] != notes[key].digest():
                 continue
+            if require_issued:
+                try:
+                    issued = self.read_retrieval(pair[1])
+                except ValueError:
+                    continue
+                if (issued["revision"] != revision
+                        or issued["requester"] != row["requester"]
+                        or issued["returned"].get(key) != row["digest"]):
+                    continue
             counts[key][row["result"]] += 1
             if (row["result"] == "helpful" and row["requester"] is not None
                     and text(row["requester"]) != notes[key].author):

@@ -96,21 +96,43 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
     cards, context, skipped = [], "", {}
     oversize_conflicts = {}
     incomplete_bundles = {}
-    seen = set()
+    delivered = set()
+    attempted = set()
     for key in ranked:
-        if key in seen:
+        if key in delivered or key in attempted:
             continue
+        attempted.add(key)
         if channel == "push" and key not in seeds:
             skipped[key] = "below threshold"
             continue
         # G3 owner decision: mandatory DEPENDS_ON prerequisites AND CONTRADICTS companions
-        # travel atomically in one bundle. If the full serialized bundle exceeds card cap
-        # or token budget (B6), withhold the entire dependent recommendation.
+        # travel atomically in one bundle. If any transitive prerequisite is outside `active`
+        # (out-of-scope or replaced) OR the full serialized bundle exceeds card cap / token
+        # budget (B6), withhold the entire dependent recommendation.
         group = graph.mandatory_bundle(key, active)
         conflict_only = graph.conflict_group(key, active)
-        seen.update(group)
+        missing_prereqs = set()
+        stack = list(group)
+        seen_closure = set(group)
+        while stack:
+            cur = stack.pop()
+            for req in graph.requires[cur]:
+                if req not in active:
+                    missing_prereqs.add(req)
+                elif req not in seen_closure:
+                    seen_closure.add(req)
+                    stack.append(req)
+        if missing_prereqs:
+            skipped[key] = "missing active dependency"
+            incomplete_bundles[key] = sorted(missing_prereqs)
+            continue
+        # Only emit and charge members not already delivered (never duplicate cards or
+        # drop a prerequisite that was merely skipped in an earlier bundle).
+        missing = [member for member in group if member not in delivered]
+        if not missing:
+            continue
         batch = []
-        for member in group:
+        for member in missing:
             note = graph.notes[member]
             card = dict(id=member, summary=note.summary, conditions=list(note.conditions),
                         status="VERIFIED", conflict=len(conflict_only) > 1 or len(graph.conflicts[member] & active) > 0)
@@ -125,6 +147,7 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
             if len(group) > len(conflict_only):
                 incomplete_bundles[key] = list(group)
             continue
+        delivered.update(missing)
         cards.extend(batch)
         context = candidate
     returned_ids = {c["id"] for c in cards}
