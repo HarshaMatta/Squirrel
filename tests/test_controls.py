@@ -75,3 +75,31 @@ class Controls(unittest.TestCase):
                               tokens=2, ms=i) for i in range(1, 21)])
         self.assertEqual(row["p95_ms"], 19)
         self.assertEqual(row["tokens_per_hit"], 40)
+
+    def test_mask_draft_labels_and_restore_trace(self):
+        captured = []
+
+        class Spy(NaiveFullShare):
+            def write(self, event):
+                captured.append(event)
+                return super().write(event)
+
+        for case, key in zip(self.cases, ("pair_s_e1", "pair_i_e1")):
+            case["events"][0]["id"] = key
+        self.cases[0]["acceptable"] = ["pair_s_e1"]
+        with patch.dict(REGISTRY, spy=Spy):
+            row = measure(self.cases, "spy", 400)
+        self.assertEqual(captured[0], captured[1])
+        self.assertEqual(captured[0].id, "item0")
+        self.assertEqual([o["returned"] for o in row["observations"]],
+                         [["pair_s_e1"], ["pair_i_e1"]])
+
+    def test_precision_and_underreporting(self):
+        self.cases[0]["events"].append(dict(self.cases[0]["events"][0], id="noise", text="noise"))
+        row = measure(self.cases, "naive_full_share", 400)
+        self.assertEqual(row["share_precision"], 0.5)
+        self.assertEqual(row["mean_extra_per_share"], 1)
+        self.assertIsNone(measure(self.cases, "no_mem", 400)["share_precision"])
+        with patch.object(NoMem, "retrieve", return_value=Result(("item0",), 1)):
+            with self.assertRaisesRegex(ValueError, "recount"):
+                measure(self.cases, "no_mem", 400)

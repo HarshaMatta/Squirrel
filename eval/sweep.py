@@ -68,7 +68,7 @@ def engineering_cases(original, noise, seed):
 
 def regressions(previous, current):
     """Paired retrieval losses, distinct from end-to-end silent regressions."""
-    keys = ("fixture_sha256", "config_sha256", "tokenizer")
+    keys = ("fixture_sha256", "config_sha256", "tokenizer", "event_ids")
     if any(previous["manifest"][k] != current["manifest"][k] for k in keys):
         raise ValueError("incomparable runs")
 
@@ -90,13 +90,14 @@ def markdown(report):
              + TOKENIZER + ". Noise counts body units only.", ""]
     for arm, reason in report["deferred"].items():
         lines.append(f"- {arm} unavailable ({reason})")
-    lines += ["", "|Arm|Cap|Noise|Share|Isolate|Extras|Units|Units/hit|Pull P95 ms|",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += ["", "|Arm|Cap|Noise|Share|Isolate|Extras|Share precision|Units|Units/hit|Pull P95 ms|",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in report["rows"]:
         share, isolate = row["share_recall"], row["boundary_preservation"]
+        precision = "—" if row["share_precision"] is None else f"{row['share_precision']:.3f}"
         lines.append(f"|{row['arm']}|{row['budget']}|{row['noise']}|"
                      f"{share['hits']}/{share['n']}|{isolate['hits']}/{isolate['n']}|"
-                     f"{row['total_extra']}|{row['total_tokens']}|"
+                     f"{row['total_extra']}|{precision}|{row['total_tokens']}|"
                      f"{row['tokens_per_hit'] if row['tokens_per_hit'] is not None else '—'}|"
                      f"{row['p95_ms']:.6f}|")
     if "regressions" in report:
@@ -110,7 +111,8 @@ def sweep(config, output, *, previous=None, command=None, fixture=FIXTURES):
     original = decode(raw)
     validate(original)
     commit, dirty = revision()
-    manifest = dict(version=1, approved=False, config=config, config_sha256=digest(config),
+    manifest = dict(version=2, approved=False, config=config, config_sha256=digest(config),
+                    fixture_canonical_sha256=digest(original), event_ids="position-v1",
                     code_sha256=code_digest(), fixture_sha256=hashlib.sha256(raw).hexdigest(),
                     tokenizer=TOKENIZER, python=platform.python_version(), command=command,
                     commit=commit, dirty=dirty, channel="pull", models=[])

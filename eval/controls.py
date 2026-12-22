@@ -1,4 +1,5 @@
 """Evaluator-only controls and independently checked, case-local retrieval."""
+import math
 import time
 
 from memengine.baselines import REGISTRY, check_budget, count, pack, serialize
@@ -38,6 +39,31 @@ def oracle(events: dict[str, Event], acceptable: list[str], budget: int) -> Resu
     return pack(candidates[:1], budget)
 
 
+def masked_events(case):
+    """Only the evaluator knows fixture IDs. Neutral IDs reveal input order alone."""
+    return {e["id"]: Event(f"item{i}", e["author"], e["text"], tuple(e["spheres"]))
+            for i, e in enumerate(case["events"])}
+
+
+def restore(result, events):
+    if not isinstance(result, Result) or type(result.ids) is not tuple or not strings(list(result.ids)):
+        raise ValueError("invalid result shape")
+    original = {event.id: key for key, event in events.items()}
+    if not set(result.ids) <= original.keys():
+        raise ValueError("unknown backend ID")
+    return Result(tuple(original[key] for key in result.ids), result.tokens)
+
+
+def totals(observations):
+    shares = [o for o in observations if o["kind"] == "share"]
+    extra = sum(o["extra"] for o in shares)
+    returned = sum(len(o["returned"]) for o in shares)
+    return dict(**summarize(observations), total_extra=sum(o["extra"] for o in observations),
+                total_tokens=sum(o["tokens"] for o in observations),
+                mean_extra_per_share=extra / len(shares),
+                share_precision=(returned - extra) / returned if returned else None)
+
+
 def measure(cases, arm: str, budget: int):
     validate(cases)
     check_budget(budget)
@@ -46,8 +72,7 @@ def measure(cases, arm: str, budget: int):
     observations = []
     instances = {}
     for case in cases:
-        events = {e["id"]: Event(e["id"], e["author"], e["text"], tuple(e["spheres"]))
-                  for e in case["events"]}
+        events = masked_events(case)
         if arm == "oracle":
             write_ms = 0.0
             start = time.perf_counter_ns()
@@ -66,6 +91,7 @@ def measure(cases, arm: str, budget: int):
             result = backend.retrieve(case["task"], case["requester"],
                                       tuple(case["spheres"]), budget, "pull")
         ms = (time.perf_counter_ns() - start) / 1e6
+        result = restore(result, events)
         obs = observe(case, result, budget, ms)
         context = "".join(serialize(events[key]) for key in result.ids)
         if count(context) != result.tokens:
@@ -76,21 +102,16 @@ def measure(cases, arm: str, budget: int):
                    first_gold_rank=next((i for i, key in enumerate(result.ids, 1)
                                          if key in case["acceptable"]), None))
         observations.append(obs)
-    row = summarize(observations)
-    row["total_extra"] = sum(obs["extra"] for obs in observations)
-    row["total_tokens"] = sum(obs["tokens"] for obs in observations)
-    return row
+    return totals(observations)
 
 
 def verify_measurement(row, cases, arm, budget):
     """Rebuild the complete reported score from ordered IDs and the frozen input."""
-    import math
 
     observations = row["observations"]
     rebuilt = []
     for case, obs in zip(cases, observations, strict=True):
-        events = {e["id"]: Event(e["id"], e["author"], e["text"], tuple(e["spheres"]))
-                  for e in case["events"]}
+        events = masked_events(case)
         if not strings(obs["returned"]):
             raise ValueError("expected a list of IDs")
         ids = tuple(obs["returned"])
@@ -98,7 +119,7 @@ def verify_measurement(row, cases, arm, budget):
             raise ValueError("unknown ID in trace")
         if arm == "no_mem" and ids:
             raise ValueError("NoMem must abstain")
-        if arm == "oracle" and ids != oracle(events, case["acceptable"], budget).ids:
+        if arm == "oracle" and ids != restore(oracle(events, case["acceptable"], budget), events).ids:
             raise ValueError("invalid oracle result")
         for field in ("ms", "write_ms"):
             value = obs[field]
@@ -110,5 +131,4 @@ def verify_measurement(row, cases, arm, budget):
         checked.update(write_ms=obs["write_ms"], candidates=len(events),
                        first_gold_rank=min(ranks, default=None))
         rebuilt.append(checked)
-    return dict(**summarize(rebuilt), total_extra=sum(o["extra"] for o in rebuilt),
-                total_tokens=sum(o["tokens"] for o in rebuilt))
+    return totals(rebuilt)
