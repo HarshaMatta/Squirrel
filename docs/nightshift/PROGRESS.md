@@ -10,3 +10,7 @@
 
 - 573453e produced 100 engineering rows under results/shift01. At 400 units / 0 noise, chronological and lexical both hit the share and fail the isolate. No benchmark approval inferred. 35 tests.
 - Vault checkpoint. 41 tests passed. Atomic immutable Markdown, separate JSON receipts/outcomes and rebuildable SQLite lookup. Manual receipt evidence is trusted locally, never executed. Compression selects an explicitly marked resolution. Next add graph resolution, CLI, and synthetic cross-process handoff checks.
+
+- 9c49e98, 8d84e8a. Verified graph plus CLI. Separate processes exercise temporary synthetic author A → B → A. 48 tests also passed under offline uv after sandbox macOS configuration failure.
+- d05ef5b, c05af54. Conflicting current receipts now withhold verification. Earlier test assumed a later pass erased failure, so separated stale failure from same-revision conflict and tested both. Fixed a CLI syntax error caught before commit. Deduplicated outcomes, added routing advice, guarded retired dependencies and inactive bridges.
+- 4ae9bf3. 55 tests. 60 synthetic graph rows. Pull at 0.6 and 400 units, lexical 3/4 shares, 1/2 isolates, 2 extras. Two hops 4/4, 1/2, 9 extras. Keep expansion opt-in. Python 3.12 cProfile over 360 searches found reading notes and statuses dominated runtime. No latency claim. Next, exercise minimum Python and local distribution and inspect provenance and failure paths.

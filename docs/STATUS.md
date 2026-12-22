@@ -1,11 +1,7 @@
-# Phase 0 • Starter delivered, review pending
+# Shift 01 in progress · acceptance pending
 
-The engine currently returns no memory. The runnable control establishes how to detect that behavior. No retrieval-quality claim is justified.
+Local build/harness and review/fixtures remain separate. See [progress](nightshift/PROGRESS.md). The owner authorized provisional work across the roadmap. No phase has been accepted.
 
-- Source is an uncommitted starter archive. Python 3.12 smoke run, 9 tests passed. See results/smoke-example.json for the original row.
-- NoMem returned zero notes. Share recall 0/1, boundary preservation 1/1. Two synthetic plumbing cases, unapproved for research. $0 API usage.
-- Implemented: Event and Result, backend protocol, NoMem, Tier 1 validation, fast runner, append-only output and descriptive intervals.
-- Missing: independent review, formal scoreboard schema, robust source identity outside Git, independent token counting, approved dev set, five other controls, writer, live handoff and end-to-end mode.
-- No license selected. Real data remains outside the project. No provider, repo or external agent was connected.
+The original smoke gate still checks NoMem. Separate synthetic engineering sweeps exercise four model-free controls. A local Markdown vault supports synthetic process handoffs, SQLite reconstruction, conditional improvements and budgeted retrieval. No real handoff, approved dev data, private evaluation or external benchmark has run.
 
-Next: run the two prompts under agents/. Harsha reviews the evidence before Phase 1.
+Independent starter probes ran in the review worktree. Further Antigravity work is blocked by external data transfer restrictions. Keep model and publication work deferred.
