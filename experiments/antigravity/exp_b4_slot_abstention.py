@@ -1776,8 +1776,16 @@ def run_all() -> dict[str, Any]:
         oof_results[name] = res_oof
         frozen_thresholds[name] = res_oof["frozen_threshold_from_expanded"]
 
-    # Assert frozen zero-arg constructor matches OOF fit
-    assert abs(SlotGatedHybrid().threshold - frozen_thresholds["SlotGatedHybrid"]) < 1e-9
+    # W2 fix: record drift explicitly instead of crashing on a stale hardcoded constant.
+    # (Astra audit 01 reproduced 0.8 vs 0.9 drift across Python 3.11/3.12/3.14.)
+    frozen_drift = abs(SlotGatedHybrid().threshold - frozen_thresholds["SlotGatedHybrid"]) >= 1e-9
+    slot_constructor_threshold = SlotGatedHybrid().threshold
+    slot_oof_threshold = frozen_thresholds["SlotGatedHybrid"]
+    if frozen_drift:
+        print(
+            f"[W2 notice] SlotGatedHybrid default threshold={slot_constructor_threshold} "
+            f"differs from current OOF fit={slot_oof_threshold}; evaluating BOTH explicitly."
+        )
 
     # 2. Frozen zero-tuning transfer on Tier 1 packs
     t1_packs = {

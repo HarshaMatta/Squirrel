@@ -6,8 +6,10 @@ comparisons, and deduplicated JSONL experiment recording with strict NaN/Inf rej
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
+import os
 import math
 import random
 from datetime import datetime, timezone
@@ -217,29 +219,35 @@ def record_experiment(
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(pretty_json, encoding="utf-8")
 
+    dataset_hashes_sha256 = sha256_obj(dataset_hashes)
     if ledger_path is not None:
         ledger_p = Path(ledger_path)
-        seen_keys: set[tuple[Any, Any]] = set()
-        needs_leading_newline = False
-        if ledger_p.exists():
-            raw = ledger_p.read_text(encoding="utf-8")
-            if raw and not raw.endswith("\n"):
-                needs_leading_newline = True
-            for line_no, line in enumerate(raw.splitlines(), start=1):
-                stripped = line.strip()
-                if not stripped:
-                    continue
-                try:
-                    row = json.loads(stripped)
-                except json.JSONDecodeError as exc:
-                    raise ValueError(f"Invalid JSON on line {line_no} of {ledger_p}: {exc}") from exc
-                seen_keys.add((row.get("exp_id"), row.get("config_sha256")))
-
-        if (exp_id, config_sha256) not in seen_keys:
-            ledger_p.parent.mkdir(parents=True, exist_ok=True)
-            with ledger_p.open("a", encoding="utf-8") as f:
-                if needs_leading_newline:
-                    f.write("\n")
-                f.write(compact_json + "\n")
+        ledger_p.parent.mkdir(parents=True, exist_ok=True)
+        # B5 fix: advisory flock + dedup on (exp_id, config_sha256, dataset_hashes_sha256) + fsync
+        with ledger_p.open("a+", encoding="utf-8") as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            try:
+                f.seek(0)
+                raw = f.read()
+                seen_keys: set[tuple[Any, Any, Any]] = set()
+                needs_leading_newline = bool(raw and not raw.endswith("\n"))
+                for line_no, line in enumerate(raw.splitlines(), start=1):
+                    stripped = line.strip()
+                    if not stripped:
+                        continue
+                    try:
+                        row = json.loads(stripped)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError(f"Invalid JSON on line {line_no} of {ledger_p}: {exc}") from exc
+                    dh_sha = sha256_obj(row.get("dataset_hashes", {}))
+                    seen_keys.add((row.get("exp_id"), row.get("config_sha256"), dh_sha))
+                if (exp_id, config_sha256, dataset_hashes_sha256) not in seen_keys:
+                    if needs_leading_newline:
+                        f.write("\n")
+                    f.write(compact_json + "\n")
+                    f.flush()
+                    os.fsync(f.fileno())
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
     return record

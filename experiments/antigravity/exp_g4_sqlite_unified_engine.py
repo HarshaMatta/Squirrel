@@ -353,6 +353,7 @@ class UnifiedSQLiteVaultEngine:
         if write_receipt:
             receipt = {
                 "note_id": nid,
+                "note_sha256": _sha256_bytes(raw),
                 "file_rev": int(note.get("file_rev", 1)),
                 "status": note.get("status", "PROPOSED"),
                 "rolled_back": 1 if note.get("rolled_back") else 0,
@@ -395,7 +396,12 @@ class UnifiedSQLiteVaultEngine:
                 raw = Path(ent.path).read_bytes()
                 rhash = _sha256_bytes(raw)
                 data = json.loads(raw.decode("utf-8"))
+                stem = _safe_note_key(ent.name[:-5])
                 nid = _safe_note_key(str(data["note_id"]))
+                if stem != nid:
+                    raise ValueError(f"Receipt filename/id mismatch: {ent.name} declares note_id={nid!r} (S6)")
+                if nid in out:
+                    raise ValueError(f"Duplicate receipt for note_id={nid!r}")
                 out[nid] = (rhash, data)
         return out
 
@@ -403,13 +409,25 @@ class UnifiedSQLiteVaultEngine:
     def _apply_receipt_overlay(
         note: dict[str, Any],
         receipt_info: tuple[str, dict[str, Any]] | None,
+        *,
+        note_sha256: str | None = None,
     ) -> dict[str, Any]:
         if receipt_info is None:
             return note
         _, r = receipt_info
         merged = dict(note)
-        if "file_rev" in r:
-            merged["file_rev"] = max(int(merged.get("file_rev", 1)), int(r["file_rev"]))
+        # S1 hardening: a stale receipt MUST NEVER certify a changed note revision or digest.
+        # Do NOT take max(file_rev) or copy status blindly across revisions/content edits.
+        note_rev = int(merged.get("file_rev", 1))
+        receipt_rev = r.get("file_rev")
+        rev_matches = (receipt_rev is not None and int(receipt_rev) == note_rev)
+        receipt_sha = r.get("note_sha256")
+        sha_matches = (receipt_sha is None) or (note_sha256 is not None and receipt_sha == note_sha256)
+        if not rev_matches or not sha_matches:
+            # Fail closed: stale or digest-mismatched receipt cannot confer VERIFIED status.
+            if merged.get("status") == "VERIFIED":
+                merged["status"] = "UNCONFIRMED"
+            return merged
         if "status" in r and r["status"] is not None:
             merged["status"] = r["status"]
         if "rolled_back" in r:
@@ -562,7 +580,7 @@ class UnifiedSQLiteVaultEngine:
             sha = _sha256_bytes(raw)
             parsed = _parse_note_markdown(raw, expected_id=nid)
             rinfo = receipts_map.get(nid)
-            merged = self._apply_receipt_overlay(parsed, rinfo)
+            merged = self._apply_receipt_overlay(parsed, rinfo, note_sha256=sha)
             note_rows.append(
                 self._note_to_row(merged, file_sha256=sha, file_size=st.st_size, mtime_ns=st.st_mtime_ns)
             )
@@ -701,10 +719,17 @@ class UnifiedSQLiteVaultEngine:
                     continue
                 if ent.is_symlink():
                     raise ValueError(f"Unexpected symlink receipt: {ent.path}")
-                nid = _safe_note_key(ent.name[:-5])
+                stem = _safe_note_key(ent.name[:-5])
                 with open(ent.path, "rb") as f:
-                    rhash = _sha256_bytes(f.read())
-                disk_receipt_hashes[nid] = (ent.path, rhash)
+                    raw = f.read()
+                rhash = _sha256_bytes(raw)
+                rdata = json.loads(raw.decode("utf-8"))
+                declared = _safe_note_key(str(rdata["note_id"]))
+                if stem != declared:
+                    raise ValueError(f"Receipt filename/id mismatch: {ent.name} declares note_id={declared!r} (S6)")
+                if declared in disk_receipt_hashes:
+                    raise ValueError(f"Duplicate receipt for note_id={declared!r}")
+                disk_receipt_hashes[declared] = (ent.path, rhash)
 
         # Scan disk tombstones/*.json
         disk_tombstones: dict[str, str] = {}
@@ -775,7 +800,7 @@ class UnifiedSQLiteVaultEngine:
                     rpath, rhash = disk_receipt_hashes[nid]
                     rdata = json.loads(Path(rpath).read_bytes().decode("utf-8"))
                     rinfo = (rhash, rdata)
-                merged = self._apply_receipt_overlay(parsed, rinfo)
+                merged = self._apply_receipt_overlay(parsed, rinfo, note_sha256=fsha)
                 row = self._note_to_row(merged, file_sha256=fsha, file_size=fsize, mtime_ns=fmtime)
                 conn.execute(
                     """
@@ -829,7 +854,7 @@ class UnifiedSQLiteVaultEngine:
                     rpath, rhash = disk_receipt_hashes[nid]
                     rdata = json.loads(Path(rpath).read_bytes().decode("utf-8"))
                     rinfo = (rhash, rdata)
-                merged = self._apply_receipt_overlay(parsed, rinfo)
+                merged = self._apply_receipt_overlay(parsed, rinfo, note_sha256=fsha)
                 row = self._note_to_row(merged, file_sha256=fsha, file_size=fsize, mtime_ns=fmtime)
                 cur = conn.execute(
                     """
@@ -1169,15 +1194,26 @@ class UnifiedSQLiteVaultEngine:
         cand_limit = max(limit * candidate_multiplier, 32)
         ctx_json = json.dumps(sorted(set(context)))
 
-        # Step 1 (SQLite FTS5 + pre-LIMIT tombstones + recursive subgraph expansion)
+        # Step 1 (SQLite FTS5 + pre-LIMIT tombstones + optional pre-LIMIT scope/status/validity filter)
+        ctx_set = sorted(set(context))
+        scope_filter_sql = ""
+        seed_params: list[Any] = [fts_q]
+        if filter_by_scope and "all" not in ctx_set:
+            scope_filter_sql += (
+                " AND EXISTS (SELECT 1 FROM notes nn, json_each(COALESCE(nn.applies_when, '[\"all\"]')) jw"
+                " WHERE nn.id = notes_fts.id AND (jw.value = 'all' OR jw.value IN (SELECT value FROM json_each(?))))"
+            )
+            seed_params.append(json.dumps(ctx_set))
+        seed_params.append(cand_limit)
         sub_rows = conn.execute(
-            """
+            f"""
             WITH RECURSIVE
             cand_seeds(id, bm25_score) AS (
                 SELECT notes_fts.id, bm25(notes_fts)
                 FROM notes_fts
                 WHERE notes_fts MATCH ?
                   AND NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = notes_fts.id)
+                  {scope_filter_sql}
                 ORDER BY bm25(notes_fts), notes_fts.id
                 LIMIT ?
             ),
@@ -1198,7 +1234,7 @@ class UnifiedSQLiteVaultEngine:
             FROM sub_nodes sn
             LEFT JOIN cand_seeds cs ON cs.id = sn.id
             """,
-            (fts_q, cand_limit),
+            (seed_params),
         ).fetchall()
 
         if not sub_rows:

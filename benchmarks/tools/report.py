@@ -43,12 +43,72 @@ def build_manifest(root: Path) -> dict:
     return manifest
 
 
+def build_closed_manifest(root: Path) -> dict:
+    """B3 fix: closed corpus manifest hashing EVERY draft input, rationale, annotation, and pack."""
+    drafts = root / "benchmarks/drafts"
+    manifest: dict = {
+        "schema_version": "2.0.0",
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "DRAFT_UNAPPROVED",
+        "tier1_packs": {},
+        "tier2_dirs": {},
+        "structured_packs": {},
+        "rationales": {},
+    }
+    for p in sorted(drafts.glob("*.json")):
+        if p.name.startswith("MANIFEST"):
+            continue
+        data = json.loads(p.read_text(encoding="utf-8"))
+        sha = canonical_sha256(data)
+        raw_sha = _sha256_file(p)
+        if p.name.endswith("_rationale.json"):
+            manifest["rationales"][p.name] = {"sha256": sha, "raw_sha256": raw_sha}
+        elif p.name.startswith(("tier1_", "procedural_")):
+            errs = validate_tier1(data, require_global_unique_event_ids=True)
+            manifest["tier1_packs"][p.name] = {
+                "sha256": sha,
+                "raw_sha256": raw_sha,
+                "cases": len(data),
+                "validation_errors": len(errs),
+                "provenance": "PROCEDURAL_SYNTHETIC" if p.name.startswith("procedural_") else "AUTHORED_DRAFT",
+            }
+        else:
+            manifest["structured_packs"][p.name] = {"sha256": sha, "raw_sha256": raw_sha}
+
+    for dirname, note in (
+        ("tier2_logs_v1", "dev_draft"),
+        ("tier2_logs_heldout_v1", "in_tree_unexposed_dev_split_NOT_external_heldout"),
+    ):
+        t2 = drafts / dirname
+        if not t2.is_dir():
+            continue
+        errs = validate_tier2_dir(t2)
+        inputs = {p.name: _sha256_file(p) for p in sorted((t2 / "inputs").glob("*.json"))}
+        anns = {p.name: _sha256_file(p) for p in sorted((t2 / "annotations").glob("*.json"))}
+        manifest["tier2_dirs"][dirname] = {
+            "split_label": note,
+            "logs": len(inputs),
+            "validation_errors": len(errs),
+            "input_raw_sha256": inputs,
+            "annotation_raw_sha256": anns,
+        }
+    return manifest
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main() -> int:
     root = Path(__file__).resolve().parent.parent.parent
     manifest = build_manifest(root)
     out = root / "benchmarks/drafts/MANIFEST.json"
     out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {out}")
+    closed = build_closed_manifest(root)
+    out_v2 = root / "benchmarks/drafts/MANIFEST_v2.json"
+    out_v2.write_text(json.dumps(closed, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {out} and {out_v2}")
     return 0
 
 

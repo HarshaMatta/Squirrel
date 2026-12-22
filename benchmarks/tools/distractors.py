@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -48,8 +49,9 @@ def inject_distractors(
             task_words = [w.strip("?.,:;()") for w in case["task"].split() if len(w) > 5]
             echo = f" Related archive note on {rng.choice(task_words)} review." if task_words and rng.random() < 0.3 else ""
             text = f"{base_text}{echo} [ref-{seq:03d}]"
+            opaque_dist_id = "dist_" + hashlib.sha256(f"{seed}:{seq}:{text}".encode("utf-8")).hexdigest()[:10]
             case["events"].append({
-                "id": f"{case['id']}_dist_{seq:03d}",
+                "id": opaque_dist_id,
                 "author": f"dist_agent_{seq % 3}",
                 "spheres": [sphere],
                 "text": text,

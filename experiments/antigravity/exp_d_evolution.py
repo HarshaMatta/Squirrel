@@ -75,7 +75,10 @@ def resolve_lineage(
         if n.get("valid_from_day") is not None and now_day < n["valid_from_day"]:
             dropped.add(nid)
 
-    # 2. Verified non-cyclic SUPERSEDES drops target; unverified superseder dropped if target verified
+    # 2. Simultaneous direct SUPERSEDES retirement over all non-cycle, non-dropped nodes (G5 fix).
+    # Computing retirements in a separate set prevents loop-order / node-rename dependence
+    # when c SUPERSEDES b and b SUPERSEDES a (always yields only c across all permutations!).
+    sup_dropped: set[str] = set()
     for nid, n in nodes.items():
         if nid in cycle_nodes or nid in dropped:
             continue
@@ -90,9 +93,10 @@ def resolve_lineage(
                 n_sc = set(n.get("applies_when", ["all"]))
                 t_sc = set(nodes[tgt].get("applies_when", ["all"]))
                 if "all" in n_sc or t_sc <= n_sc or (n_sc & context and t_sc & context):
-                    dropped.add(tgt)
+                    sup_dropped.add(tgt)
             elif statuses[nid] != "VERIFIED" and statuses[tgt] == "VERIFIED":
-                dropped.add(nid)
+                sup_dropped.add(nid)
+    dropped.update(sup_dropped)
 
     # 3. IMPROVES_ON: single-hop vs transitive lineage closure with anti-propagation barrier
     def ancestors(start: str) -> set[str]:
@@ -139,13 +143,24 @@ def resolve_lineage(
 
 
 def reconcile_duplicates(notes: list[dict]) -> dict:
-    """Group exact-normalized duplicates while preserving all unique author/receipt provenance."""
+    """Group exact duplicates ONLY when normalized summary, scope, branch, and evidence match (G5 fix)."""
     buckets: dict[str, dict] = {}
     for n in notes:
         norm = " ".join(n["summary"].lower().split())
-        h = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:12]
+        scope_key = tuple(sorted(n.get("applies_when", ["all"])))
+        branch_key = str(n.get("branch", ""))
+        ev_key = tuple(sorted((n.get("evidence_hashes") or {}).items()))
+        key_payload = json.dumps([norm, scope_key, branch_key, ev_key], separators=(",", ":"))
+        h = hashlib.sha256(key_payload.encode("utf-8")).hexdigest()[:12]
         if h not in buckets:
-            buckets[h] = {"canonical_id": n["id"], "merged_ids": [n["id"]], "authors": {n["author"]}, "verified": n.get("status") == "VERIFIED"}
+            buckets[h] = {
+                "canonical_id": n["id"],
+                "merged_ids": [n["id"]],
+                "authors": {n["author"]},
+                "verified": n.get("status") == "VERIFIED",
+                "applies_when": list(scope_key),
+                "branch": branch_key,
+            }
         else:
             b = buckets[h]
             b["merged_ids"].append(n["id"])

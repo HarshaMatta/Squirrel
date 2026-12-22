@@ -896,6 +896,20 @@ class ContradictionAwareHybrid(_BaseTier6Retriever):
         }
 
 
+def _project_blind_case(case: dict[str, Any]) -> dict[str, Any]:
+    """B3 fix: strip ALL labels, rationale, type, and requirements before calling predictors."""
+    allowed_note_keys = ("id", "text", "ts", "timestamp", "day", "spheres", "author", "status", "conflict_group")
+    blind_notes = [
+        {k: n[k] for k in allowed_note_keys if k in n}
+        for n in case.get("notes", [])
+    ]
+    return {
+        "id": case["id"],
+        "query": case["query"],
+        "notes": blind_notes,
+    }
+
+
 def evaluate_retriever(
     pack: dict[str, Any],
     retriever: _BaseTier6Retriever,
@@ -906,7 +920,7 @@ def evaluate_retriever(
     preds: dict[str, dict[str, Any]] = {}
     tokens_per_case: list[int] = []
     for case in pack["cases"]:
-        raw = retriever.predict_case(case, budget_tokens=budget_tokens)
+        raw = retriever.predict_case(_project_blind_case(case), budget_tokens=budget_tokens)
         preds[case["id"]] = {
             "returned": list(raw["returned"]),
             "positive": list(raw["positive"]),
