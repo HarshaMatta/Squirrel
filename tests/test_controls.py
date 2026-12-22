@@ -58,7 +58,7 @@ class Controls(unittest.TestCase):
     def test_handoff_context(self):
         data = dict(fixture_sha256="abc", handoffs={"s01": ["One.", "Two."], "s02": []})
         full = ingest_handoffs(data, self.cases, "abc", 400)
-        self.assertEqual(full["s01"]["tokens"], 5)
+        self.assertEqual(full["s01"]["tokens"], 7)
         self.assertEqual(full["s02"]["tokens"], 0)
         self.assertFalse(ingest_handoffs(data, self.cases, "abc", 4)["s01"]["fits"])
         for bad in [dict(data, fixture_sha256="x"), dict(data, handoffs={}),

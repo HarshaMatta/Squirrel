@@ -51,3 +51,10 @@ class Baselines(unittest.TestCase):
         self.assertEqual(arm.retrieve("fix fix", "b", ()).ids, ("a", "b"))
         self.assertEqual(arm.retrieve("unseen", "b", ()), Result())
         self.assertEqual(arm.retrieve("!!!", "b", ()), Result())
+
+    def test_long_tokens_and_numbers(self):
+        self.assertEqual(count("x" * 1600), 320)
+        self.assertEqual(count("1234567"), 3)
+        self.assertEqual(count("abc_DEF-7"), 5)
+        huge = [note("a", "x" * 1600), note("b", "y" * 1600)]
+        self.assertEqual(pack(huge, 400).ids, ("a",))

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from memengine.baselines import REGISTRY, TOKENIZER
+from memengine.baselines import REGISTRY, SERIALIZER, TOKENIZER
 from .controls import measure, verify_measurement
 from .runner import FIXTURES, code_digest, decode, revision, strings, validate
 
@@ -68,7 +68,7 @@ def engineering_cases(original, noise, seed):
 
 def regressions(previous, current):
     """Paired retrieval losses, distinct from end-to-end silent regressions."""
-    keys = ("fixture_sha256", "config_sha256", "tokenizer", "event_ids")
+    keys = ("fixture_sha256", "config_sha256", "tokenizer", "serializer", "event_ids")
     if any(previous["manifest"][k] != current["manifest"][k] for k in keys):
         raise ValueError("incomparable runs")
 
@@ -114,7 +114,7 @@ def sweep(config, output, *, previous=None, command=None, fixture=FIXTURES):
     manifest = dict(version=2, approved=False, config=config, config_sha256=digest(config),
                     fixture_canonical_sha256=digest(original), event_ids="position-v1",
                     code_sha256=code_digest(), fixture_sha256=hashlib.sha256(raw).hexdigest(),
-                    tokenizer=TOKENIZER, python=platform.python_version(), command=command,
+                    tokenizer=TOKENIZER, serializer=SERIALIZER, python=platform.python_version(), command=command,
                     commit=commit, dirty=dirty, channel="pull", models=[])
     if previous is not None:
         manifest["previous_sha256"] = digest(previous)

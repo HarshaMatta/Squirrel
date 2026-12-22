@@ -8,12 +8,23 @@ from typing import Protocol
 
 from .interface import Event, MemoryBackend, NoMem, Result
 
-TOKENIZER = "unicode-word-punctuation-v1"
-TOKEN = re.compile(r"\w+|[^\w\s]")
+TOKENIZER = "squirel_offline_tok_v1"
+SERIALIZER = "event-json-array-v1"
+TOKEN = re.compile(r"[A-Za-z]+|[0-9]+|[^A-Za-z0-9\s]")
 
 
 def count(text: str) -> int:
-    return len(TOKEN.findall(text))
+    """Offline proxy shared with research. Long words and numbers cost multiple units."""
+    units = 0
+    for match in TOKEN.finditer(text):
+        size = match.end() - match.start()
+        if match[0].isdigit():
+            units += (size + 2) // 3
+        elif size > 6:
+            units += (size + 4) // 5
+        else:
+            units += 1
+    return units
 
 
 def serialize(event: Event) -> str:
