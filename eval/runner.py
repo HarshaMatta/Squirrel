@@ -57,6 +57,8 @@ def validate(cases):
 
 def rate(hits, n):
     # Two-sided 95% Wilson score interval, descriptive for synthetic smoke cases.
+    if type(n) is not int or type(hits) is not int or not 0 <= hits <= n or n == 0:
+        raise ValueError("invalid counts")
     z = 1.959964
     p = hits / n
     d = 1 + z*z/n
@@ -66,6 +68,7 @@ def rate(hits, n):
 
 
 def evaluate(cases, backend, budget=400):
+    """Legacy instance API for test doubles. Experiments use eval.controls.measure."""
     validate(cases)
     if type(budget) is not int or budget < 0:
         raise ValueError("invalid budget")
@@ -77,19 +80,22 @@ def evaluate(cases, backend, budget=400):
         start = time.perf_counter_ns()
         r = backend.retrieve(c["task"], c["requester"], tuple(c["spheres"]), budget, "pull")
         ms = (time.perf_counter_ns() - start) / 1e6
-        if not isinstance(r, Result) or type(r.ids) is not tuple or not strings(list(r.ids)):
-            raise ValueError("invalid result shape")
-        ids = set(r.ids)
-        if len(ids) != len(r.ids) or not ids <= {e["id"] for e in c["events"]}:
-            raise ValueError("invalid retrieved ids")
-        if type(r.tokens) is not int or not 0 <= r.tokens <= budget or bool(ids) != bool(r.tokens):
-            raise ValueError("invalid token accounting")
-        gold = set(c["acceptable"])
-        hit = bool(ids & gold) if gold else not ids
-        observations.append(dict(id=c["id"], kind=c["kind"], returned=list(r.ids), hit=hit,
-                                 extra=len(ids-gold), tokens=r.tokens, ms=ms))
-
+        observations.append(observe(c, r, budget, ms))
     return summarize(observations)
+
+
+def observe(c, r, budget, ms):
+    if not isinstance(r, Result) or type(r.ids) is not tuple or not strings(list(r.ids)):
+        raise ValueError("invalid result shape")
+    ids = set(r.ids)
+    if len(ids) != len(r.ids) or not ids <= {e["id"] for e in c["events"]}:
+        raise ValueError("invalid retrieved ids")
+    if type(r.tokens) is not int or not 0 <= r.tokens <= budget or bool(ids) != bool(r.tokens):
+        raise ValueError("invalid token accounting")
+    gold = set(c["acceptable"])
+    hit = bool(ids & gold) if gold else not ids
+    return dict(id=c["id"], kind=c["kind"], returned=list(r.ids), hit=hit,
+                             extra=len(ids-gold), tokens=r.tokens, ms=ms)
 
 
 def summarize(observations):
