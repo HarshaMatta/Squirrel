@@ -6,7 +6,7 @@
 
 The original draft IDs encoded the class in all 100 Tier 1 cases. The build masks backend IDs and the reviewer supplied opaque replacements. All 100 replacements preserved the original content, order and target membership. Human review of the labels remains necessary.
 
-Build code was measured on clean `build/harness` at `b039795683759f30afdade17f8e8789cda81e906`. Review branch `review/fixtures` was checked separately at `f7a04d4`. The current documentation follows those runs. All phases remain provisional. The shift was an active implementation session, with no claim of all-night monitoring.
+Build code was measured on clean `build/harness` at `4157155d77cb116a77b5d34a17412651b5e751d6`. Review branch `review/fixtures` was checked separately at `f7a04d4`. The current documentation follows those runs. All phases remain provisional. The shift was an active implementation session, with no claim of all-night monitoring.
 
 ## 2. Work delivered
 
@@ -58,6 +58,9 @@ cb4b335 Support opt-in SQLite FTS5 inspection with literal terms and drift check
 476c573 Distinguish ranking misses from truncation and exercise interleaved distractors
 f88b77c Validate composite packs and score explicit ordered, negative and partial evidence
 b039795 Share budget validation across the public typed retrieval boundary
+05992e9 Hand off shift 01 with verified evidence, limitations and phase decisions
+0e9944d Measure full synthetic vault reads and recovery after disposable index corruption
+4157155 Reuse verified graphs in opt-in sessions with file and revision drift checks
 ```
 
 ## 4. Tests and reproduction
@@ -66,8 +69,8 @@ b039795 Share budget validation across the public typed retrieval boundary
 |---|---|
 | Original extraction, Python 3.14.5 | 9/9 passed in each copy |
 | First scoreboard revision | 20/20 passed |
-| Final build | 85/85 on each of 3.11.18, 3.12.12 and 3.14.5 |
-| Clean ZIP produced by git archive, no Git metadata | 85/85 on 3.12.12, identical code hash and null Git fields |
+| Final build | 87/87 on each of 3.11.18, 3.12.12 and 3.14.5 |
+| Clean ZIP produced by git archive, no Git metadata | 87/87 on 3.12.12, identical code hash and null Git fields |
 | Independent branch | 36/36 initial tests including defect reproductions, then 51/51 at 11fcf17 and 63/63 at f7a04d4 on 3.12.12 |
 | Developer checks | make check, compilation, git diff --check, isolated archive read/write and CLI help passed |
 | Optional tools | Ruff and Pyright configured. Executables unavailable locally, checks unrun |
@@ -81,16 +84,17 @@ python3.12 -m unittest
 make check PYTHON=python3.12
 python3 -m eval.runner --backend no_mem --tier 1 --mode fast
 python3.12 -m eval.handoff
-PYTHONHASHSEED=1 python3.12 -m eval.sweep experiments/engineering.json results/final/tail
-PYTHONHASHSEED=1 python3.12 -m eval.sweep experiments/mixed.json results/final/mixed
-PYTHONHASHSEED=2 python3.12 -m eval.sweep experiments/mixed.json results/final/replay --previous results/final/mixed/report.json
-PYTHONHASHSEED=1 python3.12 -m eval.ablation results/final/graph
-PYTHONHASHSEED=2 python3.12 -m eval.ablation results/final/g2
+PYTHONHASHSEED=1 python3.12 -m eval.sweep experiments/engineering.json results/verified/tail
+PYTHONHASHSEED=1 python3.12 -m eval.sweep experiments/mixed.json results/verified/mixed
+PYTHONHASHSEED=2 python3.12 -m eval.sweep experiments/mixed.json results/verified/replay --previous results/verified/mixed/report.json
+PYTHONHASHSEED=1 python3.12 -m eval.ablation results/verified/graph
+PYTHONHASHSEED=2 python3.12 -m eval.ablation results/verified/g2
 python3.12 -m eval.preflight ../Squirel-review/benchmarks/drafts
 python3.12 -m eval.composite ../Squirel-review/benchmarks/drafts/tier6_composite_v1.json
 (cd ../Squirel-review && python3.12 -B -m unittest)
-make bundle OUT=results/final
-python3.12 -I results/final/squirel.pyz --help
+python3.12 -m tools.profile_vault --size 10000 --repeats 20 --fts
+make bundle OUT=results/verified
+python3.12 -I results/verified/squirel.pyz --help
 ```
 
 The original CLI added exactly one line. Previous bytes were preserved, both classes were present and no models were recorded. This is the actual example row, formatted for readability. The executable path reflects the macOS Python launcher.
@@ -98,8 +102,8 @@ The original CLI added exactly one line. Previous bytes were preserved, both cla
 ```json
 {
   "version": 2,
-  "utc": "2026-12-22T05:21:28.276068+00:00",
-  "commit": "b039795683759f30afdade17f8e8789cda81e906",
+  "utc": "2026-12-22T05:26:05.145549+00:00",
+  "commit": "4157155d77cb116a77b5d34a17412651b5e751d6",
   "dirty": false,
   "python": "3.14.5",
   "models": [],
@@ -122,7 +126,7 @@ The original CLI added exactly one line. Previous bytes were preserved, both cla
     "--mode",
     "fast"
   ],
-  "code_sha256": "a45b8c0e828983d4cdbb874b48c9f1f80f4bf138b41379dcc4a8fcd1977472b0",
+  "code_sha256": "6600e0e41b55146322684c1f6c2d0bbaec47d8aba63a585f751c66d88fd68fc1",
   "share_recall": {
     "hits": 0,
     "n": 1,
@@ -141,7 +145,7 @@ The original CLI added exactly one line. Previous bytes were preserved, both cla
       1
     ]
   },
-  "p95_ms": 0.001333,
+  "p95_ms": 0.00175,
   "tokens_per_hit": null,
   "observations": [
     {
@@ -151,7 +155,7 @@ The original CLI added exactly one line. Previous bytes were preserved, both cla
       "hit": false,
       "extra": 0,
       "tokens": 0,
-      "ms": 0.001333
+      "ms": 0.00175
     },
     {
       "id": "s02",
@@ -194,9 +198,15 @@ The 60 graph rows cover ten strategies, two channels and three thresholds over s
 
 All 60 non-timing rows matched on replay. The graph only contains a subset of relations. Disabling a relation absent from the graph supplies no evidence of its value. Expansion remains off by default. Graph timings include vault reads. Baseline P95 covers retrieve only, with writes recorded separately. A two-observation P95 is the larger sample. The earlier 360-search cProfile exercise identified note and receipt reads as the major cost. The reviewer’s standalone SQLite timings cannot be used as vault latency.
 
+### End-to-end local profile
+
+The initial 0e9944d run measured full pull P95 at 58.5 ms on 1,000 notes and 677.5 ms on 10,000. On 4157155, using 10,000 synthetic independent notes, one matching term and one synthetic receipt per note, a fresh session took 804.4 ms to initialize and search. Across 20 repetitions warm pull P95 was 91.8 ms and warm push P95 was 90.2 ms. Repeated uncached pull P95 was 803.3 ms during the second run. Other local checks ran concurrently for part of that run. These are in-process diagnostics on this machine, with file system caches uncontrolled. No cold-process or representative workload claim follows. The one-shot CLI does not reuse sessions.
+
+FTS5 inspection including the full drift check took 346.6 ms at P95 compared with 360.1 ms for literal lookup. Rebuild took 352.0 ms. A deliberately corrupted temporary database was rejected and reconstruction restored the expected result. The profile bypasses per-insert graph validation to construct independent files and does not measure write throughput. See local results/final/session10000.json. A separate deterministic seed-42 check also passed 1,000 randomized order and applicability trials on a 12-version chain.
+
 The handoff demo returned no proposed note, then the original to a second simulated author, the improvement for v3, the original for v2 and unknown version, and no card on the unrelated push. It exercises separate processes with synthetic codec checks. No real legacy importer, human agent trial, private log, semantic retention test or end-to-end answer was evaluated.
 
-Local raw results are ignored by Git under `results/final/`. The [progress log](PROGRESS.md) identifies the earlier runs. The synthetic checks are reproducible from source without those files.
+Local raw results are ignored by Git under `results/verified/`. The [progress log](PROGRESS.md) identifies the earlier runs. The synthetic checks are reproducible from source without those files.
 
 ## 6. Defects, fixes and unresolved differences
 
@@ -217,7 +227,7 @@ Use the starter schema unchanged and keep richer experimental rows separate from
 - The compatibility evaluator accepts a shared instance and trusts token counts. Only the stricter comparison path is suitable for new nonempty controls. In-process Python is not a security sandbox.
 - The schema checker is deliberately limited to the bundled keywords. Resume digests detect accidental drift, not malicious edits. One writer should own an experiment output directory.
 - The vault assumes trusted local filesystem ownership. Permissions are not encryption. Screening is heuristic. The status command relies on accurate revision and evidence inputs. There is no signed verification, automatic evidence discovery, synchronization or access-control service.
-- Literal and FTS5 inspection validate against the full note set. Production retrieval still scans Markdown. Large-vault latency and memory require profiling before selecting a cache or index policy.
+- Literal and FTS5 inspection validate against the full note set. One-shot retrieval still scans Markdown. The optional session checks local file metadata, retains notes in memory and assumes immutable records on a trusted filesystem. It is not a snapshot isolation or access-control mechanism.
 - Speaker-log extraction uses lexical cues and can miss negation or scope. Pinned unit counts differ from model tokenization. The generic paired scorer consumes normalized outcomes, without running an external benchmark or independently verifying its provenance.
 
 ## 9. Integration order
@@ -237,7 +247,7 @@ Use the starter schema unchanged and keep richer experimental rows separate from
 5. Reconcile independent evaluator results on identical serialized payloads.
 6. Compare synthetic resolution extraction with human annotations on conditions and failed attempts.
 7. Specify trusted receipt producers and evidence expiry before a real handoff.
-8. Profile end-to-end search on a large private synthetic vault with stale and corrupted indexes.
+8. Compare cold and warm retrieval under concurrent mutation and measure peak memory on branching synthetic graphs.
 9. Compare a licensed, locally approved hybrid control against lexical and graph arms under identical caps.
 10. Verify one external domain’s license, evaluator and execution requirements before attempting a pilot.
 
