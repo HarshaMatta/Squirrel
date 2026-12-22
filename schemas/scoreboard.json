@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Squirel NoMem smoke scoreboard v2",
+  "$defs": {
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hits",
+        "n",
+        "rate",
+        "wilson95"
+      ],
+      "properties": {
+        "hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wilson95": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "returned",
+        "hit",
+        "extra",
+        "tokens",
+        "ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^(share|isolate)$"
+        },
+        "returned": {
+          "const": []
+        },
+        "hit": {
+          "type": "boolean"
+        },
+        "extra": {
+          "const": 0
+        },
+        "tokens": {
+          "const": 0
+        },
+        "ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "models",
+    "backend",
+    "tier",
+    "mode",
+    "split",
+    "approved",
+    "budget",
+    "channel",
+    "tokens_per_hit",
+    "utc",
+    "commit",
+    "dirty",
+    "python",
+    "command",
+    "fixture_sha256",
+    "code_sha256",
+    "share_recall",
+    "boundary_preservation",
+    "p95_ms",
+    "observations"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "models": {
+      "const": []
+    },
+    "backend": {
+      "const": "no_mem"
+    },
+    "tier": {
+      "const": 1
+    },
+    "mode": {
+      "const": "fast"
+    },
+    "split": {
+      "const": "smoke"
+    },
+    "approved": {
+      "const": false
+    },
+    "budget": {
+      "const": 400
+    },
+    "channel": {
+      "const": "pull"
+    },
+    "tokens_per_hit": {
+      "const": null
+    },
+    "utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT.*\\+00:00$"
+    },
+    "commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "dirty": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "python": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+"
+    },
+    "command": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "fixture_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "code_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "share_recall": {
+      "$ref": "#/$defs/score"
+    },
+    "boundary_preservation": {
+      "$ref": "#/$defs/score"
+    },
+    "p95_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "minItems": 2
+    }
+  }
+}
