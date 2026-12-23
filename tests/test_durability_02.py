@@ -43,7 +43,17 @@ def spec_active_lfp(notes: dict[str, Note], states: dict[str, str], conditions: 
                 deps_ok.add(k)
                 changed = True
 
-    usable = {k for k in deps_ok if set(notes[k].conditions) <= conditions}
+    usable: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for k, n in notes.items():
+            if k in usable or k not in deps_ok:
+                continue
+            reqs = {e.target for e in n.edges if e.relation == "DEPENDS_ON"}
+            if set(n.conditions) <= conditions and reqs <= usable:
+                usable.add(k)
+                changed = True
     replaced: set[str] = set()
     changed = True
     while changed:

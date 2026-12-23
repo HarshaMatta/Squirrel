@@ -70,12 +70,12 @@ class TestContractEnforcement03(unittest.TestCase):
         self._add_verified(
             Note("n4", "Fix", "alice", "a", "alpha rule", "alpha guidance", ("s",), edges=(Edge("DEPENDS_ON", "n0"),))
         )
-        # Without c1,c3: n0 is out of scope -> n4 MUST be withheld rather than delivered without n0.
+        # Without c1,c3: n0 is out of scope -> n4 is excluded in Layer 1 (valid_usable)
+        # and NEVER delivered without its prerequisite n0 (Case 882 / G3).
         res_empty = search(self.vault, "alpha", "rev1", conditions=(), budget=400, channel="pull")
         self.assertEqual(res_empty["cards"], [])
         self.assertEqual(res_empty["deps_omitted"], {})
-        self.assertIn("n4", res_empty["incomplete_bundles"])
-        self.assertEqual(res_empty["skipped"]["n4"], "missing active dependency")
+        self.assertIn("n4", res_empty["inactive"])
         # With c1,c3: BOTH n0 and n4 are delivered atomically.
         res_scoped = search(self.vault, "alpha", "rev1", conditions=("c1", "c3"), budget=400, channel="pull")
         self.assertEqual(sorted(c["id"] for c in res_scoped["cards"]), ["n0", "n4"])
@@ -157,6 +157,52 @@ class TestContractEnforcement03(unittest.TestCase):
             self._cli("pull", "alpha", "--revision", "rev1", "--hops", "1", "--width", "4").stdout
         )
         self.assertEqual(len(w3["hops"]), 4)
+
+    def test_case_574_preserves_valid_prereq_and_delivers_conflict_bundle(self):
+        """Case 574: IMPROVES_ON preference must NOT invalidate an otherwise valid prerequisite."""
+        self._add_verified(Note("n0", "Fact", "alice", "a", "note n0 gamma", "guidance for gamma task rule zeroonly", ("s",)))
+        self._add_verified(
+            Note("n1", "Fix", "alice", "a", "note n1 alpha", "guidance for alpha task rule 1", ("s",),
+                 edges=(Edge("DEPENDS_ON", "n0"),))
+        )
+        self._add_verified(
+            Note("n3", "Fix", "alice", "a", "note n3 gamma", "guidance for gamma task rule 3", ("s",),
+                 conditions=("c3",), edges=(Edge("IMPROVES_ON", "n0"), Edge("CONTRADICTS", "n1")))
+        )
+        full = search(self.vault, "guidance alpha", "rev1", conditions=("c1", "c3"), budget=400, channel="pull")
+        cards_by_id = {c["id"]: c for c in full["cards"]}
+        self.assertEqual(sorted(cards_by_id), ["n0", "n1", "n3"])
+        self.assertTrue(cards_by_id["n1"]["conflict"])
+        self.assertTrue(cards_by_id["n3"]["conflict"])
+        self.assertFalse(cards_by_id["n0"]["conflict"])
+        self.assertEqual(full["deps_omitted"], {})
+        self.assertEqual(full["tokens"], count(full["context"]))
+        # Tight budget withholds the entire conflict+prerequisite bundle atomically.
+        tight = search(self.vault, "guidance alpha", "rev1", conditions=("c1", "c3"), budget=full["tokens"] - 1, channel="pull")
+        self.assertEqual(tight["cards"], [])
+        # Standalone query matching ONLY replaced n0 does not recommend n0 alone.
+        pref = search(self.vault, "zeroonly", "rev1", conditions=("c1", "c3"), budget=400, channel="pull")
+        self.assertEqual(pref["cards"], [])
+
+    def test_case_882_excludes_out_of_scope_prereq_and_dependent_returns_improvement(self):
+        """Case 882: out-of-scope n0 excludes dependent n1; independently valid n2 is returned."""
+        self._add_verified(
+            Note("n0", "Fact", "alice", "a", "note n0 gamma", "guidance for gamma task rule 0", ("s",),
+                 conditions=("c3",))
+        )
+        self._add_verified(
+            Note("n1", "Fix", "alice", "a", "note n1 gamma", "guidance for gamma task rule 1", ("s",),
+                 edges=(Edge("DEPENDS_ON", "n0"),))
+        )
+        self._add_verified(
+            Note("n2", "Fix", "alice", "a", "note n2 beta", "guidance for beta task rule 2", ("s",),
+                 conditions=("c1",), edges=(Edge("IMPROVES_ON", "n0"), Edge("CONTRADICTS", "n1")))
+        )
+        res = search(self.vault, "guidance alpha", "rev1", conditions=("c1",), budget=120, channel="pull")
+        self.assertEqual([c["id"] for c in res["cards"]], ["n2"])
+        self.assertFalse(res["cards"][0]["conflict"])
+        self.assertEqual(res["deps_omitted"], {})
+        self.assertEqual(res["tokens"], count(res["context"]))
 
 
 if __name__ == "__main__":

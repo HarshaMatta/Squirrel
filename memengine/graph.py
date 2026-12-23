@@ -88,12 +88,15 @@ class Graph:
                         if relation not in disabled and neighbor in allowed and neighbor not in distances}
         return distances
 
-    def active(self, states: dict[str, str], conditions: set[str]) -> set[str]:
-        """G2 owner decision: separate permanent SUPERSEDES retirement from conditional IMPROVES_ON preference.
+    def evaluate(self, states: dict[str, str], conditions: set[str]) -> tuple[set[str], set[str]]:
+        """Separate knowledge validity from retrieval preference (G2 / Cases 574 & 882).
 
-        When an IMPROVES_ON upgrade becomes unusable (e.g., its DEPENDS_ON prerequisite
-        was retired by SUPERSEDES), independently re-evaluate and preserve its valid
-        predecessor. Explicitly superseded/revoked/unverified knowledge stays unavailable.
+        Returns (valid_usable, preferred):
+        - valid_usable: VERIFIED, in scope, not permanently retired by SUPERSEDES,
+          and all transitive DEPENDS_ON prerequisites are also in valid_usable.
+          IMPROVES_ON never invalidates a prerequisite.
+        - preferred: valid_usable minus nodes suppressed by a usable (or deps-intact
+          replaced) IMPROVES_ON descendant.
         """
         # 1. Permanent retirement via verified SUPERSEDES (simultaneous over verified nodes).
         #    Note: condition scope equality is enforced in Graph.__init__ for SUPERSEDES.
@@ -103,32 +106,47 @@ class Graph:
                    for child in self.supersedes_by[key]):
                 permanently_retired.add(key)
 
-        # 2. Usable nodes: verified, in scope, NOT permanently retired, all prerequisites usable.
-        usable = set()
+        # 2. Knowledge validity:
+        #    - deps_ok: verified, unretired, verified/unretired deps (used for G2 IMPROVES_ON chain).
+        #    - valid_usable: verified, unretired, in scope, all prerequisites in valid_usable.
+        #      Out-of-scope prerequisites exclude dependents (Case 882).
+        valid_usable = set()
         deps_ok = set()
         for key in self.order:
             if states[key] == "VERIFIED" and self.requires[key] <= deps_ok and key not in permanently_retired:
                 deps_ok.add(key)
-                if set(self.notes[key].conditions) <= conditions:
-                    usable.add(key)
+                if (set(self.notes[key].conditions) <= conditions
+                        and self.requires[key] <= valid_usable):
+                    valid_usable.add(key)
 
-        # 3. Replacement preference via IMPROVES_ON ONLY from usable (or verified deps-intact replaced) children.
-        #    An upgrade whose dependency was retired is NOT in deps_ok/usable, so it cannot kill its base!
+        # 3. Retrieval preference via IMPROVES_ON ONLY from usable (or verified deps-intact replaced) children.
+        #    An upgrade whose dependency was retired is NOT in deps_ok/valid_usable, so it cannot kill its base!
         replaced = set()
         for key in reversed(self.order):
-            if any(child in usable or (child in replaced and child in deps_ok)
+            if any(child in valid_usable or (child in replaced and child in deps_ok)
                    for child in self.improves_by[key]):
                 replaced.add(key)
 
-        return usable - replaced
+        return valid_usable, valid_usable - replaced
 
-    def mandatory_bundle(self, key: str, active: set[str]) -> list[str]:
-        """G3 owner decision: atomic closure of active DEPENDS_ON prerequisites and CONTRADICTS groups."""
+    def active(self, states: dict[str, str], conditions: set[str]) -> set[str]:
+        """Preferred active recommendations (wrapper over evaluate())."""
+        _, preferred = self.evaluate(states, conditions)
+        return preferred
+
+    def mandatory_bundle(self, key: str, active: set[str], *,
+                         valid: set[str] | None = None) -> list[str]:
+        """G3 owner decision: atomic closure of valid DEPENDS_ON prerequisites and active CONTRADICTS groups.
+
+        Separates deliverability from preference: a preferred note whose valid in-scope
+        prerequisite was suppressed (not retired) by IMPROVES_ON still carries that prerequisite.
+        """
+        dep_pool = active if valid is None else valid
         bundle = {key}
         queue = [key]
         while queue:
             cur = queue.pop()
-            neighbors = (self.conflicts[cur] | self.requires[cur]) & active
+            neighbors = (self.conflicts[cur] & active) | (self.requires[cur] & dep_pool)
             new = neighbors - bundle
             queue.extend(new)
             bundle.update(new)

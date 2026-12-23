@@ -77,9 +77,9 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         graph = Graph(vault.notes())
         states = vault.statuses(revision, notes=graph.notes)
         words = None
-    active = graph.active(states, cond_set)
+    valid_usable, preferred = graph.evaluate(states, cond_set)
     scores = {}
-    for key in sorted(active):
+    for key in sorted(preferred):
         note = graph.notes[key]
         matches = query & (words[key] if words is not None else set(terms(note.summary + " " + note.body)))
         score = len(matches) / max(1, len(query))
@@ -88,9 +88,9 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         scores[key] = score
     seeds = {key for key, score in scores.items() if score > 0 and score >= threshold}
     distances = graph.traverse(seeds, hops, disabled, limit, width=width,
-                               scores=scores, allowed=active)
+                               scores=scores, allowed=preferred)
     ranks = {key: max(scores[key], 0.5 ** depth * threshold)
-             for key, depth in distances.items() if key in active}
+             for key, depth in distances.items() if key in preferred}
     # A graph neighbor cannot override the relevance gate on push.
     ranked = sorted(ranks, key=lambda k: (-ranks[k], k))
     cards, context, skipped = [], "", {}
@@ -105,19 +105,22 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         if channel == "push" and key not in seeds:
             skipped[key] = "below threshold"
             continue
-        # G3 owner decision: mandatory DEPENDS_ON prerequisites AND CONTRADICTS companions
-        # travel atomically in one bundle. If any transitive prerequisite is outside `active`
-        # (out-of-scope or replaced) OR the full serialized bundle exceeds card cap / token
-        # budget (B6), withhold the entire dependent recommendation.
-        group = graph.mandatory_bundle(key, active)
-        conflict_only = graph.conflict_group(key, active)
+        # G3 owner decision (separating validity, preference, and deliverability):
+        # - DEPENDS_ON prerequisites resolve over `valid_usable` (IMPROVES_ON preference
+        #   does NOT invalidate an otherwise valid prerequisite — Case 574).
+        # - CONTRADICTS companions resolve over `preferred` (out-of-scope prerequisites
+        #   and their dependents are excluded — Case 882).
+        # - If any transitive prerequisite is outside `valid_usable` OR the full serialized
+        #   bundle exceeds card cap / token budget (B6), withhold the entire bundle.
+        group = graph.mandatory_bundle(key, preferred, valid=valid_usable)
+        conflict_only = graph.conflict_group(key, preferred)
         missing_prereqs = set()
         stack = list(group)
         seen_closure = set(group)
         while stack:
             cur = stack.pop()
             for req in graph.requires[cur]:
-                if req not in active:
+                if req not in valid_usable:
                     missing_prereqs.add(req)
                 elif req not in seen_closure:
                     seen_closure.add(req)
@@ -135,7 +138,7 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
         for member in missing:
             note = graph.notes[member]
             card = dict(id=member, summary=note.summary, conditions=list(note.conditions),
-                        status="VERIFIED", conflict=len(conflict_only) > 1 or len(graph.conflicts[member] & active) > 0)
+                        status="VERIFIED", conflict=bool(graph.conflicts[member] & preferred))
             if channel == "pull":
                 card["body"] = note.body
             batch.append(card)
@@ -154,10 +157,11 @@ def search(vault: Vault | SearchSession, task: str, revision: str, *, conditions
     deps_omitted = {
         cid: sorted(graph.requires[cid] - returned_ids)
         for cid in sorted(returned_ids)
+        for _ in (0,)
         if graph.requires[cid] - returned_ids
     }
     return dict(cards=cards, context=context, tokens=count(context), channel=channel,
                 threshold=threshold, scores=scores, hops=distances, skipped=skipped,
                 oversize_conflicts=oversize_conflicts, incomplete_bundles=incomplete_bundles,
                 deps_omitted=deps_omitted,
-                inactive=sorted(set(states) - active))
+                inactive=sorted(set(states) - preferred))
