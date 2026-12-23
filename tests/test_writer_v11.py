@@ -92,3 +92,56 @@ class IndependentWriterTests(unittest.TestCase):
         turns = history("Set trim to matte.", "Trim passed.")
         turns[1].update(role="tool", evidence={"command":"echo ok", "exit_code":1})
         self.assertFalse(analyze(turns)[0].admitted)
+
+
+class PublicationTests(unittest.TestCase):
+    def test_source_and_trust(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from memengine.vault import Vault
+        from memengine.writer import ingest
+        from memengine.retrieval import search
+        turns = history("Set the lattice to oak; use linen for sails.",
+                        "Lattice passed.", "Sails passed.")
+        turns[-1].update(role="tool", evidence={"command":"simulated", "exit_code":0})
+        with TemporaryDirectory() as root:
+            vault = Vault(Path(root))
+            plan = ingest(vault, turns, "conversation")
+            self.assertEqual(len(plan["pending"]), 2)
+            self.assertFalse(vault.notes())
+            ingest(vault, turns, "conversation", apply=True)
+            self.assertFalse(ingest(vault, turns, "conversation", apply=True)["pending"])
+            self.assertEqual(set(vault.statuses("rev").values()), {"PROPOSED"})
+            self.assertFalse(search(vault, "sails", "rev")["cards"])
+            note = vault.read(plan["pending"][1])
+            src, support = map(json.loads, note.sources)
+            self.assertEqual(turns[0]["text"][src["start"]:src["end"]].strip(), note.body)
+            self.assertEqual(support["command"], "simulated")
+            self.assertEqual(support["turn"], turns[2]["turn"])
+            self.assertFalse(list((vault.root / "receipts").glob("*.json")))
+            vault.receipt(note.id, "rev", "reviewed", 0, expected_digest=note.digest())
+            self.assertEqual(len(search(vault, "sails", "rev")["cards"]), 1)
+            self.assertFalse(search(vault, "sails", "other")["cards"])
+
+    def test_input_isolation(self):
+        row = history("Set the shutter to fast.")[0]
+        for key in ("answer", "expected", "verified", "topic"):
+            with self.assertRaises(ValueError):
+                analyze([{**row, key: True}])
+        with self.assertRaises(ValueError):
+            analyze([row, row])
+
+    def test_explicit_supersession(self):
+        a, b = analyze(history("Use cork.", "It worked.", "Rubber replaces cork.", "Rubber passed."))
+        self.assertEqual(b.supersedes, a.origin)
+        self.assertTrue(a.invalidations)
+        self.assertTrue(b.admitted)
+        self.assertFalse(b.note().edges)
+
+    def test_late_scope_cannot_retire_unconditional(self):
+        a, b = analyze(history("Use cork.", "It worked.", "Correction: use rubber.",
+                               "Only for outdoors.", "Rubber passed."))
+        self.assertTrue(a.admitted)
+        self.assertFalse(b.admitted)
+        self.assertIsNone(b.supersedes)

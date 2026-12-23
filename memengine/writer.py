@@ -152,14 +152,18 @@ def analyze(turns, conversation="local"):
         leading = _LEADING.match(body)
         if leading and _ACTION.search(leading[3]):
             body = leading[3]
+        else:
+            leading = None
         condition = _CONDITION.search(body)
-        action = bool(_ACTION.search(body)) and ref.role != "tool"
+        replacement = re.search(r"\b(?:replaces|supersedes|instead of) (.+)", body)
+        action = bool(_ACTION.search(body) or replacement) and ref.role != "tool"
         if action:
             prior = None
             uncertain = False
-            if correction:
-                target = associate(rows, body)
-                if target is None and len(active := [i for i,c in enumerate(rows) if not c.invalidations]) == 1:
+            if correction or replacement:
+                target = associate(rows, replacement[1] if replacement else body)
+                active = [i for i, c in enumerate(rows) if not c.invalidations]
+                if target is None and correction and not replacement and len(active) == 1:
                     target = active[0]
                 if target is None:
                     uncertain = True
@@ -167,7 +171,10 @@ def analyze(turns, conversation="local"):
                 else:
                     old = rows[target]
                     prior = old.origin
-                    rows[target] = replace(old, invalidations=old.invalidations + (ref,))
+                    if not condition and not leading and old.scope:
+                        uncertain = True
+                    if not condition and not leading and not old.scope:
+                        rows[target] = replace(old, invalidations=old.invalidations + (ref,))
             polarity = "negative" if _NEGATIVE.search(body) else "positive"
             rows.append(Proposal(original, ref, polarity,
                                  scope=(leading[2],) if leading else (),
@@ -198,6 +205,19 @@ def analyze(turns, conversation="local"):
         elif ref.role != "user" and (ref.exit_code == 0 or _PASS.search(body)):
             claim = replace(claim, evidence=claim.evidence + (ref,), needs_check=False)
         rows[index] = claim
+    # A delayed restriction on a correction cannot retire a broader predecessor.
+    positions = {c.origin: i for i, c in enumerate(rows)}
+    for claim in rows:
+        if claim.supersedes is None:
+            continue
+        pos = positions[claim.supersedes]
+        prior = rows[pos]
+        if claim.scope != prior.scope or claim.exclusions or prior.exclusions:
+            rows[pos] = replace(prior, invalidations=tuple(
+                r for r in prior.invalidations if r != claim.origin))
+            rows[positions[claim.origin]] = replace(claim, supersedes=None, uncertain=True)
+        elif claim.origin not in prior.invalidations:
+            rows[pos] = replace(prior, invalidations=prior.invalidations + (claim.origin,))
     return rows
 
 
