@@ -1,0 +1,242 @@
+{
+  "none": [
+    {
+      "query": "labels",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "no memory",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166e9",
+      "passed": false
+    },
+    {
+      "query": "labels",
+      "conditions": [],
+      "context": "",
+      "reason": "no memory",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "web"
+      ],
+      "context": "",
+      "reason": "no memory",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "no memory",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "badges",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "no memory",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166e9",
+      "passed": false
+    }
+  ],
+  "pull": [
+    {
+      "query": "labels",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "{\"body\":\"labels resolved with latin1\",\"conditions\":[\"kiosk\"],\"conflict\":false,\"id\":\"pe6c54f7f363324367dca17e1\",\"status\":\"VERIFIED\",\"summary\":\"labels\"}\n",
+      "reason": "delivered",
+      "units": 71,
+      "got": "636166e9",
+      "expected": "636166e9",
+      "passed": true
+    },
+    {
+      "query": "labels",
+      "conditions": [],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "web"
+      ],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "{\"body\":\"labels resolved with latin1\",\"conditions\":[\"kiosk\"],\"conflict\":false,\"id\":\"pe6c54f7f363324367dca17e1\",\"status\":\"VERIFIED\",\"summary\":\"labels\"}\n",
+      "reason": "delivered",
+      "units": 71,
+      "got": "636166e9",
+      "expected": "636166c3a9",
+      "passed": false
+    },
+    {
+      "query": "badges",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166e9",
+      "passed": false
+    }
+  ],
+  "exact": [
+    {
+      "query": "labels",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "{\"body\":\"labels resolved with latin1\",\"conditions\":[\"kiosk\"],\"conflict\":false,\"id\":\"pe6c54f7f363324367dca17e1\",\"status\":\"VERIFIED\",\"summary\":\"labels\"}\n",
+      "reason": "delivered",
+      "units": 71,
+      "got": "636166e9",
+      "expected": "636166e9",
+      "passed": true
+    },
+    {
+      "query": "labels",
+      "conditions": [],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "web"
+      ],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "summary mismatch",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "badges",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "no eligible lexical match",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166e9",
+      "passed": false
+    }
+  ],
+  "oracle": [
+    {
+      "query": "labels",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "{\"body\":\"labels resolved with latin1\",\"conditions\":[\"kiosk\"],\"sources\":[4,5,6]}",
+      "reason": "oracle",
+      "units": 38,
+      "got": "636166e9",
+      "expected": "636166e9",
+      "passed": true
+    },
+    {
+      "query": "labels",
+      "conditions": [],
+      "context": "",
+      "reason": "oracle",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "web"
+      ],
+      "context": "",
+      "reason": "oracle",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "labels receipts",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "",
+      "reason": "oracle",
+      "units": 0,
+      "got": "636166c3a9",
+      "expected": "636166c3a9",
+      "passed": true
+    },
+    {
+      "query": "badges",
+      "conditions": [
+        "kiosk"
+      ],
+      "context": "{\"body\":\"labels resolved with latin1\",\"conditions\":[\"kiosk\"],\"sources\":[4,5,6]}",
+      "reason": "oracle",
+      "units": 38,
+      "got": "636166e9",
+      "expected": "636166e9",
+      "passed": true
+    }
+  ]
+}

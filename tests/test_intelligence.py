@@ -80,3 +80,12 @@ class LinkTests(unittest.TestCase):
         valid, preferred = Graph(notes).evaluate(dict.fromkeys(notes, "VERIFIED"), {"c1", "c2"})
         self.assertEqual(valid, {"n1"})
         self.assertEqual(preferred, {"n1"})
+
+
+class CodecTests(unittest.TestCase):
+    def test_round_trip(self):
+        from eval.intelligence_codec import run
+        output = run()
+        self.assertEqual([x["passed"] for x in output["pull"]], [True,True,True,False,False])
+        self.assertEqual([x["passed"] for x in output["exact"]], [True,True,True,True,False])
+        self.assertTrue(all(x["passed"] for x in output["oracle"]))
