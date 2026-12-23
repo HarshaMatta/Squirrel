@@ -1,0 +1,765 @@
+[
+  {
+    "id": "conv_01",
+    "domain": "backend",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_02",
+    "domain": "backend",
+    "tags": [
+      "interleaved",
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_03",
+    "domain": "backend",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory",
+      "pos_with_neg_lang"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_04",
+    "domain": "backend",
+    "tags": [
+      "ambiguous_ref",
+      "implicit_constraint",
+      "paraphrase",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "log": [
+      [
+        "8fec746804bf6a1bd94cce02d94aa05ebbdf2d4ea4c3848c801d18a8124a014c#1",
+        "deferred:unbound"
+      ],
+      [
+        "0bb8802c1d705681aefcd15620730b78432a8bf3fc0adcc9378b0f08a042f582#2",
+        "deferred:unbound"
+      ],
+      [
+        "437aed4389fd6751b701919a23fd41b65bf39c9eba5bed81c334156c32cd9236#3",
+        "deferred:unbound"
+      ],
+      [
+        "9f152af41c51216f644fd3e6c726c7613d805f7599e30347f0d1e8dc5a8de1a8#4",
+        "deferred:unbound"
+      ],
+      [
+        "a421eaa201cad942d417142eec5ca2e959bc357b5e748a6de6d1ca34b235d7a6#5",
+        "deferred:unbound"
+      ],
+      [
+        "e2fd6eb860ac5efdc4ec1c07bed68550fff702e56902583b5c2a4c1689031a4a#6",
+        "deferred:unbound"
+      ]
+    ],
+    "decisions": []
+  },
+  {
+    "id": "conv_05",
+    "domain": "backend",
+    "tags": [
+      "pos_with_neg_lang",
+      "paraphrase",
+      "delayed_evidence",
+      "correction"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_06",
+    "domain": "database",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_07",
+    "domain": "database",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_08",
+    "domain": "database",
+    "tags": [
+      "interleaved",
+      "ambiguous_ref",
+      "correction",
+      "delayed_evidence",
+      "retraction"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_09",
+    "domain": "database",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "unsupported"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_10",
+    "domain": "database",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_11",
+    "domain": "frontend",
+    "tags": [
+      "pos_with_neg_lang",
+      "implicit_constraint",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_12",
+    "domain": "frontend",
+    "tags": [
+      "negative_instruction",
+      "correction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_13",
+    "domain": "frontend",
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "unsupported"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_14",
+    "domain": "frontend",
+    "tags": [
+      "ambiguous_ref",
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_15",
+    "domain": "devops",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_16",
+    "domain": "devops",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_17",
+    "domain": "devops",
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_18",
+    "domain": "devops",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_19",
+    "domain": "security",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_20",
+    "domain": "security",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_21",
+    "domain": "security",
+    "tags": [
+      "paraphrase",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_22",
+    "domain": "security",
+    "tags": [
+      "ambiguous_ref",
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_23",
+    "domain": "ml_data",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_24",
+    "domain": "ml_data",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "correction"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_25",
+    "domain": "ml_data",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_26",
+    "domain": "ml_data",
+    "tags": [
+      "negative_instruction",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "log": [
+      [
+        "54e84a47ddd3aa9414a51ad19237f18806289f517afb7f965575ceacf212b50c#1",
+        "deferred:unbound"
+      ],
+      [
+        "4d3b4b9cc316c1d8d6161018c21f182fa8fda3a43628ef46cf9371d1c91d133a#2",
+        "deferred:unbound"
+      ],
+      [
+        "3a4cc27a79da491763fedbe50d7f48ec70ec4baf58e22a1d3f22e055dd4aa807#3",
+        "deferred:unbound"
+      ]
+    ],
+    "decisions": []
+  },
+  {
+    "id": "conv_27",
+    "domain": "distributed_systems",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_28",
+    "domain": "distributed_systems",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_29",
+    "domain": "distributed_systems",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_30",
+    "domain": "distributed_systems",
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "ambiguous_ref"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_31",
+    "domain": "mobile",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_32",
+    "domain": "mobile",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_33",
+    "domain": "mobile",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_34",
+    "domain": "mobile",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_35",
+    "domain": "scientific_computing",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_36",
+    "domain": "scientific_computing",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_37",
+    "domain": "scientific_computing",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "correction",
+      "retraction"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_38",
+    "domain": "scientific_computing",
+    "tags": [
+      "unsupported",
+      "ambiguous_ref",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "log": [
+      [
+        "bc90115ab06b7b4a4125c60c0f64c5e0936e51715c58379f078b9be16848830e#1",
+        "deferred:unbound"
+      ],
+      [
+        "cda97b59d9da1fbb53b657f05d0d595e10d38ff18f3f1f145750d05be7b807d3#2",
+        "deferred:unbound"
+      ],
+      [
+        "e0b2abb5b869a26e5e1b72baf229d96ba2d4f1ce69372ee496aaf74aba7fcd56#3",
+        "deferred:unbound"
+      ]
+    ],
+    "decisions": []
+  },
+  {
+    "id": "conv_39",
+    "domain": "build_ci",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_40",
+    "domain": "build_ci",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_41",
+    "domain": "build_ci",
+    "tags": [
+      "delayed_evidence",
+      "interleaved",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_42",
+    "domain": "build_ci",
+    "tags": [
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_43",
+    "domain": "observability",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_44",
+    "domain": "observability",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_45",
+    "domain": "observability",
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_46",
+    "domain": "observability",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "paraphrase",
+      "unsupported"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_47",
+    "domain": "embedded_iot",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_48",
+    "domain": "embedded_iot",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_49",
+    "domain": "embedded_iot",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  },
+  {
+    "id": "conv_50",
+    "domain": "embedded_iot",
+    "tags": [
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ],
+    "error": "ValueError('history only')",
+    "items": [],
+    "note_count": 0,
+    "log": [],
+    "decisions": []
+  }
+]

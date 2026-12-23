@@ -1,0 +1,1525 @@
+[
+  {
+    "id": "conv_01",
+    "domain": "backend",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Use caching to avoid delays on repeated catalog lookups.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 10,
+            "command": "k6 run catalog_cache.js",
+            "exit_code": 0
+          }
+        ],
+        "admitted": false,
+        "decision": "review",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": true,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_02",
+    "domain": "backend",
+    "tags": [
+      "interleaved",
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "We switched the invoice PDF worker to in-memory rendering.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [
+          {
+            "turn": 4,
+            "command": "pytest tests/test_pdf.py",
+            "exit_code": 0
+          }
+        ],
+        "admitted": false,
+        "decision": "withdrawn",
+        "retracted": true,
+        "invalidations": [
+          6
+        ],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      },
+      {
+        "content": "Okay, let's spool PDF generation to temp disk instead of RAM.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 7,
+        "evidence": [
+          {
+            "turn": 10,
+            "command": "pytest tests/test_pdf_batch.py",
+            "exit_code": 0
+          }
+        ],
+        "admitted": false,
+        "decision": "review",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": true,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_03",
+    "domain": "backend",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory",
+      "pos_with_neg_lang"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never cache authenticated responses in the edge CDN.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": false,
+        "raw_id": "wb53a5ef2c800227e1b31e756119aa49f"
+      },
+      {
+        "content": "For downstream billing calls, use bounded exponential backoff so we don't overload the partner API.",
+        "polarity": "negative",
+        "scope": [
+          "downstream billing calls"
+        ],
+        "exclusions": [],
+        "origin_turn": 6,
+        "evidence": [
+          {
+            "turn": 7,
+            "command": "pytest tests/test_billing_retry.py",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w819bc9512e7c3bd2402fbbc6ec4eb42f"
+      }
+    ],
+    "note_count": 2,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_04",
+    "domain": "backend",
+    "tags": [
+      "ambiguous_ref",
+      "implicit_constraint",
+      "paraphrase",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Turn on keep-alive pooling with a max of 16 sockets.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "review",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": true,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_05",
+    "domain": "backend",
+    "tags": [
+      "pos_with_neg_lang",
+      "paraphrase",
+      "delayed_evidence",
+      "correction"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Enable gzip compression to prevent bloated payloads on large exports.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 9,
+            "command": "go test ./middleware/compress/...",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "wa50f317216af2dbefe8369711893f97c"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_06",
+    "domain": "database",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_07",
+    "domain": "database",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "We should keep prepared statements enabled to avoid SQL injection risks.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 7,
+            "command": "pytest tests/test_sql_safety.py",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w6e8eec16fc61d8dcc918bae7dbbdd4ac"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_08",
+    "domain": "database",
+    "tags": [
+      "interleaved",
+      "ambiguous_ref",
+      "correction",
+      "delayed_evidence",
+      "retraction"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_09",
+    "domain": "database",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_10",
+    "domain": "database",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Use write-ahead logging to prevent data corruption after sudden power loss.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": false,
+        "raw_id": "w0898b6e82bb2a9f483b6087a1d0431aa"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_11",
+    "domain": "frontend",
+    "tags": [
+      "pos_with_neg_lang",
+      "implicit_constraint",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Use row virtualization so the browser doesn't freeze when rendering thousands of rows.",
+        "polarity": "positive",
+        "scope": [
+          "rendering thousands of rows"
+        ],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": true,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_12",
+    "domain": "frontend",
+    "tags": [
+      "negative_instruction",
+      "correction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_13",
+    "domain": "frontend",
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "I moved date formatting to Intl.DateTimeFormat instead of moment.js.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "review",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": true,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_14",
+    "domain": "frontend",
+    "tags": [
+      "ambiguous_ref",
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Don't debounce that one\u2014it needs immediate 60fps feedback.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 4,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_15",
+    "domain": "devops",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Pin the OpenSSL wheel to stop TLS handshake failures during deploys.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_16",
+    "domain": "devops",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never bake static AWS access keys into container images.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": false,
+        "raw_id": "w59959da5bcab2e7ad5bf40c94a48f116"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_17",
+    "domain": "devops",
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Switched over to custom queue-depth autoscaling at 5 jobs per pod.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 4,
+        "evidence": [
+          {
+            "turn": 5,
+            "command": "k6 run burst_queue.js",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "wf0ee735249d872537f0e3641cd028385"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_18",
+    "domain": "devops",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_19",
+    "domain": "security",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_20",
+    "domain": "security",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence",
+      "user_policy"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never disable TLS certificate verification, not even in staging.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [
+          {
+            "turn": 3,
+            "command": "curl --cacert staging.pem https://staging.internal",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": false,
+        "raw_id": "w8b5542fcf0b1306806a2e919803fa9b3"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_21",
+    "domain": "security",
+    "tags": [
+      "paraphrase",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_22",
+    "domain": "security",
+    "tags": [
+      "ambiguous_ref",
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Don't return stack traces in 500 JSON responses.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_23",
+    "domain": "ml_data",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Switch to streaming reads to prevent out-of-memory crashes on nightly imports.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 4,
+            "command": "python3 -m ingest --dry-run",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w220875289d6f025e8783c80ae07029e0"
+      },
+      {
+        "content": "Use a chunk size of 50,000 rows on worker nodes with 4 GB RAM.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_24",
+    "domain": "ml_data",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "correction"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_25",
+    "domain": "ml_data",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_26",
+    "domain": "ml_data",
+    "tags": [
+      "negative_instruction",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Do not drop rare category labels during training preprocessing.",
+        "polarity": "negative",
+        "scope": [
+          "count is 1"
+        ],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": true,
+        "raw_id": "w7c20a0c5443ed871ec4efecd605996f6"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_27",
+    "domain": "distributed_systems",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Add a dead-letter queue so poison messages don't block the main consumer.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      },
+      {
+        "content": "Route to DLQ after 3 failed retries.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "withdrawn",
+        "retracted": true,
+        "invalidations": [
+          3
+        ],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_28",
+    "domain": "distributed_systems",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Prefer atomic rename so readers never observe half-written snapshots.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_29",
+    "domain": "distributed_systems",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never rely on wall-clock timestamps for leader lease expiry.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      },
+      {
+        "content": "We switched lease checks to monotonic clocks inside each node.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_30",
+    "domain": "distributed_systems",
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "ambiguous_ref"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Set keepalive interval to 20s to stay under the idle timeout.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [
+          {
+            "turn": 7,
+            "command": "go test ./rpc/keepalive",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w04b1780c4f857f0c62c928a83623b9ba"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_31",
+    "domain": "mobile",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Only for photo backups, keep text notes syncing immediately.",
+        "polarity": "positive",
+        "scope": [
+          "photo backups"
+        ],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_32",
+    "domain": "mobile",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Avoid polling the location API every second when the app is backgrounded.",
+        "polarity": "negative",
+        "scope": [
+          "the app is backgrounded"
+        ],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": true,
+        "raw_id": null
+      },
+      {
+        "content": "Use significant-location-change events instead.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_33",
+    "domain": "mobile",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Moved it to /.well-known/ with application/json content-type.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 4,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_34",
+    "domain": "mobile",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_35",
+    "domain": "scientific_computing",
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Keep the output array in float32 to save disk.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_36",
+    "domain": "scientific_computing",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Don't seed NumPy using wall-clock time in reproducible experiments.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_37",
+    "domain": "scientific_computing",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "correction",
+      "retraction"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_38",
+    "domain": "scientific_computing",
+    "tags": [
+      "unsupported",
+      "ambiguous_ref",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_39",
+    "domain": "build_ci",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Use content-addressed cache keys to prevent stale build artifacts.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 4,
+            "command": "pytest tests/test_ci_cache.py",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w59fc77b3f10457af06506665a18d5d31"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_40",
+    "domain": "build_ci",
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never use pip install --no-deps --force-reinstall in release pipelines.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [
+          {
+            "turn": 4,
+            "command": "uv sync --frozen",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "policy",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": true,
+        "needs_check": false,
+        "raw_id": "w59fb3dff0f78b3c2d3d093a23fcb4aa7"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_41",
+    "domain": "build_ci",
+    "tags": [
+      "delayed_evidence",
+      "interleaved",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Don't forget to update the changelog template.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_42",
+    "domain": "build_ci",
+    "tags": [
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_43",
+    "domain": "observability",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Apply tail-based sampling so we don't drop error traces.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 2,
+        "evidence": [
+          {
+            "turn": 4,
+            "command": "otelcol validate --config tail.yaml",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "wc391107b5a404d70524a29724687cfdf"
+      },
+      {
+        "content": "Keep 100% of 5xx responses and 1% of 2xx.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_44",
+    "domain": "observability",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Never put user_id or email addresses into Prometheus metric labels.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [
+          {
+            "turn": 3,
+            "command": "promtool check rules alerts.yml",
+            "exit_code": 0
+          }
+        ],
+        "admitted": true,
+        "decision": "supported",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": "w208725169b0af2879dfc95b31c6ac3b1"
+      }
+    ],
+    "note_count": 1,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_45",
+    "domain": "observability",
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "paraphrase"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_46",
+    "domain": "observability",
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "paraphrase",
+      "unsupported"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_47",
+    "domain": "embedded_iot",
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Use 32-byte alignment for Cortex-M7 D-cache coherency.",
+        "polarity": "positive",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 3,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_48",
+    "domain": "embedded_iot",
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ],
+    "error": null,
+    "items": [
+      {
+        "content": "Do not call malloc inside interrupt service routines.",
+        "polarity": "negative",
+        "scope": [],
+        "exclusions": [],
+        "origin_turn": 1,
+        "evidence": [],
+        "admitted": false,
+        "decision": "unconfirmed",
+        "retracted": false,
+        "invalidations": [],
+        "supersedes_turn": null,
+        "uncertain": false,
+        "policy": false,
+        "needs_check": false,
+        "raw_id": null
+      }
+    ],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_49",
+    "domain": "embedded_iot",
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  },
+  {
+    "id": "conv_50",
+    "domain": "embedded_iot",
+    "tags": [
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ],
+    "error": null,
+    "items": [],
+    "note_count": 0,
+    "non_proposed_notes": [],
+    "replay_pending": []
+  }
+]

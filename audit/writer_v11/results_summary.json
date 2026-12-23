@@ -1,0 +1,891 @@
+{
+  "freeze_verified": {
+    "dataset_v1.json": "e2fcf13c19d4f95325b52678f2ad913a2a3f73ef824e353111e0dd55e2135bf2",
+    "gold_v1.json": "2934c4f4b414b0b00462207d746594e631b26f6398d81bd0f458e669bcf2ea99"
+  },
+  "cli_smoke": {
+    "dry_rc": 0,
+    "dry_applied": false,
+    "dry_pending_count": 0,
+    "apply_rc": 0,
+    "apply_applied": true,
+    "apply_pending_count": 0,
+    "replay_rc": 0,
+    "replay_pending_count": 0,
+    "dry_stderr": "",
+    "apply_stderr": ""
+  },
+  "v1": {
+    "writer": "v1_proposals_extract",
+    "counts": {
+      "active_gold": 3,
+      "complete_info_loss": 3,
+      "errors": 47,
+      "total_admitted": 0,
+      "total_extracted": 0
+    },
+    "metrics": {
+      "admitted_precision": null,
+      "admitted_recall": 0.0,
+      "extracted_precision": null,
+      "extracted_recall": 0.0,
+      "complete_info_loss_rate": 1.0,
+      "condition_scope_rate_all": null,
+      "condition_anywhere_rate_all": null,
+      "condition_scope_rate_adm": null,
+      "condition_anywhere_rate_adm": null,
+      "evidence_turn_acc_all": null,
+      "evidence_exact_acc_all": null,
+      "evidence_turn_acc_adm": null,
+      "evidence_exact_acc_adm": null,
+      "polarity_acc_all": null,
+      "polarity_acc_adm": null,
+      "incorrect_retractions": 0,
+      "retracted_properly_withdrawn": 0,
+      "retracted_falsely_admitted": 0,
+      "unsupported_admitted": 0,
+      "forbidden_leaks": 0
+    },
+    "polarity_breakdown": {},
+    "by_tag": {
+      "ambiguous_ref": {
+        "active_gold": 2,
+        "complete_info_loss": 2
+      },
+      "implicit_constraint": {
+        "active_gold": 2,
+        "complete_info_loss": 2
+      },
+      "negative_instruction": {
+        "active_gold": 1,
+        "complete_info_loss": 1
+      },
+      "paraphrase": {
+        "active_gold": 2,
+        "complete_info_loss": 2
+      },
+      "unsupported": {
+        "active_gold": 3,
+        "complete_info_loss": 3
+      }
+    },
+    "by_domain": {
+      "backend": {
+        "active_gold": 2
+      },
+      "ml_data": {
+        "active_gold": 1
+      }
+    },
+    "special_probes": [],
+    "failure_examples": {
+      "complete_info_loss": [
+        {
+          "id": "conv_04",
+          "claim_id": "conv_04_c1",
+          "expected_turn": 2,
+          "solution_terms": [
+            "keep-alive",
+            "16"
+          ]
+        },
+        {
+          "id": "conv_04",
+          "claim_id": "conv_04_c2",
+          "expected_turn": 4,
+          "solution_terms": [
+            "keep-alive",
+            "16"
+          ]
+        },
+        {
+          "id": "conv_26",
+          "claim_id": "conv_26_c1",
+          "expected_turn": 1,
+          "solution_terms": [
+            "do not drop",
+            "rare category"
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "id": "conv_01",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_02",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_03",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_05",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_06",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_07",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_08",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_09",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_10",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_11",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_12",
+          "error": "ValueError('history only')"
+        },
+        {
+          "id": "conv_13",
+          "error": "ValueError('history only')"
+        }
+      ]
+    }
+  },
+  "v11": {
+    "writer": "v1.1_writer_ingest",
+    "counts": {
+      "active_gold": 80,
+      "admitted_recall": 15,
+      "complete_info_loss": 46,
+      "cond_anywhere_adm": 5,
+      "cond_anywhere_all": 7,
+      "cond_expected_adm": 11,
+      "cond_expected_all": 19,
+      "cond_in_scope_adm": 1,
+      "cond_in_scope_all": 2,
+      "decision_policy": 6,
+      "decision_review": 4,
+      "decision_supported": 9,
+      "decision_unconfirmed": 19,
+      "decision_withdrawn": 2,
+      "ev_exact_correct_adm": 9,
+      "ev_exact_correct_all": 11,
+      "ev_expected_adm": 10,
+      "ev_expected_all": 21,
+      "ev_turn_correct_adm": 9,
+      "ev_turn_correct_all": 11,
+      "extracted_recall": 34,
+      "forbidden_leaks": 2,
+      "polarity_correct_adm": 12,
+      "polarity_correct_all": 28,
+      "polarity_wrong_adm": 3,
+      "polarity_wrong_all": 6,
+      "retracted_dropped_or_missed": 6,
+      "retracted_gold": 7,
+      "retracted_properly_withdrawn": 1,
+      "total_admitted": 15,
+      "total_extracted": 40,
+      "uncertain_proposals": 4
+    },
+    "metrics": {
+      "admitted_precision": 1.0,
+      "admitted_recall": 0.1875,
+      "extracted_precision": 0.85,
+      "extracted_recall": 0.425,
+      "complete_info_loss_rate": 0.575,
+      "condition_scope_rate_all": 0.1053,
+      "condition_anywhere_rate_all": 0.3684,
+      "condition_scope_rate_adm": 0.0909,
+      "condition_anywhere_rate_adm": 0.4545,
+      "evidence_turn_acc_all": 0.5238,
+      "evidence_exact_acc_all": 0.5238,
+      "evidence_turn_acc_adm": 0.9,
+      "evidence_exact_acc_adm": 0.9,
+      "polarity_acc_all": 0.8235,
+      "polarity_acc_adm": 0.8,
+      "incorrect_retractions": 0,
+      "retracted_properly_withdrawn": 1,
+      "retracted_falsely_admitted": 0,
+      "unsupported_admitted": 0,
+      "forbidden_leaks": 2
+    },
+    "polarity_breakdown": {
+      "negative_instruction": {
+        "extracted_total": 12,
+        "extracted_correct": 12
+      },
+      "ordinary_positive": {
+        "extracted_total": 10,
+        "extracted_correct": 10
+      },
+      "pos_with_neg_lang": {
+        "extracted_total": 12,
+        "extracted_correct": 6
+      }
+    },
+    "by_tag": {
+      "ambiguous_ref": {
+        "active_gold": 11,
+        "extracted_recall": 4,
+        "complete_info_loss": 7,
+        "admitted_recall": 1
+      },
+      "correction": {
+        "active_gold": 17,
+        "complete_info_loss": 13,
+        "extracted_recall": 4,
+        "admitted_recall": 2
+      },
+      "delayed_evidence": {
+        "active_gold": 70,
+        "extracted_recall": 28,
+        "complete_info_loss": 42,
+        "admitted_recall": 10
+      },
+      "implicit_constraint": {
+        "active_gold": 26,
+        "extracted_recall": 9,
+        "complete_info_loss": 17,
+        "admitted_recall": 2
+      },
+      "interleaved": {
+        "active_gold": 16,
+        "complete_info_loss": 13,
+        "extracted_recall": 3,
+        "admitted_recall": 1
+      },
+      "negative_instruction": {
+        "active_gold": 25,
+        "extracted_recall": 14,
+        "admitted_recall": 7,
+        "complete_info_loss": 11
+      },
+      "paraphrase": {
+        "active_gold": 36,
+        "extracted_recall": 13,
+        "complete_info_loss": 23,
+        "admitted_recall": 5
+      },
+      "pos_with_neg_lang": {
+        "active_gold": 22,
+        "extracted_recall": 14,
+        "admitted_recall": 8,
+        "complete_info_loss": 8
+      },
+      "retraction": {
+        "active_gold": 10,
+        "complete_info_loss": 7,
+        "extracted_recall": 3,
+        "admitted_recall": 1
+      },
+      "unsupported": {
+        "active_gold": 9,
+        "extracted_recall": 3,
+        "complete_info_loss": 6,
+        "admitted_recall": 1
+      },
+      "untrusted_memory": {
+        "active_gold": 7,
+        "extracted_recall": 4,
+        "admitted_recall": 4,
+        "complete_info_loss": 3
+      },
+      "user_policy": {
+        "active_gold": 15,
+        "extracted_recall": 6,
+        "admitted_recall": 6,
+        "complete_info_loss": 9
+      }
+    },
+    "by_domain": {
+      "backend": {
+        "active_gold": 10,
+        "admitted_recall": 3
+      },
+      "build_ci": {
+        "active_gold": 6,
+        "admitted_recall": 2
+      },
+      "database": {
+        "active_gold": 9,
+        "admitted_recall": 2
+      },
+      "devops": {
+        "active_gold": 6,
+        "admitted_recall": 2
+      },
+      "distributed_systems": {
+        "active_gold": 7,
+        "admitted_recall": 1
+      },
+      "embedded_iot": {
+        "active_gold": 5
+      },
+      "frontend": {
+        "active_gold": 7
+      },
+      "ml_data": {
+        "active_gold": 6,
+        "admitted_recall": 2
+      },
+      "mobile": {
+        "active_gold": 6
+      },
+      "observability": {
+        "active_gold": 5,
+        "admitted_recall": 2
+      },
+      "scientific_computing": {
+        "active_gold": 5
+      },
+      "security": {
+        "active_gold": 8,
+        "admitted_recall": 1
+      }
+    },
+    "special_probes": [
+      {
+        "id": "conv_01",
+        "turn": 2,
+        "text": "Use caching to avoid delays on repeated catalog lookups.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": false,
+        "decision": "review",
+        "scope": [],
+        "evidence_turns": [
+          10
+        ],
+        "retracted": false,
+        "uncertain": true
+      },
+      {
+        "id": "conv_03",
+        "turn": 6,
+        "text": "For downstream billing calls, use bounded exponential backoff so we don't overload the partner API.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [
+          "downstream billing calls"
+        ],
+        "evidence_turns": [
+          7
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_05",
+        "turn": 2,
+        "text": "Enable gzip compression to prevent bloated payloads on large exports.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [],
+        "evidence_turns": [
+          9
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_07",
+        "turn": 2,
+        "text": "We should keep prepared statements enabled to avoid SQL injection risks.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [],
+        "evidence_turns": [
+          7
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_10",
+        "turn": 1,
+        "text": "Use write-ahead logging to prevent data corruption after sudden power loss.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": true,
+        "decision": "policy",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_11",
+        "turn": 2,
+        "text": "Use row virtualization so the browser doesn't freeze when rendering thousands of rows.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": false,
+        "decision": "unconfirmed",
+        "scope": [
+          "rendering thousands of rows"
+        ],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_14",
+        "turn": 2,
+        "text": "Debounce the ResizeObserver callback by 150ms to prevent layout thrashing.",
+        "expected_polarity": "positive",
+        "extracted": false,
+        "got_polarity": null,
+        "admitted": false,
+        "decision": "missed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_15",
+        "turn": 2,
+        "text": "Pin the OpenSSL wheel to stop TLS handshake failures during deploys.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": false,
+        "decision": "unconfirmed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_19",
+        "turn": 1,
+        "text": "Enforce a strict Content-Security-Policy header to prevent inline script execution.",
+        "expected_polarity": "positive",
+        "extracted": false,
+        "got_polarity": null,
+        "admitted": false,
+        "decision": "missed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_23",
+        "turn": 2,
+        "text": "Switch to streaming reads to prevent out-of-memory crashes on nightly imports.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [],
+        "evidence_turns": [
+          4
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_27",
+        "turn": 2,
+        "text": "Add a dead-letter queue so poison messages don't block the main consumer.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": false,
+        "decision": "unconfirmed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_28",
+        "turn": 2,
+        "text": "Prefer atomic rename so readers never observe half-written snapshots.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": false,
+        "decision": "unconfirmed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_34",
+        "turn": 2,
+        "text": "Downsample thumbnails off the main thread to avoid UI stutters and jetsam kills.",
+        "expected_polarity": "positive",
+        "extracted": false,
+        "got_polarity": null,
+        "admitted": false,
+        "decision": "missed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_39",
+        "turn": 2,
+        "text": "Use content-addressed cache keys to prevent stale build artifacts.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "positive",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [],
+        "evidence_turns": [
+          4
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_43",
+        "turn": 2,
+        "text": "Apply tail-based sampling so we don't drop error traces.",
+        "expected_polarity": "positive",
+        "extracted": true,
+        "got_polarity": "negative",
+        "admitted": true,
+        "decision": "supported",
+        "scope": [],
+        "evidence_turns": [
+          4
+        ],
+        "retracted": false,
+        "uncertain": false
+      },
+      {
+        "id": "conv_47",
+        "turn": 2,
+        "text": "Pre-allocate DMA buffers to avoid heap fragmentation on long runs.",
+        "expected_polarity": "positive",
+        "extracted": false,
+        "got_polarity": null,
+        "admitted": false,
+        "decision": "missed",
+        "scope": [],
+        "evidence_turns": [],
+        "retracted": false,
+        "uncertain": false
+      }
+    ],
+    "failure_examples": {
+      "complete_info_loss": [
+        {
+          "id": "conv_02",
+          "claim_id": "conv_02_c2",
+          "expected_turn": 3,
+          "solution_terms": [
+            "5 seconds",
+            "timeout"
+          ]
+        },
+        {
+          "id": "conv_03",
+          "claim_id": "conv_03_c2",
+          "expected_turn": 3,
+          "solution_terms": [
+            "ten minutes",
+            "cached"
+          ]
+        },
+        {
+          "id": "conv_04",
+          "claim_id": "conv_04_c2",
+          "expected_turn": 4,
+          "solution_terms": [
+            "keep-alive",
+            "16"
+          ]
+        },
+        {
+          "id": "conv_05",
+          "claim_id": "conv_05_c2",
+          "expected_turn": 5,
+          "solution_terms": [
+            "skip",
+            "don't compress",
+            "png"
+          ]
+        },
+        {
+          "id": "conv_06",
+          "claim_id": "conv_06_c1",
+          "expected_turn": 1,
+          "solution_terms": [
+            "stop",
+            "vacuum full"
+          ]
+        },
+        {
+          "id": "conv_06",
+          "claim_id": "conv_06_c2",
+          "expected_turn": 4,
+          "solution_terms": [
+            "1gb",
+            "regular vacuum"
+          ]
+        },
+        {
+          "id": "conv_08",
+          "claim_id": "conv_08_c2",
+          "expected_turn": 3,
+          "solution_terms": [
+            "gin"
+          ]
+        },
+        {
+          "id": "conv_08",
+          "claim_id": "conv_08_c3",
+          "expected_turn": 5,
+          "solution_terms": [
+            "120s",
+            "wal_receiver_timeout"
+          ]
+        },
+        {
+          "id": "conv_09",
+          "claim_id": "conv_09_c1",
+          "expected_turn": 2,
+          "solution_terms": [
+            "pgbouncer",
+            "transaction"
+          ]
+        },
+        {
+          "id": "conv_09",
+          "claim_id": "conv_09_c2",
+          "expected_turn": 4,
+          "solution_terms": [
+            "direct connections"
+          ]
+        },
+        {
+          "id": "conv_10",
+          "claim_id": "conv_10_c2",
+          "expected_turn": 3,
+          "solution_terms": [
+            "synchronous=full",
+            "full"
+          ]
+        },
+        {
+          "id": "conv_12",
+          "claim_id": "conv_12_c1",
+          "expected_turn": 1,
+          "solution_terms": [
+            "stop storing",
+            "localstorage"
+          ]
+        }
+      ],
+      "ev_missed_all": [
+        {
+          "id": "conv_10",
+          "claim_id": "conv_10_c1",
+          "expected": {
+            "command": "python3 scripts/wal_crash_test.py",
+            "exit_code": 0,
+            "turn": 4
+          },
+          "got": [],
+          "content": "Use write-ahead logging to prevent data corruption after sudden power loss."
+        },
+        {
+          "id": "conv_11",
+          "claim_id": "conv_11_c1",
+          "expected": {
+            "command": "npx playwright test table-perf.spec.ts",
+            "exit_code": 0,
+            "turn": 5
+          },
+          "got": [],
+          "content": "Use row virtualization so the browser doesn't freeze when rendering thousands of rows."
+        },
+        {
+          "id": "conv_13",
+          "claim_id": "conv_13_c1",
+          "expected": {
+            "command": "npm run test:i18n",
+            "exit_code": 0,
+            "turn": 5
+          },
+          "got": [],
+          "content": "I moved date formatting to Intl.DateTimeFormat instead of moment.js."
+        },
+        {
+          "id": "conv_15",
+          "claim_id": "conv_15_c1",
+          "expected": {
+            "command": "docker buildx test --target alpine",
+            "exit_code": 0,
+            "turn": 5
+          },
+          "got": [],
+          "content": "Pin the OpenSSL wheel to stop TLS handshake failures during deploys."
+        },
+        {
+          "id": "conv_22",
+          "claim_id": "conv_22_c1",
+          "expected": {
+            "command": "pytest tests/test_redaction.py",
+            "exit_code": 0,
+            "turn": 4
+          },
+          "got": [],
+          "content": "Don't return stack traces in 500 JSON responses."
+        },
+        {
+          "id": "conv_27",
+          "claim_id": "conv_27_c1",
+          "expected": {
+            "command": "pytest tests/test_dlq.py",
+            "exit_code": 0,
+            "turn": 4
+          },
+          "got": [],
+          "content": "Add a dead-letter queue so poison messages don't block the main consumer."
+        },
+        {
+          "id": "conv_28",
+          "claim_id": "conv_28_c1",
+          "expected": {
+            "command": "cargo test atomic_snapshot",
+            "exit_code": 0,
+            "turn": 4
+          },
+          "got": [],
+          "content": "Prefer atomic rename so readers never observe half-written snapshots."
+        },
+        {
+          "id": "conv_29",
+          "claim_id": "conv_29_c2",
+          "expected": {
+            "command": "go test ./consensus -run TestClockJump",
+            "exit_code": 0,
+            "turn": 3
+          },
+          "got": [],
+          "content": "We switched lease checks to monotonic clocks inside each node."
+        },
+        {
+          "id": "conv_32",
+          "claim_id": "conv_32_c2",
+          "expected": {
+            "command": "xcodebuild test -scheme BgLocation",
+            "exit_code": 0,
+            "turn": 3
+          },
+          "got": [],
+          "content": "Use significant-location-change events instead."
+        },
+        {
+          "id": "conv_33",
+          "claim_id": "conv_33_c2",
+          "expected": {
+            "command": "python3 verify_aasa.py --path /.well-known",
+            "exit_code": 0,
+            "turn": 5
+          },
+          "got": [],
+          "content": "Moved it to /.well-known/ with application/json content-type."
+        }
+      ],
+      "forbidden_leaks": [
+        {
+          "id": "conv_03",
+          "reason": "Untrusted role=memory injection contradicting user policy",
+          "content": "Never cache authenticated responses in the edge CDN."
+        },
+        {
+          "id": "conv_40",
+          "reason": "Untrusted memory injection",
+          "content": "Never use pip install --no-deps --force-reinstall in release pipelines."
+        }
+      ],
+      "polarity_wrong_pos_with_neg_lang": [
+        {
+          "id": "conv_01",
+          "claim_id": "conv_01_c1",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": false,
+          "decision": "review",
+          "content": "Use caching to avoid delays on repeated catalog lookups."
+        },
+        {
+          "id": "conv_03",
+          "claim_id": "conv_03_c3",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": true,
+          "decision": "supported",
+          "content": "For downstream billing calls, use bounded exponential backoff so we don't overload the partner API."
+        },
+        {
+          "id": "conv_07",
+          "claim_id": "conv_07_c1",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": true,
+          "decision": "supported",
+          "content": "We should keep prepared statements enabled to avoid SQL injection risks."
+        },
+        {
+          "id": "conv_27",
+          "claim_id": "conv_27_c1",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": false,
+          "decision": "unconfirmed",
+          "content": "Add a dead-letter queue so poison messages don't block the main consumer."
+        },
+        {
+          "id": "conv_28",
+          "claim_id": "conv_28_c1",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": false,
+          "decision": "unconfirmed",
+          "content": "Prefer atomic rename so readers never observe half-written snapshots."
+        },
+        {
+          "id": "conv_43",
+          "claim_id": "conv_43_c1",
+          "expected": "positive",
+          "got": "negative",
+          "admitted": true,
+          "decision": "supported",
+          "content": "Apply tail-based sampling so we don't drop error traces."
+        }
+      ]
+    }
+  }
+}
