@@ -4,7 +4,6 @@ import re
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 
-from .graph import Graph
 from .notes import Note, encode, text, unique
 
 
@@ -129,20 +128,4 @@ def compress(claims, admit=Claim.decision):
 
 
 def publish_batch(vault, notes, *, apply=False):
-    """Single writer. Preflight every prefix. Retry identical immutable writes."""
-    known = vault.notes()
-    todo = []
-    for note in notes:
-        if Note.parse(note.markdown()) != note:
-            raise ValueError("lossy projection")
-        if note.id in known:
-            if known[note.id] != note:
-                raise ValueError("id collision")
-            continue
-        known[note.id] = note
-        Graph(known)
-        todo.append(note)
-    if apply:
-        for note in todo:
-            vault.write(note)
-    return [n.id for n in todo]
+    return vault.batch(notes, apply=apply)

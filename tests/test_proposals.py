@@ -48,14 +48,14 @@ class ProposalTests(unittest.TestCase):
             publish_batch(self.vault, [a, replace(a, body="oops")], apply=True)
         publish_batch(self.vault, [a])
         self.assertFalse(self.vault.notes())
-        write = self.vault.write
-        def interrupt(n):
-            if n == b:
+        from memengine.vault import publish
+        def interrupt(path, raw):
+            if path.stem == b.id:
                 raise InterruptedError
-            write(n)
-        with patch.object(self.vault, "write", interrupt), self.assertRaises(InterruptedError):
+            publish(path, raw)
+        with patch("memengine.vault.publish", interrupt), self.assertRaises(InterruptedError):
             publish_batch(self.vault, [a, b], apply=True)
-        self.assertEqual(publish_batch(self.vault, [a, b], apply=True), [b.id])
+        self.assertEqual(set(Vault(self.vault.root).notes()), {a.id, b.id})
         self.assertEqual(publish_batch(self.vault, [a, b], apply=True), [])
         self.assertEqual(set(self.vault.statuses("r").values()), {"PROPOSED"})
 
@@ -79,3 +79,31 @@ class ProposalTests(unittest.TestCase):
         self.vault.receipt(note.id, REV, "fabricated", 0, expected_digest=note.digest())
         with self.assertRaises(ValueError):
             pull(self.vault, {}, dict(query="loom", conditions=["silk"]), 400)
+
+    def test_process_death(self):
+        import subprocess
+        import sys
+        script = """
+import os, sys
+from pathlib import Path
+import memengine.vault as storage
+from memengine.notes import Note
+original = storage.publish
+def crash(path, raw):
+    original(path, raw)
+    if path.name == 'one.md':
+        os._exit(71)
+storage.publish = crash
+storage.Vault(Path(sys.argv[1])).batch([
+    Note(k, 'Fix', 'a', 'b', k, k, ('ref',)) for k in ('one', 'two')
+], apply=True)
+"""
+        result = subprocess.run([sys.executable, "-c", script, str(self.vault.root)])
+        self.assertEqual(result.returncode, 71)
+        self.assertEqual(set(self.vault.notes()), {"one", "two"})
+        self.assertFalse((self.vault.root / ".publish-v1").exists())
+
+    def test_before_commit(self):
+        with patch("memengine.vault.publish", side_effect=OSError), self.assertRaises(OSError):
+            self.vault.batch(self.notes, apply=True)
+        self.assertFalse(self.vault.notes())

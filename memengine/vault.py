@@ -1,10 +1,11 @@
 """Private local files are authoritative. SQLite is a disposable search index."""
+import fcntl
 import hashlib
 import json
 import os
 import sqlite3
 import stat
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
@@ -61,7 +62,69 @@ class Vault:
             if path.is_symlink() or stat.S_IMODE(info.st_mode) & 0o077 or info.st_uid != os.getuid():
                 raise PermissionError("vault directories must be private and owner-controlled")
 
+    @contextmanager
+    def _locked(self):
+        # All cooperating note readers/writers serialize through the vault directory.
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            journal = self.root / ".publish-v1"
+            if journal.is_symlink():
+                raise ValueError("invalid journal")
+            if journal.exists():
+                self._recover(journal, fd)
+            yield journal, fd
+        finally:
+            os.close(fd)
+
+    def _recover(self, journal, fd):
+        data = json.loads(journal.read_bytes(), object_pairs_hook=unique)
+        if not isinstance(data, list) or not data:
+            raise ValueError("invalid transaction")
+        notes = [Note.parse(raw) for raw in data]
+        pending = self._prepare(notes)
+        for note in pending:
+            publish(self.root / "notes" / (note.id + ".md"), note.markdown())
+        # A prior crash may have left linked but unsynced entries.
+        directory = os.open(self.root / "notes", os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        journal.unlink()
+        os.fsync(fd)
+
+    def _prepare(self, notes):
+        known = self._notes()
+        pending = []
+        for note in notes:
+            if Note.parse(note.markdown()) != note:
+                raise ValueError("lossy projection")
+            if note.id in known:
+                if known[note.id] != note:
+                    raise ValueError("id collision")
+                continue
+            known[note.id] = note
+            pending.append(note)
+        Graph(known)
+        return pending
+
+    def batch(self, notes, *, apply=False):
+        if type(apply) is not bool:
+            raise ValueError("explicit apply required")
+        with self._locked() as (journal, fd):
+            pending = self._prepare(notes)
+            if pending and apply:
+                # Durable publication decision. Failures after this point roll forward.
+                publish(journal, encode([n.markdown() for n in pending]))
+                self._recover(journal, fd)
+            return [n.id for n in pending]
+
     def read(self, key: str) -> Note:
+        with self._locked():
+            return self._read(key)
+
+    def _read(self, key: str) -> Note:
         path = self.root / "notes" / (safe_key(key) + ".md")
         if path.is_symlink():
             raise ValueError("unexpected symlink")
@@ -71,14 +134,17 @@ class Vault:
         return note
 
     def notes(self) -> dict[str, Note]:
-        return {p.stem: self.read(p.stem) for p in sorted((self.root / "notes").glob("*.md"))}
+        with self._locked():
+            return self._notes()
+
+    def _notes(self):
+        return {p.stem: self._read(p.stem) for p in sorted((self.root / "notes").glob("*.md"))}
 
     def write(self, note: Note) -> None:
-        notes = self.notes()
-        if note.id in notes:
-            raise FileExistsError(note.id)
-        Graph({**notes, note.id: note})
-        publish(self.root / "notes" / (note.id + ".md"), note.markdown())
+        with self._locked():
+            if not self._prepare([note]):
+                raise FileExistsError(note.id)
+            publish(self.root / "notes" / (note.id + ".md"), note.markdown())
 
     def _record(self, category: str, data: dict) -> str:
         if category not in {"receipts", "outcomes", "retrievals"}:
