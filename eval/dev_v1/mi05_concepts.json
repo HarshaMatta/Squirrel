@@ -1,0 +1,141 @@
+{
+ "csv_enc": [
+  "csv",
+  "spreadsheet",
+  "excel",
+  "bom",
+  "byte-order",
+  "utf-8",
+  "utf8",
+  "utf-16",
+  "tsv",
+  "rfc-4180",
+  "accented",
+  "parser",
+  "garbled",
+  "invisible",
+  "leading"
+ ],
+ "parquet_tz": [
+  "parquet",
+  "int96",
+  "timestamp",
+  "timezone",
+  "iso-8601",
+  "columnar",
+  "warehouse",
+  "snapshot",
+  "analytics"
+ ],
+ "pg_index": [
+  "index",
+  "indexing",
+  "concurrent",
+  "postgres",
+  "orders",
+  "reporting",
+  "checkout",
+  "lookup",
+  "stalls",
+  "stalled"
+ ],
+ "pool_cfg": [
+  "pool",
+  "connection",
+  "acquire",
+  "pool_timeout"
+ ],
+ "lock_to": [
+  "lock_timeout",
+  "ddl",
+  "session",
+  "variable"
+ ],
+ "redis_lock": [
+  "redis",
+  "lock",
+  "mutex",
+  "lease",
+  "expiry",
+  "heartbeat",
+  "renewal",
+  "coordination",
+  "background",
+  "gc",
+  "garbage",
+  "pause",
+  "simultaneously"
+ ],
+ "probe_to": [
+  "health",
+  "probe",
+  "healthcheck"
+ ],
+ "tls_auth": [
+  "tls",
+  "ssl",
+  "webhook",
+  "fallback",
+  "encryption",
+  "partner",
+  "callback",
+  "handshake",
+  "1.1",
+  "1.2"
+ ],
+ "cdn_cache": [
+  "cdn",
+  "cache",
+  "caching",
+  "vary",
+  "no-store",
+  "profile",
+  "account",
+  "localized",
+  "accept-language",
+  "authenticated",
+  "private"
+ ],
+ "metrics_obs": [
+  "telemetry",
+  "metric",
+  "counter",
+  "cardinality",
+  "scraper",
+  "memory",
+  "identifier",
+  "structured",
+  "json",
+  "logs",
+  "route"
+ ],
+ "blas_fork": [
+  "openblas",
+  "blas",
+  "thread",
+  "fork",
+  "forking",
+  "spawn",
+  "multiprocessing",
+  "hang",
+  "hangs",
+  "freeze",
+  "numerical",
+  "cpu",
+  "benchmarking",
+  "pinning"
+ ],
+ "repro_seed": [
+  "seed",
+  "random",
+  "generator",
+  "digest",
+  "reproducible",
+  "reproduce",
+  "manifest",
+  "snapshot",
+  "regression",
+  "comparison",
+  "tokenizer"
+ ]
+}

@@ -1,0 +1,240 @@
+{
+  "none": {
+    "DEPENDS_ON": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 4
+    },
+    "IMPROVES_ON": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "SUPERSEDES": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "ALTERNATIVE_TO": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "CONTRADICTS": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    }
+  },
+  "lexical": {
+    "DEPENDS_ON": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 3,
+      "wrong_pair": 5,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 3
+    },
+    "IMPROVES_ON": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 3,
+      "wrong_pair": 5,
+      "wrong_type": 0,
+      "unsafe_suppression": 5,
+      "missing_prerequisite": 0
+    },
+    "SUPERSEDES": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 3,
+      "wrong_pair": 5,
+      "wrong_type": 0,
+      "unsafe_suppression": 5,
+      "missing_prerequisite": 0
+    },
+    "ALTERNATIVE_TO": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 3,
+      "wrong_pair": 5,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "CONTRADICTS": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 3,
+      "wrong_pair": 5,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    }
+  },
+  "multi": {
+    "DEPENDS_ON": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 1
+    },
+    "IMPROVES_ON": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "SUPERSEDES": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "ALTERNATIVE_TO": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "CONTRADICTS": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    }
+  },
+  "concepts": {
+    "DEPENDS_ON": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "IMPROVES_ON": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "SUPERSEDES": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "ALTERNATIVE_TO": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "CONTRADICTS": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    }
+  },
+  "gold": {
+    "DEPENDS_ON": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "IMPROVES_ON": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "SUPERSEDES": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "ALTERNATIVE_TO": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    },
+    "CONTRADICTS": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "wrong_pair": 0,
+      "wrong_type": 0,
+      "unsafe_suppression": 0,
+      "missing_prerequisite": 0
+    }
+  },
+  "raw": {
+    "missing or competing cues": 50
+  }
+}

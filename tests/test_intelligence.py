@@ -40,3 +40,18 @@ class IntelligenceTests(unittest.TestCase):
         self.assertEqual(result["failed_check"], 1)
         for x in [result["before"], *result["checks"], result["fallback"]]:
             self.assertTrue(x["passed"])
+
+
+class LinkTests(unittest.TestCase):
+    def test_ambiguous(self):
+        from memengine.suggestions import suggest
+        for msg in ("a replaces b", "a does not replace b", "a replaces b and contradicts c"):
+            self.assertIsNone(suggest(("x", msg), [("1", "b"), ("2", "b")])["target"])
+
+    def test_ablation(self):
+        from eval.intelligence_links import run
+        report = run()
+        for kind, counts in report["multi"].items():
+            self.assertEqual(counts["fp"], 0)
+            self.assertEqual(counts["tp"] + counts["fn"], 4)
+            self.assertGreater(report["lexical"][kind]["fp"], 0)
