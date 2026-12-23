@@ -16,3 +16,7 @@ V1 checkpoint 2. 121 engine tests and original handoff passed. Reviewer is a syn
 Checkpoint 3. 124 tests, original handoff and subprocess demo passed. Reviewed 48/48 vs structured 44/48 at 400, scripted only. Next run python3 -m eval.intelligence_links.
 
 Checkpoint 4. 128 passing, paired scope arm matches reviewed on the template. Narrower scope can refer to unrelated changes. Next run python3 -m eval.intelligence_codec and clean export checks.
+
+## Intelligence V1 provisional handoff
+
+Clean archive at 651349b passed 131 tests and both handoffs. Run python3 -m eval.intelligence_demo then python3 -m eval.intelligence_run --suite dev --offline. See [morning report](nightshift/INTELLIGENCE_V1_REPORT.md). Scripted reviewed results 48/48, independent byte challenge pull 3/5 with a silent regression. Real-agent effect unknown. No promotion. Model setup blocked by automatic review. Next experiment requires independent collision pairs and an available approved local model.
