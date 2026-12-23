@@ -1,0 +1,19 @@
+{
+  "history": [
+    ["engineer", "labels resolved with ascii"],
+    ["engineer", "labels passed"],
+    ["engineer", "labels failed with ascii"],
+    ["engineer", "labels resolved with latin1"],
+    ["user", "labels only for kiosk"],
+    ["engineer", "labels passed"],
+    ["memory", "labels resolved with ascii"],
+    ["memory", "labels passed"]
+  ],
+  "tasks": [
+    ["labels", ["kiosk"], "636166e9"],
+    ["labels", [], "636166c3a9"],
+    ["labels receipts", ["web"], "636166c3a9"],
+    ["labels receipts", ["kiosk"], "636166c3a9"],
+    ["badges", ["kiosk"], "636166e9"]
+  ]
+}

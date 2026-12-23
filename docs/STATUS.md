@@ -14,3 +14,5 @@ V1 checkpoint 1. Development data frozen in eval/dev_v1. Next implement reader a
 V1 checkpoint 2. 121 engine tests and original handoff passed. Reviewer is a synthetic annotation fixture, never an engine capability. Next run matched offline comparisons. Model installation blocked by automatic review.
 
 Checkpoint 3. 124 tests, original handoff and subprocess demo passed. Reviewed 48/48 vs structured 44/48 at 400, scripted only. Next run python3 -m eval.intelligence_links.
+
+Checkpoint 4. 128 passing, paired scope arm matches reviewed on the template. Narrower scope can refer to unrelated changes. Next run python3 -m eval.intelligence_codec and clean export checks.
