@@ -27,3 +27,11 @@ class Bundle(unittest.TestCase):
             subprocess.check_output([*cmd, "write"], cwd=root, input=json.dumps(note).encode())
             data = json.loads(subprocess.check_output([*cmd, "read", "a"], cwd=root))
             self.assertEqual(data["body"], "note")
+            turns = [dict(turn=42, role="user", speaker="M", text="Never paint the rim.")]
+            ingest = [*cmd, "ingest", "--conversation", "example"]
+            def call(*args):
+                return json.loads(subprocess.check_output(
+                    [*ingest, *args], cwd=root, input=json.dumps(turns).encode()))
+            self.assertEqual(len(call()["pending"]), 1)
+            self.assertEqual(len(call("--apply")["pending"]), 1)
+            self.assertEqual(call("--apply")["pending"], [])

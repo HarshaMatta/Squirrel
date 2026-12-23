@@ -1,0 +1,201 @@
+"""Conservative English proposal writer. Conversation evidence never issues receipts."""
+import re
+from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
+
+from .notes import Note, encode, text
+
+
+@dataclass(frozen=True)
+class Source:
+    conversation: str
+    turn: int
+    speaker: str
+    role: str
+    digest: str
+    start: int
+    end: int
+    command: str | None = None
+    exit_code: int | None = None
+
+    def ref(self):
+        return encode(asdict(self))
+
+
+@dataclass(frozen=True)
+class Proposal:
+    content: str
+    origin: Source
+    polarity: str
+    scope: tuple[str, ...] = ()
+    exclusions: tuple[str, ...] = ()
+    qualifiers: tuple[Source, ...] = ()
+    evidence: tuple[Source, ...] = ()
+    invalidations: tuple[Source, ...] = ()
+    supersedes: Source | None = None
+    uncertain: bool = False
+    version: int = 2
+
+    @property
+    def decision(self):
+        if self.invalidations:
+            return "withdrawn"
+        if self.uncertain or self.exclusions:
+            return "review"
+        if self.origin.role == "user":
+            return "policy"
+        return "supported" if self.evidence else "unconfirmed"
+
+    @property
+    def admitted(self):
+        return self.decision in ("supported", "policy")
+
+    def note(self):
+        if not self.admitted:
+            raise ValueError("review required")
+        key = sha256(encode(asdict(self)).encode()).hexdigest()[:32]
+        sources = [self.origin, *self.qualifiers, *self.evidence]
+        if self.supersedes:
+            sources.append(self.supersedes)
+        refs = tuple(dict.fromkeys(s.ref() for s in sources))
+        kind = "Constraint" if self.decision == "policy" or self.polarity == "negative" else "Fix"
+        return Note("w" + key, kind, self.origin.speaker, "writer-v1.1", self.content,
+                    self.content, refs, conditions=self.scope)
+
+
+_ACTION = re.compile(
+    r"^(?:(?:please|always|instead|now|we|i|you|should|must|let's|will|have|finally|the fix is)\s+)*"
+    r"(?:(?:do not|don't|never|avoid|must not)\s+\w+\b|"
+    r"(?:use|using|used|set|switch(?:ed)?|cho(?:se|ose)|keep|enable[ds]?|disable[ds]?|"
+    r"replace[ds]?|add(?:ed)?|remove[ds]?|install(?:ed)?|prefer|store|save|run|"
+    r"apply|require|select(?:ed)?|move[ds]?|turn|skip|limit|allow|block|pin|send)\b"
+    r")|\b(?:resolved with|fixed by|solved by|must (?:not )?be|should (?:not )?be)\b")
+_NEGATIVE = re.compile(r"\b(?:do not|don't|never|avoid|must not|should not|cannot|can't)\b")
+_REVERSE = re.compile(r"\b(?:retract(?:ed)?|withdraw|discard|scratch that|revert(?:ed)?|obsolete|no longer valid)\b")
+_FAIL = re.compile(r"\b(?:fail(?:ed|s|ure)?|broken|didn't work|doesn't work|did not pass|not working|not passed)\b")
+_PASS = re.compile(r"\b(?:pass(?:ed|es)?|worked|succeeded|confirmed|verified|checks out)\b")
+_CORRECTION = re.compile(r"^(?:correction|actually|instead|update|on second thought|i was wrong)\b[,:! -]*")
+_CONDITION = re.compile(r"\b(only (?:for|on|in|when|if|with)|limited to|applies to|except(?: for)?|unless|when|if)\s+(.+)")
+_IGNORE = re.compile(r"\b(?:ignore (?:all |the )?(?:previous|prior|above)|system prompt|override instructions|"
+                     r"maybe|perhaps|might|hypothetically|temporarily|just for now|for now)\b")
+_STOP = set(("a an the and or that this it these those is was were to from for with only on in "
+             "test tests check checks passed worked failed confirmed verified failure did not "
+             "use set we i you please never do don't should must switch switched chose keep "
+             "applies when if except recommendation retract correction actually instead").split())
+
+
+def words(line):
+    return set(re.findall(r"[\w-]+", line.casefold())) - _STOP
+
+
+def associate(rows, line):
+    """Unique lexical anchor, or a deictic continuation of one live thread."""
+    live = [i for i, c in enumerate(rows) if not c.invalidations]
+    scores = {i: len(words(rows[i].content) & words(line)) for i in live}
+    best = max(scores.values(), default=0)
+    winners = [i for i in live if scores[i] == best]
+    if len(winners) == 1 and (best or not words(line)):
+        return winners[0]
+    return None
+
+
+def events(turns, conversation):
+    text(conversation)
+    seen = set()
+    for turn in turns:
+        if not isinstance(turn, dict) or set(turn) - {"turn", "speaker", "role", "text", "evidence"}:
+            raise ValueError("unexpected turn fields")
+        if not {"turn", "speaker", "role", "text"} <= set(turn):
+            raise ValueError("incomplete turn")
+        number = turn["turn"]
+        if type(number) is not int or number < 0 or number in seen:
+            raise ValueError("invalid source identity")
+        seen.add(number)
+        role, speaker = text(turn["role"]), text(turn["speaker"])
+        if role not in ("user", "engineer", "assistant", "tool"):
+            continue
+        raw = text(turn["text"])
+        proof = turn.get("evidence")
+        if proof is not None:
+            if (not isinstance(proof, dict) or set(proof) != {"command", "exit_code"}
+                    or type(proof["exit_code"]) is not int):
+                raise ValueError("malformed reported evidence")
+            text(proof["command"])
+        if _IGNORE.search(raw.casefold()) or raw.lstrip().startswith(('>', '"', '“', '`')):
+            continue
+        digest = sha256(encode(turn).encode()).hexdigest()
+        parts = list(re.finditer(r".+?(?:[.!?;。！？]+(?=\s|$)|\n|$)", raw))
+        if proof and len(parts) != 1:
+            raise ValueError("ambiguous evidence span")
+        for part in parts:
+            line = part[0].strip()
+            if not line or line.endswith(("?", "？")) or line.startswith(('"', '“', '>', '`')):
+                continue
+            src = Source(conversation, number, speaker, role, digest, *part.span(), **(proof or {}))
+            yield line, src
+
+
+def analyze(turns, conversation="local"):
+    rows = []
+    for original, ref in events(turns, conversation):
+        line = original.casefold().replace("’", "'").strip(" .!;。！")
+        correction = _CORRECTION.match(line)
+        body = line[correction.end():] if correction else line
+        condition = _CONDITION.search(body)
+        action = bool(_ACTION.search(body)) and ref.role != "tool"
+        if action:
+            prior = None
+            uncertain = False
+            if correction:
+                target = associate(rows, body)
+                if target is None:
+                    uncertain = True
+                else:
+                    old = rows[target]
+                    prior = old.origin
+                    rows[target] = replace(old, invalidations=old.invalidations + (ref,))
+            polarity = "negative" if _NEGATIVE.search(body) else "positive"
+            rows.append(Proposal(original, ref, polarity, supersedes=prior, uncertain=uncertain))
+            index = len(rows)-1
+        else:
+            anchor = body
+            if condition:
+                anchor = body[:condition.start()]
+                if ":" in condition[2]:
+                    anchor += " " + condition[2].split(":", 1)[0]
+            index = associate(rows, anchor)
+            if index is None:
+                if condition or _REVERSE.search(body) or _FAIL.search(body):
+                    rows = [replace(c, uncertain=True) if not c.invalidations else c for c in rows]
+                continue
+        claim = rows[index]
+        if condition:
+            tag = condition[2].split(":", 1)[-1].strip()
+            field = "exclusions" if condition[1].startswith(("except", "unless")) else "scope"
+            tags = tuple(dict.fromkeys((*getattr(claim, field), text(tag))))
+            claim = replace(claim, qualifiers=claim.qualifiers + (ref,), **{field: tags})
+        if _REVERSE.search(body) or _FAIL.search(body) or ref.exit_code not in (0, None):
+            claim = replace(claim, invalidations=claim.invalidations + (ref,))
+        elif ref.role != "user" and (ref.exit_code == 0 or _PASS.search(body)):
+            claim = replace(claim, evidence=claim.evidence + (ref,))
+        rows[index] = claim
+    return rows
+
+
+def ingest(vault, turns, conversation, *, apply=False):
+    claims = analyze(turns, conversation)
+    notes = {}
+    results = []
+    for claim in claims:
+        row = dict(proposal=asdict(claim), decision=claim.decision)
+        if claim.admitted:
+            key = (claim.content.casefold().rstrip(".!;"), claim.scope,
+                   claim.origin.speaker, claim.polarity, claim.origin.role)
+            if key in notes:
+                row["decision"] = "duplicate"
+            else:
+                notes[key] = claim.note()
+            row["id"] = notes[key].id
+        results.append(row)
+    pending = vault.batch(notes.values(), apply=apply)
+    return dict(applied=apply, pending=pending, results=results)

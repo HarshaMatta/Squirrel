@@ -6,6 +6,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from .writer import ingest
 from .compression import propose
 from .notes import Note, compress, unique
 from .retrieval import search
@@ -18,6 +19,9 @@ def parser():
     root.add_argument("--evidence", action="append", type=Path, default=[],
                       help="bind revision to this local file (repeat for every query)")
     commands = root.add_subparsers(required=True, dest="action")
+    writer = commands.add_parser("ingest", help="plan conversational proposals, stdin JSON turns")
+    writer.add_argument("--conversation", required=True)
+    writer.add_argument("--apply", action="store_true")
     commands.add_parser("write")
     commands.add_parser("rebuild").add_argument("--fts", action="store_true")
     lookup = commands.add_parser("lookup")
@@ -73,6 +77,11 @@ def execute(args):
         args.revision = evidence_revision(args.revision, args.evidence)
     vault = Vault(args.vault)
     match args.action:
+        case "ingest":
+            turns = json.load(sys.stdin, object_pairs_hook=unique)
+            if not isinstance(turns, list):
+                raise ValueError("expected a JSON turn array")
+            return ingest(vault, turns, args.conversation, apply=args.apply)
         case "propose":
             log = json.load(sys.stdin, object_pairs_hook=unique)
             return asdict(propose(log, args.key, args.author, args.agent))
