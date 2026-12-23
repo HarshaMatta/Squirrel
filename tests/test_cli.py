@@ -31,10 +31,11 @@ class CommandLine(unittest.TestCase):
             cli = [sys.executable, "-m", "memengine", "--vault", str(Path(root) / "vault")]
             note = dict(id="fix", kind="Fix", author="a", agent="one", sources=["x"],
                         summary="CSV", body="Use BOM.")
-            subprocess.check_output([*cli, "write"], input=json.dumps(note).encode())
+            note_meta = json.loads(subprocess.check_output([*cli, "write"], input=json.dumps(note).encode()))
             bound = [*cli, "--evidence", str(evidence)]
             subprocess.check_output([*bound, "receipt", "fix", "--revision", "r",
-                                     "--command", "synthetic", "--exit-code", "0"])
+                                     "--command", "synthetic", "--exit-code", "0",
+                                     "--expected-digest", note_meta["digest"]])
             query = ["status", "--revision", "r"]
             self.assertEqual(json.loads(subprocess.check_output(bound + query))["fix"], "VERIFIED")
             self.assertEqual(json.loads(subprocess.check_output(cli + query))["fix"], "UNCONFIRMED")

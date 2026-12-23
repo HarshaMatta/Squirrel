@@ -34,17 +34,19 @@ def parser():
     receipt.add_argument("--command", required=True)
     receipt.add_argument("--exit-code", required=True, type=int)
     receipt.add_argument("--revision", required=True)
-    receipt.add_argument("--expected-digest", help="reject if note digest changed before recording")
+    receipt.add_argument("--expected-digest", required=True,
+                         help="required note digest binding when recording verification receipts")
     outcome = commands.add_parser("outcome")
     outcome.add_argument("key")
     outcome.add_argument("retrieval")
-    outcome.add_argument("--requester")
-    outcome.add_argument("--revision")
+    outcome.add_argument("--requester", required=True)
+    outcome.add_argument("--revision", required=True)
     outcome.add_argument("--require-issued", action="store_true",
-                         help="enforce S5 issued retrieval binding")
+                         help="deprecated no-op; issued retrieval binding is now always enforced")
     advice = commands.add_parser("advice")
     advice.add_argument("--revision", required=True)
-    advice.add_argument("--require-issued", action="store_true")
+    advice.add_argument("--require-issued", action="store_true",
+                        help="deprecated no-op; issued retrieval binding is now always enforced")
     outcome.add_argument("result", choices=["helpful", "unused", "harmful"])
     commands.add_parser("status").add_argument("--revision", required=True)
     for name in ("search", "push", "pull"):
@@ -91,9 +93,9 @@ def execute(args):
                                              expected_digest=args.expected_digest)}
         case "outcome":
             return {"outcome": vault.outcome(args.key, args.retrieval, args.result, args.requester,
-                                             revision=args.revision, require_issued=args.require_issued)}
+                                             revision=args.revision, require_issued=True)}
         case "advice":
-            return vault.advice(args.revision, require_issued=args.require_issued)
+            return vault.advice(args.revision, require_issued=True)
         case "status":
             return vault.statuses(args.revision)
         case "search" | "pull" | "push":

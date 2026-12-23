@@ -81,7 +81,7 @@ class Hardening02OwnerDecisions(unittest.TestCase):
 
     def _add(self, note: Note, rev: str = "r"):
         self.v.write(note)
-        self.v.receipt(note.id, rev, "synthetic", 0)
+        self.v.receipt(note.id, rev, "synthetic", 0, expected_digest=note.digest())
 
     def test_g2_unusable_upgrade_falls_back_to_valid_base(self):
         # Exact Astra G2 4-node counterexample:
@@ -198,10 +198,11 @@ class Hardening02DurabilityFaultInjection(unittest.TestCase):
         self.assertEqual(list((self.root / "notes").iterdir()), [])
 
     def test_interrupted_receipt_never_marks_verified(self):
-        self.v.write(example("a"))
+        a = example("a")
+        self.v.write(a)
         with patch("memengine.vault.os.link", side_effect=OSError("link failed")):
             with self.assertRaises(OSError):
-                self.v.receipt("a", "r", "test", 0)
+                self.v.receipt("a", "r", "test", 0, expected_digest=a.digest())
         self.assertEqual(self.v.statuses("r")["a"], "PROPOSED")
         self.assertEqual(list((self.root / "receipts").iterdir()), [])
 
@@ -225,15 +226,16 @@ class Hardening02DurabilityFaultInjection(unittest.TestCase):
         self.assertEqual(self.v.lookup("csv", full_text=True), ["a"])
 
     def test_concurrent_readers_and_writers(self):
-        self.v.write(example("seed"))
-        self.v.receipt("seed", "r", "ok", 0)
+        seed = example("seed")
+        self.v.write(seed)
+        self.v.receipt("seed", "r", "ok", 0, expected_digest=seed.digest())
         sess = SearchSession(self.v)
 
         def writer(i: int):
             try:
                 nt = example(f"w{i}")
                 Vault(self.root).write(nt)
-                Vault(self.root).receipt(nt.id, "r", "ok", 0)
+                Vault(self.root).receipt(nt.id, "r", "ok", 0, expected_digest=nt.digest())
                 return "written"
             except (FileExistsError, ValueError):
                 return "conflict"
@@ -261,11 +263,12 @@ class Hardening02DurabilityFaultInjection(unittest.TestCase):
             self.v.statuses("r")
 
     def test_stale_session_reloads_after_external_receipt_failure(self):
-        self.v.write(example("a"))
-        self.v.receipt("a", "r", "ok", 0)
+        a = example("a")
+        self.v.write(a)
+        self.v.receipt("a", "r", "ok", 0, expected_digest=a.digest())
         sess = SearchSession(self.v)
         self.assertEqual([c["id"] for c in search(sess, "CSV", "r")["cards"]], ["a"])
-        Vault(self.root).receipt("a", "r", "fail", 1)
+        Vault(self.root).receipt("a", "r", "fail", 1, expected_digest=a.digest())
         self.assertEqual(search(sess, "CSV", "r")["cards"], [])
 
 

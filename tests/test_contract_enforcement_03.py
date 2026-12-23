@@ -30,7 +30,7 @@ class TestContractEnforcement03(unittest.TestCase):
 
     def _add_verified(self, note: Note, revision: str = "rev1"):
         self.vault.write(note)
-        return self.vault.receipt(note.id, revision, "pytest", 0)
+        return self.vault.receipt(note.id, revision, "pytest", 0, expected_digest=note.digest())
 
     def test_no_duplicate_cards_when_prereq_ranked_before_dependent(self):
         """Regression caught by Hardening 03 1,000-scenario SQLite parity suite (case 14/19)."""
@@ -87,7 +87,12 @@ class TestContractEnforcement03(unittest.TestCase):
         n2 = Note("n2", "Fix", "alice", "a", "beta fix", "use beta", ("s",))
         self.vault.write(n1)
         self.vault.write(n2)
-        # CLI receipt --expected-digest rejects mismatch and accepts exact digest
+        # CLI receipt requires --expected-digest; rejects missing, blank, or mismatched digest
+        no_dg = self._cli(
+            "receipt", "n1", "--command", "ok", "--exit-code", "0", "--revision", "rev1",
+            check=False,
+        )
+        self.assertNotEqual(no_dg.returncode, 0)
         bad_rc = self._cli(
             "receipt", "n1", "--command", "ok", "--exit-code", "0", "--revision", "rev1",
             "--expected-digest", "0" * 64, check=False,
@@ -98,7 +103,7 @@ class TestContractEnforcement03(unittest.TestCase):
             "--expected-digest", n1.digest(),
         )
         self.assertIn("receipt", json.loads(ok_rc.stdout))
-        self.vault.receipt("n2", "rev1", "ok", 0)
+        self.vault.receipt("n2", "rev1", "ok", 0, expected_digest=n2.digest())
 
         # --record-retrieval requires --requester
         no_req = self._cli("pull", "alpha", "--revision", "rev1", "--record-retrieval", "r1", check=False)
@@ -110,37 +115,78 @@ class TestContractEnforcement03(unittest.TestCase):
         self.assertEqual(pulled["retrieval_id"], "ret1")
         self.assertEqual([c["id"] for c in pulled["cards"]], ["n1"])
 
-        # outcome --require-issued rejects unissued, wrong note, wrong requester, wrong revision
+        # CLI outcome enforces issued binding BY DEFAULT (no --require-issued flag needed)
         for bad_args in (
+            ("outcome", "n1", "fake-ret", "helpful", "--requester", "bob", "--revision", "rev1"),
+            ("outcome", "n2", "ret1", "helpful", "--requester", "bob", "--revision", "rev1"),
+            ("outcome", "n1", "ret1", "helpful", "--requester", "mallory", "--revision", "rev1"),
+            ("outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev2"),
+            ("outcome", "n1", "ret1", "helpful"),  # missing required --requester & --revision
             ("outcome", "n1", "fake-ret", "helpful", "--requester", "bob", "--revision", "rev1", "--require-issued"),
-            ("outcome", "n2", "ret1", "helpful", "--requester", "bob", "--revision", "rev1", "--require-issued"),
-            ("outcome", "n1", "ret1", "helpful", "--requester", "mallory", "--revision", "rev1", "--require-issued"),
-            ("outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev2", "--require-issued"),
         ):
             res = self._cli(*bad_args, check=False)
             self.assertNotEqual(res.returncode, 0, msg=f"expected failure for {bad_args}")
 
-        # Record valid issued outcome AND a legacy unissued outcome on n2
-        self._cli("outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev1", "--require-issued")
-        self._cli("outcome", "n2", "unissued-ret", "helpful", "--requester", "bob")
+        # Record valid issued outcome without passing deprecated --require-issued
+        self._cli("outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev1")
 
         # Duplicate issued outcome must fail
         dup = self._cli(
-            "outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev1", "--require-issued",
+            "outcome", "n1", "ret1", "helpful", "--requester", "bob", "--revision", "rev1",
             check=False,
         )
         self.assertNotEqual(dup.returncode, 0)
 
-        # advice --require-issued counts n1 (issued) and ignores n2 (unissued)
-        strict = json.loads(self._cli("advice", "--revision", "rev1", "--require-issued").stdout)
-        self.assertEqual(strict["n1"]["helpful"], 1)
-        self.assertEqual(strict["n1"]["action"], "review_promotion")
-        self.assertEqual(strict["n2"]["helpful"], 0)
-        self.assertEqual(strict["n2"]["action"], "keep")
+        # Simulate a historical unbound outcome file already stored on disk (NO migration/deletion)
+        hist_id = self.vault.outcome("n2", "unissued-hist", "helpful", "bob", require_issued=False)
+        hist_path = self.root / "outcomes" / f"{hist_id}.json"
+        hist_bytes_before = hist_path.read_bytes()
 
-        # Legacy advice without --require-issued still surfaces unissued n2 (documented optional diagnostic)
-        legacy = json.loads(self._cli("advice", "--revision", "rev1").stdout)
-        self.assertEqual(legacy["n2"]["helpful"], 1)
+        # Default advice (without --require-issued) counts n1 (bound) and IGNORES historical unbound n2
+        default_adv = json.loads(self._cli("advice", "--revision", "rev1").stdout)
+        self.assertEqual(default_adv["n1"]["helpful"], 1)
+        self.assertEqual(default_adv["n1"]["action"], "review_promotion")
+        self.assertEqual(default_adv["n2"]["helpful"], 0)
+        self.assertEqual(default_adv["n2"]["action"], "keep")
+        # Deprecated --require-issued flag remains accepted and identical
+        strict_adv = json.loads(self._cli("advice", "--revision", "rev1", "--require-issued").stdout)
+        self.assertEqual(strict_adv, default_adv)
+        # Historical unbound outcome file preserved untouched on disk (non-destructive)
+        self.assertEqual(hist_path.read_bytes(), hist_bytes_before)
+
+    def test_evidence_integrity_defaults_and_stale_or_corrupt_records(self):
+        n1 = Note("n1", "Fix", "alice", "a", "alpha fix", "use alpha", ("s",))
+        n2 = Note("n2", "Fix", "alice", "a", "beta fix", "use beta", ("s",))
+        self.vault.write(n1)
+        self.vault.write(n2)
+        # receipt() requires expected_digest by default
+        with self.assertRaisesRegex(ValueError, "expected_digest"):
+            self.vault.receipt("n1", "rev1", "pytest", 0)
+        with self.assertRaisesRegex(ValueError, "expected_digest"):
+            self.vault.receipt("n1", "rev1", "pytest", 0, expected_digest="   ")
+        self.vault.receipt("n1", "rev1", "pytest", 0, expected_digest=n1.digest())
+        self.vault.receipt("n2", "rev1", "pytest", 0, expected_digest=n2.digest())
+        # outcome() defaults to require_issued=True
+        with self.assertRaisesRegex(ValueError, "requester and revision"):
+            self.vault.outcome("n1", "ret-x", "helpful")
+        with self.assertRaisesRegex(ValueError, "unissued"):
+            self.vault.outcome("n1", "ret-x", "helpful", "bob", revision="rev1")
+        # Issue retrieval for n1 & n2, then tamper n2 on disk -> stale outcome rejected
+        self.vault.issue_retrieval("ret-ok", "rev1", ["n1", "n2"], "bob")
+        (self.root / "notes/n2.md").write_text(n2.markdown() + "tampered", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            self.vault.outcome("n2", "ret-ok", "helpful", "bob", revision="rev1")
+        # Historical unbound outcomes (helpful AND unused) cannot promote or demote
+        for idx in range(4):
+            self.vault.outcome("n1", f"hist-{idx}", "unused", "bob", require_issued=False)
+        adv = self.vault.advice("rev1")
+        self.assertEqual(adv["n1"]["unused"], 0)
+        self.assertEqual(adv["n1"]["action"], "keep")
+        # Corrupt retrieval JSON file fails loudly instead of being silently ignored
+        self.vault.outcome("n1", "corrupt-ret", "helpful", "bob", require_issued=False)
+        (self.root / "retrievals/corrupt-ret.json").write_text("{broken", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.vault.advice("rev1")
 
     def test_cli_width_is_forwarded_to_search(self):
         self._add_verified(Note("base", "Fact", "alice", "a", "alpha", "alpha base", ("s",)))

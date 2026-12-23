@@ -37,7 +37,8 @@ def build(vault):
     for note in notes:
         vault.write(note)
         # Constructed state for a graph unit experiment, never real test evidence.
-        vault.receipt(note.id, "synthetic", "synthetic precondition", 0)
+        vault.receipt(note.id, "synthetic", "synthetic precondition", 0,
+                      expected_digest=note.digest())
     return [note.digest() for note in notes]
 
 

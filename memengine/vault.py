@@ -122,7 +122,9 @@ class Vault:
                 *, expected_digest: str | None = None) -> str:
         note = self.read(key)
         digest = note.digest()
-        if expected_digest is not None and digest != expected_digest:
+        if not isinstance(expected_digest, str) or not expected_digest.strip():
+            raise ValueError(f"receipt for {key} requires expected_digest binding")
+        if digest != expected_digest:
             raise ValueError(f"note digest changed for {key}")
         if type(exit_code) is not int:
             raise ValueError("invalid exit code")
@@ -130,7 +132,7 @@ class Vault:
                                            command=text(command), exit_code=exit_code))
 
     def outcome(self, key: str, retrieval: str, result: str, requester: str | None = None,
-                *, revision: str | None = None, require_issued: bool = False) -> str:
+                *, revision: str | None = None, require_issued: bool = True) -> str:
         if result not in {"helpful", "unused", "harmful"}:
             raise ValueError("unknown outcome")
         note = self.read(key)
@@ -191,7 +193,7 @@ class Vault:
                 states[key] = "UNCONFIRMED"
         return states
 
-    def advice(self, revision: str, *, require_issued: bool = False) -> dict:
+    def advice(self, revision: str, *, require_issued: bool = True) -> dict:
         """Surface evidence for human review. Never mutate routing or verification."""
         notes = self.notes()
         states = self.statuses(revision, notes=notes)
@@ -210,10 +212,11 @@ class Vault:
             if row["digest"] != notes[key].digest():
                 continue
             if require_issued:
-                try:
-                    issued = self.read_retrieval(pair[1])
-                except ValueError:
+                rpath = self.root / "retrievals" / (pair[1] + ".json")
+                if not rpath.exists() and not rpath.is_symlink():
+                    # Historical unbound outcome preserved on disk; never influences promotion/demotion.
                     continue
+                issued = self.read_retrieval(pair[1])
                 if (issued["revision"] != revision
                         or issued["requester"] != row["requester"]
                         or issued["returned"].get(key) != row["digest"]):

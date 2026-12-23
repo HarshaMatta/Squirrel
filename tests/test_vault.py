@@ -56,13 +56,15 @@ class Storage(unittest.TestCase):
             self.vault.write(example("new", conditions=("v3",), edges=(Edge("SUPERSEDES", "base"),)))
 
     def test_receipts_and_outcomes(self):
+        base_digest = self.vault.read("base").digest()
         self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
-        self.vault.receipt("base", "previous", "test", 1)
+        self.vault.receipt("base", "previous", "test", 1, expected_digest=base_digest)
         self.assertEqual(self.vault.statuses("r")["base"], "PROPOSED")
-        self.vault.receipt("base", "r", "test", 0)
+        self.vault.receipt("base", "r", "test", 0, expected_digest=base_digest)
         self.assertEqual(self.vault.statuses("r")["base"], "VERIFIED")
         self.assertEqual(self.vault.statuses("other")["base"], "UNCONFIRMED")
-        self.vault.outcome("base", "event", "helpful")
+        self.vault.issue_retrieval("event", "r", ["base"], "bob")
+        self.vault.outcome("base", "event", "helpful", "bob", revision="r")
         self.assertEqual(len(list((self.root / "outcomes").iterdir())), 1)
         (self.root / "notes/base.md").write_text(example().markdown() + "changed")
         self.assertEqual(self.vault.statuses("r")["base"], "UNCONFIRMED")
@@ -89,23 +91,28 @@ class Storage(unittest.TestCase):
             compress("new", turns[:1], "a", "one")
 
     def test_advice_never_promotes_without_verified_cross_author_use(self):
-        self.vault.outcome("base", "one", "helpful", "alice")
-        self.vault.outcome("base", "two", "helpful", "bob")
+        base_digest = self.vault.read("base").digest()
+        self.vault.issue_retrieval("one", "r", ["base"], "alice")
+        self.vault.issue_retrieval("two", "r", ["base"], "bob")
+        self.vault.outcome("base", "one", "helpful", "alice", revision="r")
+        self.vault.outcome("base", "two", "helpful", "bob", revision="r")
         self.assertEqual(self.vault.advice("r")["base"]["action"], "keep")
         with self.assertRaises(FileExistsError):
-            self.vault.outcome("base", "two", "helpful", "bob")
-        self.vault.receipt("base", "r", "test", 0)
+            self.vault.outcome("base", "two", "helpful", "bob", revision="r")
+        self.vault.receipt("base", "r", "test", 0, expected_digest=base_digest)
         self.assertEqual(self.vault.advice("r")["base"]["action"], "review_promotion")
         for key in ("a", "b", "c"):
-            self.vault.outcome("base", key, "unused")
+            self.vault.issue_retrieval(key, "r", ["base"], "charlie")
+            self.vault.outcome("base", key, "unused", "charlie", revision="r")
         self.assertEqual(self.vault.advice("r")["base"]["action"], "review_demotion")
         self.assertEqual(self.vault.statuses("r")["base"], "VERIFIED")
 
     def test_conflicting_receipts_fail_closed(self):
-        self.vault.receipt("base", "r", "test", 0)
-        self.vault.receipt("base", "r", "other test", 1)
+        base_digest = self.vault.read("base").digest()
+        self.vault.receipt("base", "r", "test", 0, expected_digest=base_digest)
+        self.vault.receipt("base", "r", "other test", 1, expected_digest=base_digest)
         self.assertEqual(self.vault.statuses("r")["base"], "UNCONFIRMED")
-        self.vault.receipt("base", "new", "test", 0)
+        self.vault.receipt("base", "new", "test", 0, expected_digest=base_digest)
         self.assertEqual(self.vault.statuses("new")["base"], "VERIFIED")
 
     def test_reject_credential_shapes_before_write(self):

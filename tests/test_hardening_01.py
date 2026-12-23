@@ -25,8 +25,9 @@ class RoleAHardening(unittest.TestCase):
         self.v = Vault(self.root)
 
     def test_m2_reject_string_conditions_and_spheres(self):
-        self.v.write(example("a", conditions=("a",), spheres=("data",)))
-        self.v.receipt("a", "r", "test", 0)
+        a = example("a", conditions=("a",), spheres=("data",))
+        self.v.write(a)
+        self.v.receipt("a", "r", "test", 0, expected_digest=a.digest())
         # Bare string must NOT split into {"d", "a", "t"}!
         with self.assertRaises(ValueError):
             search(self.v, "CSV", "r", conditions="data")
@@ -62,9 +63,11 @@ class RoleAHardening(unittest.TestCase):
         self.assertEqual(self.v.lookup("csv", full_text=True), ["a"])
 
     def test_s4_orphan_receipt_and_outcome_typed_errors(self):
-        self.v.write(example("a"))
-        self.v.receipt("a", "r", "test", 0)
-        self.v.outcome("a", "ev1", "helpful", "bob")
+        a = example("a")
+        self.v.write(a)
+        self.v.receipt("a", "r", "test", 0, expected_digest=a.digest())
+        self.v.issue_retrieval("ev1", "r", ["a"], "bob")
+        self.v.outcome("a", "ev1", "helpful", "bob", revision="r")
         (self.root / "notes/a.md").unlink()
         with self.assertRaisesRegex(ValueError, "orphan receipt"):
             self.v.statuses("r")
@@ -125,10 +128,10 @@ class RoleAHardening(unittest.TestCase):
     def test_g3_oversize_conflict_and_deps_omitted_diagnostics(self):
         # 4-way conflict exceeds 3-card ceiling -> explicit oversize_conflicts diagnostic
         self.v.write(example("c0"))
-        self.v.receipt("c0", "r", "ok", 0)
+        self.v.receipt("c0", "r", "ok", 0, expected_digest=self.v.read("c0").digest())
         for i in range(1, 4):
             self.v.write(example(f"c{i}", edges=(Edge("CONTRADICTS", "c0"),)))
-            self.v.receipt(f"c{i}", "r", "ok", 0)
+            self.v.receipt(f"c{i}", "r", "ok", 0, expected_digest=self.v.read(f"c{i}").digest())
         res = search(self.v, "CSV", "r", budget=99999)
         self.assertEqual(res["cards"], [])
         self.assertTrue(res["oversize_conflicts"])
@@ -138,8 +141,8 @@ class RoleAHardening(unittest.TestCase):
         v2 = Vault(Path(td2.name))
         v2.write(Note("dep", "Fact", "a", "x", "unrelated dep", "dep body", ("s",)))
         v2.write(Note("par", "Fix", "a", "x", "CSV alpha", "use alpha", ("s",), edges=(Edge("DEPENDS_ON", "dep"),)))
-        v2.receipt("dep", "r", "ok", 0)
-        v2.receipt("par", "r", "ok", 0)
+        v2.receipt("dep", "r", "ok", 0, expected_digest=v2.read("dep").digest())
+        v2.receipt("par", "r", "ok", 0, expected_digest=v2.read("par").digest())
         r0 = search(v2, "alpha", "r", hops=0)
         # Hardening 02 G3 owner decision: mandatory prerequisites accompany dependent notes atomically
         self.assertEqual(sorted(c["id"] for c in r0["cards"]), ["dep", "par"])

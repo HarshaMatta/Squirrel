@@ -18,7 +18,7 @@ class Knowledge(unittest.TestCase):
 
     def add(self, note):
         self.v.write(note)
-        self.v.receipt(note.id, "r", "synthetic", 0)
+        self.v.receipt(note.id, "r", "synthetic", 0, expected_digest=note.digest())
 
     def ids(self, task="CSV", **options):
         return [c["id"] for c in search(self.v, task, "r", **options)["cards"]]
@@ -33,7 +33,7 @@ class Knowledge(unittest.TestCase):
     def test_supersession_requires_evidence(self):
         self.v.write(example("new", edges=(Edge("SUPERSEDES", "base"),)))
         self.assertEqual(self.ids(), ["base"])
-        self.v.receipt("new", "r", "synthetic", 0)
+        self.v.receipt("new", "r", "synthetic", 0, expected_digest=self.v.read("new").digest())
         self.assertEqual(self.ids(), ["new"])
         self.assertEqual(search(self.v, "csv", "other")["cards"], [])
 
@@ -121,7 +121,7 @@ class Knowledge(unittest.TestCase):
         other = Vault(self.v.root)
         for rev in ("r", "r", "other", "r"):
             self.assertEqual(search(session, "csv", rev), search(self.v, "csv", rev))
-        other.receipt("base", "r", "failing check", 1)
+        other.receipt("base", "r", "failing check", 1, expected_digest=other.read("base").digest())
         self.assertEqual(search(session, "csv", "r")["cards"], [])
         self.add(example("next"))
         self.assertEqual(search(session, "csv", "r")["cards"][0]["id"], "next")
