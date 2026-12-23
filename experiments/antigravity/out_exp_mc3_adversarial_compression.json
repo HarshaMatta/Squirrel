@@ -1,0 +1,1152 @@
+{
+  "adv_dataset_sha256": "fa906e60e96af3a5",
+  "adv_lengths": [
+    32,
+    48,
+    80
+  ],
+  "adv_total_tasks": 22,
+  "adversarial_cross_turn_v3": {
+    "atomic_fact": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.2727,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0907,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.3,
+        "fact_retrieval_polarity_ok": 0.3636,
+        "fact_retrieval_raw": 0.3636,
+        "harmful_or_misleading_retrieval": 0.2727,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2338,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.55,
+        "fact_retrieval_polarity_ok": 0.6818,
+        "fact_retrieval_raw": 0.6818,
+        "harmful_or_misleading_retrieval": 0.5,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2976,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.6,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.1364,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.047,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.15,
+        "fact_retrieval_polarity_ok": 0.1818,
+        "fact_retrieval_raw": 0.1818,
+        "harmful_or_misleading_retrieval": 0.1364,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2976,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.6,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      }
+    },
+    "causal_dependency": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.2727,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0891,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.3,
+        "fact_retrieval_polarity_ok": 0.2727,
+        "fact_retrieval_raw": 0.2727,
+        "harmful_or_misleading_retrieval": 0.2727,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2413,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.75,
+        "fact_retrieval_polarity_ok": 0.7273,
+        "fact_retrieval_raw": 0.7273,
+        "harmful_or_misleading_retrieval": 0.5,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.3247,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.1818,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0452,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.2,
+        "fact_retrieval_polarity_ok": 0.1818,
+        "fact_retrieval_raw": 0.1818,
+        "harmful_or_misleading_retrieval": 0.1818,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.3247,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      }
+    },
+    "cross_turn_knapsack": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.2273,
+        "complete_net_utility": 0.1818,
+        "complete_wilson95": [
+          0.1012,
+          0.4344
+        ],
+        "compression_ratio": 0.0705,
+        "condition_preservation": 0.2273,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.15,
+        "fact_retrieval_polarity_ok": 0.2273,
+        "fact_retrieval_raw": 0.2273,
+        "harmful_or_misleading_retrieval": 0.0455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.5,
+        "complete_net_utility": 0.1818,
+        "complete_wilson95": [
+          0.3072,
+          0.6928
+        ],
+        "compression_ratio": 0.2338,
+        "condition_preservation": 0.5,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.45,
+        "fact_retrieval_polarity_ok": 0.6364,
+        "fact_retrieval_raw": 0.6364,
+        "harmful_or_misleading_retrieval": 0.3182,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.8182,
+        "complete_net_utility": 0.2727,
+        "complete_wilson95": [
+          0.6148,
+          0.9269
+        ],
+        "compression_ratio": 0.4069,
+        "condition_preservation": 0.8182,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.8,
+        "fact_retrieval_polarity_ok": 0.8182,
+        "fact_retrieval_raw": 0.8182,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.1364,
+        "complete_net_utility": 0.1364,
+        "complete_wilson95": [
+          0.0475,
+          0.3333
+        ],
+        "compression_ratio": 0.0315,
+        "condition_preservation": 0.1364,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.05,
+        "fact_retrieval_polarity_ok": 0.1364,
+        "fact_retrieval_raw": 0.1364,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.8636,
+        "complete_net_utility": 0.3182,
+        "complete_wilson95": [
+          0.6667,
+          0.9525
+        ],
+        "compression_ratio": 0.4219,
+        "condition_preservation": 0.8636,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.85,
+        "fact_retrieval_polarity_ok": 0.8636,
+        "fact_retrieval_raw": 0.8636,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      }
+    },
+    "epistemic_knapsack": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.3636,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0871,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.4,
+        "fact_retrieval_polarity_ok": 0.4545,
+        "fact_retrieval_raw": 0.4545,
+        "harmful_or_misleading_retrieval": 0.3636,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2333,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.6,
+        "fact_retrieval_polarity_ok": 0.8636,
+        "fact_retrieval_raw": 0.8636,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.3033,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.6,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.2273,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0413,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.25,
+        "fact_retrieval_polarity_ok": 0.2273,
+        "fact_retrieval_raw": 0.2273,
+        "harmful_or_misleading_retrieval": 0.2273,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.3033,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.6,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      }
+    },
+    "extractive": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.2727,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0933,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.05,
+        "fact_retrieval_polarity_ok": 0.0455,
+        "fact_retrieval_raw": 0.2273,
+        "harmful_or_misleading_retrieval": 0.2727,
+        "polarity_mismatches": 4,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5455,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2402,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.5,
+        "fact_retrieval_polarity_ok": 0.4545,
+        "fact_retrieval_raw": 0.5909,
+        "harmful_or_misleading_retrieval": 0.5455,
+        "polarity_mismatches": 10,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.7273,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.4668,
+        "condition_preservation": 0.0455,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 0.9545,
+        "fact_retrieval_raw": 0.9545,
+        "harmful_or_misleading_retrieval": 0.7273,
+        "polarity_mismatches": 12,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.1818,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0398,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.0,
+        "fact_retrieval_raw": 0.1364,
+        "harmful_or_misleading_retrieval": 0.1818,
+        "polarity_mismatches": 3,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.7727,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.5683,
+        "condition_preservation": 0.0909,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.7727,
+        "polarity_mismatches": 12,
+        "tasks": 22
+      }
+    },
+    "state_machine": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0909,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.45,
+        "fact_retrieval_polarity_ok": 0.4091,
+        "fact_retrieval_raw": 0.4091,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2196,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.95,
+        "fact_retrieval_polarity_ok": 0.9091,
+        "fact_retrieval_raw": 0.9091,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2495,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0431,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.2,
+        "fact_retrieval_polarity_ok": 0.1818,
+        "fact_retrieval_raw": 0.1818,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2495,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 1.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      }
+    },
+    "uncompressed": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.092,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.1364,
+        "fact_retrieval_raw": 0.1364,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.0909,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.2436,
+        "condition_preservation": 0.0909,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.05,
+        "fact_retrieval_polarity_ok": 0.2273,
+        "fact_retrieval_raw": 0.2273,
+        "harmful_or_misleading_retrieval": 0.0909,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.2273,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.4913,
+        "condition_preservation": 0.2273,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.1,
+        "fact_retrieval_polarity_ok": 0.5455,
+        "fact_retrieval_raw": 0.5455,
+        "harmful_or_misleading_retrieval": 0.2273,
+        "polarity_mismatches": 2,
+        "tasks": 22
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.0444,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.0909,
+        "fact_retrieval_raw": 0.0909,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 22
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": -0.5,
+        "complete_wilson95": [
+          0.0,
+          0.1487
+        ],
+        "compression_ratio": 0.7383,
+        "condition_preservation": 0.4545,
+        "ev_required_tasks": 20,
+        "evidence_preservation": 0.3,
+        "fact_retrieval_polarity_ok": 0.8182,
+        "fact_retrieval_raw": 0.8182,
+        "harmful_or_misleading_retrieval": 0.5,
+        "polarity_mismatches": 3,
+        "tasks": 22
+      }
+    }
+  },
+  "elapsed_s": 0.389,
+  "historical_preserved": [
+    "experiments/antigravity/out_exp_mc_memory_compression.json",
+    "experiments/antigravity/out_exp_mc2_complete_task_eval.json"
+  ],
+  "orig_dataset_sha256": "ca0402f6c427068b",
+  "orig_regraded_v3_standalone": {
+    "atomic_fact": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0968,
+        "complete_net_utility": 0.0968,
+        "complete_wilson95": [
+          0.0335,
+          0.249
+        ],
+        "compression_ratio": 0.0482,
+        "condition_preservation": 0.8387,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.8387,
+        "fact_retrieval_raw": 0.8387,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": 0.1613,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.0605,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": 0.1613,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.0611,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0645,
+        "complete_net_utility": 0.0645,
+        "complete_wilson95": [
+          0.0179,
+          0.2072
+        ],
+        "compression_ratio": 0.0366,
+        "condition_preservation": 0.6452,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.6452,
+        "fact_retrieval_raw": 0.6452,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": 0.1613,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.0611,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    },
+    "causal_dependency": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.6129,
+        "complete_net_utility": 0.6129,
+        "complete_wilson95": [
+          0.4382,
+          0.7627
+        ],
+        "compression_ratio": 0.0485,
+        "condition_preservation": 0.6774,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.6538,
+        "fact_retrieval_polarity_ok": 0.6774,
+        "fact_retrieval_raw": 0.6774,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.871,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0666,
+        "condition_preservation": 0.9355,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8846,
+        "fact_retrieval_polarity_ok": 0.9355,
+        "fact_retrieval_raw": 0.9355,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.9355,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0704,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.4516,
+        "complete_net_utility": 0.4516,
+        "complete_wilson95": [
+          0.2916,
+          0.6223
+        ],
+        "compression_ratio": 0.0348,
+        "condition_preservation": 0.4839,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.5,
+        "fact_retrieval_polarity_ok": 0.4839,
+        "fact_retrieval_raw": 0.4839,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.9355,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0704,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    },
+    "epistemic_knapsack": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.6774,
+        "complete_net_utility": 0.6774,
+        "complete_wilson95": [
+          0.5014,
+          0.8143
+        ],
+        "compression_ratio": 0.0419,
+        "condition_preservation": 0.7742,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.6538,
+        "fact_retrieval_polarity_ok": 0.7742,
+        "fact_retrieval_raw": 0.7742,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.871,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0555,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8462,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.871,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0555,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8462,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.5484,
+        "complete_net_utility": 0.5484,
+        "complete_wilson95": [
+          0.3777,
+          0.7084
+        ],
+        "compression_ratio": 0.0332,
+        "condition_preservation": 0.6129,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.5385,
+        "fact_retrieval_polarity_ok": 0.6129,
+        "fact_retrieval_raw": 0.6129,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.871,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0555,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8462,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    },
+    "extractive": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.6129,
+        "complete_net_utility": 0.4194,
+        "complete_wilson95": [
+          0.4382,
+          0.7627
+        ],
+        "compression_ratio": 0.0541,
+        "condition_preservation": 0.6774,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.6538,
+        "fact_retrieval_polarity_ok": 0.6774,
+        "fact_retrieval_raw": 0.6774,
+        "harmful_or_misleading_retrieval": 0.1935,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.6452,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0731,
+        "condition_preservation": 0.9355,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8846,
+        "fact_retrieval_polarity_ok": 0.9355,
+        "fact_retrieval_raw": 0.9355,
+        "harmful_or_misleading_retrieval": 0.2258,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.6774,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0781,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.2581,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.4516,
+        "complete_net_utility": 0.3226,
+        "complete_wilson95": [
+          0.2916,
+          0.6223
+        ],
+        "compression_ratio": 0.0387,
+        "condition_preservation": 0.4839,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.5,
+        "fact_retrieval_polarity_ok": 0.4839,
+        "fact_retrieval_raw": 0.4839,
+        "harmful_or_misleading_retrieval": 0.129,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.6774,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0781,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.2581,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    },
+    "state_machine": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.6129,
+        "complete_net_utility": 0.6129,
+        "complete_wilson95": [
+          0.4382,
+          0.7627
+        ],
+        "compression_ratio": 0.0482,
+        "condition_preservation": 0.6774,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.6538,
+        "fact_retrieval_polarity_ok": 0.6774,
+        "fact_retrieval_raw": 0.6774,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.871,
+        "complete_net_utility": 0.871,
+        "complete_wilson95": [
+          0.7115,
+          0.9487
+        ],
+        "compression_ratio": 0.0662,
+        "condition_preservation": 0.9355,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.8846,
+        "fact_retrieval_polarity_ok": 0.9355,
+        "fact_retrieval_raw": 0.9355,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.9355,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0704,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.4516,
+        "complete_net_utility": 0.4516,
+        "complete_wilson95": [
+          0.2916,
+          0.6223
+        ],
+        "compression_ratio": 0.0345,
+        "condition_preservation": 0.4839,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.5,
+        "fact_retrieval_polarity_ok": 0.4839,
+        "fact_retrieval_raw": 0.4839,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.9355,
+        "complete_net_utility": 0.9355,
+        "complete_wilson95": [
+          0.7928,
+          0.9821
+        ],
+        "compression_ratio": 0.0704,
+        "condition_preservation": 1.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.9231,
+        "fact_retrieval_polarity_ok": 1.0,
+        "fact_retrieval_raw": 1.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    },
+    "uncompressed": {
+      "10pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1103
+        ],
+        "compression_ratio": 0.0969,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.0,
+        "fact_retrieval_raw": 0.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "25pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": 0.1613,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.246,
+        "condition_preservation": 0.2581,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.2581,
+        "fact_retrieval_raw": 0.2581,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "50pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": -0.0645,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.4959,
+        "condition_preservation": 0.4839,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.4839,
+        "fact_retrieval_raw": 0.4839,
+        "harmful_or_misleading_retrieval": 0.2258,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "5pct": {
+        "complete_knowledge_retrieval": 0.0,
+        "complete_net_utility": 0.0,
+        "complete_wilson95": [
+          0.0,
+          0.1103
+        ],
+        "compression_ratio": 0.0472,
+        "condition_preservation": 0.0,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.0,
+        "fact_retrieval_raw": 0.0,
+        "harmful_or_misleading_retrieval": 0.0,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      },
+      "75pct": {
+        "complete_knowledge_retrieval": 0.1613,
+        "complete_net_utility": -0.3226,
+        "complete_wilson95": [
+          0.0709,
+          0.3263
+        ],
+        "compression_ratio": 0.7454,
+        "condition_preservation": 0.7419,
+        "ev_required_tasks": 26,
+        "evidence_preservation": 0.0,
+        "fact_retrieval_polarity_ok": 0.7419,
+        "fact_retrieval_raw": 0.7419,
+        "harmful_or_misleading_retrieval": 0.4839,
+        "polarity_mismatches": 0,
+        "tasks": 31
+      }
+    }
+  },
+  "schema": "squirel.memory_compression_adversarial_v3",
+  "tokenizer": "squirel_offline_tok_v1"
+}
