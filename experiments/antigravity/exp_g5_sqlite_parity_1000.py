@@ -168,9 +168,9 @@ def _eval_single_case(
                 )
                 vault.write(note)
                 if n["status"] == "VERIFIED":
-                    vault.receipt(n["id"], "rev1", "pytest", 0)
+                    vault.receipt(n["id"], "rev1", "pytest", 0, expected_digest=note.digest())
                 elif n["status"] == "UNCONFIRMED":
-                    vault.receipt(n["id"], "rev1", "pytest", 1)
+                    vault.receipt(n["id"], "rev1", "pytest", 1, expected_digest=note.digest())
                 sql.write_note(
                     {
                         "id": n["id"],
@@ -231,7 +231,8 @@ def _eval_single_case(
                 ep = ev_dir / "notes" / f"{inc_update_id}.md"
                 ep.write_text(ep.read_text(encoding="utf-8").replace(orig["body"], new_body), encoding="utf-8")
                 # Re-issue receipt on E for updated digest
-                vault.receipt(inc_update_id, "rev1", "pytest", 0 if orig["status"] == "VERIFIED" else 1)
+                vault.receipt(inc_update_id, "rev1", "pytest", 0 if orig["status"] == "VERIFIED" else 1,
+                              expected_digest=vault.read(inc_update_id).digest())
                 sql.write_note(
                     {
                         "id": orig["id"],
