@@ -35,6 +35,10 @@ def grade(key, context, records, limit, status="ok"):
     accurate = ids == needed
     qualified = scopes == ([key["scope"]] if needed else [])
     valid = all(r["issued"] is True for r in records)
+    if records:
+        cards = [json.loads(line) for line in context.splitlines()]
+        valid = valid and len(cards) == len(records) and all(
+            card == record["card"] for card, record in zip(cards, records))
     silence = not context and not records
     return dict(executed=valid, complete=valid and qualified and accurate and (bool(context) if needed else silence),
                 boundary=valid and silence and not needed, evidence=accurate, qualifier=qualified,
@@ -48,4 +52,5 @@ def score(task, key, context, records, limit, status="ok"):
         result = answer(task["query"], context)
         metrics.update(answer=result, passed=result == {"value": key["value"]}
                        and (bool(key["sources"]) or metrics["boundary"]))
+    metrics["complete"] &= metrics["passed"]
     return metrics

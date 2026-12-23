@@ -22,7 +22,7 @@ def review(turns, notes, prefer):
     n = len(turns)
     approved = {}
     for start, end in [(5, n-4), (n-2, n)]:
-        scope = tuple(turns[end-2]["text"].split()[2:])
+        scope = tuple(turns[end-2]["text"].split()[3:])
         approved[(sources[start-1], sources[end-2], sources[end-1])] = (
             turns[start-1]["text"], scope, turns[start-1]["speaker"])
     for i in [3, *range(8, n-5, 2)]:

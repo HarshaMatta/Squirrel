@@ -2,7 +2,7 @@
 import argparse
 import json
 import resource
-import subprocess
+import hashlib
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -48,7 +48,9 @@ def pull(vault, issued, task, cap):
         note = vault.read(card["id"])
         if issued.get(note.id) != note.digest() or vault.statuses(REV)[note.id] != "VERIFIED":
             raise ValueError("unissued delivery")
-        records.append(dict(sources=[int(s.split("#")[-1]) for s in note.sources],
+        if card["body"] != note.body or card["conditions"] != list(note.conditions) or card["summary"] != note.summary:
+            raise ValueError("card mismatch")
+        records.append(dict(card=card, sources=[int(s.split("#")[-1]) for s in note.sources],
                             scope=list(note.conditions), issued=True, digest=note.digest()))
     reason = "delivered" if records else ("budget or bundle" if reply["skipped"]
                                          else "no eligible lexical match")
@@ -74,7 +76,7 @@ def case(history, task, key, arm, cap):
         payload = encode(card)
         if count(payload) > cap:
             return "", [], "oracle budget", {}
-        return payload, [dict(card, issued=True)], "oracle", {}
+        return payload, [dict(card, card=card, issued=True)], "oracle", {}
     with tempfile.TemporaryDirectory() as root:
         vault, issued, log = prepare(Path(root), history, arm)
         cold = perf_counter()
@@ -130,7 +132,9 @@ def benchmark(out):
                             c[field] += row.get(field, 0)
                         for field in (("complete", "qualifier", "evidence") if key["sources"] else ("boundary",)):
                             c[field] += row.get(field, 0)
-    return dict(schema="intelligence-dev-1", freeze=FREEZE, totals=totals, families=families,
+    hashes = {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+              for folder in ("eval", "memengine") for path in sorted(Path(folder).glob("*.py"))}
+    return dict(sources=hashes, schema="intelligence-dev-1", freeze=FREEZE, totals=totals, families=families,
                 peak_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 
@@ -141,7 +145,8 @@ def main():
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     root = args.out or Path(tempfile.mkdtemp(prefix="squirel-v1-"))
-    root.mkdir(exist_ok=True, parents=True)
+    if args.out:
+        root.mkdir(parents=True)
     print(root)
     with (root/"traces.jsonl").open("x") as out:
         report = benchmark(out)
