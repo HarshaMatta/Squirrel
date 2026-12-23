@@ -13,8 +13,10 @@ from memengine.compression import propose
 from memengine.notes import encode
 from memengine.proposals import compress, extract, publish_batch
 from memengine.retrieval import search
+from memengine.suggestions import narrower
 from memengine.vault import Vault
 
+from .paired import paired
 from .intelligence_cases import FREEZE, load, score
 from .intelligence_review import REV, issue, review
 
@@ -36,7 +38,11 @@ def write(history, arm):
 def prepare(root, history, arm):
     vault = Vault(root)
     notes, log = write(history, arm)
-    plan, approved = review(history, notes, arm == "reviewed")
+    suggestions = []
+    if arm == "suggested":
+        suggestions = [narrower(n, notes[:i]) for i, n in enumerate(notes)]
+        log = log + suggestions
+    plan, approved = review(history, notes, arm == "reviewed", suggestions)
     publish_batch(vault, plan, apply=True)
     return vault, issue(vault, approved), log
 
@@ -106,13 +112,14 @@ def run_one(history, task, key, arm, cap):
 
 def benchmark(out):
     histories, tasks, keys = map(load, ("history", "tasks", "keys"))
+    pairs = defaultdict(list)
     totals = defaultdict(Counter)
     families = defaultdict(lambda: defaultdict(Counter))
     for cap in FREEZE["caps"]:
         for trial in range(FREEZE["trials"]):
             for i, (task, key) in enumerate(zip(tasks, keys, strict=True)):
                 family = task["history"]
-                for arm in FREEZE["arms"]:
+                for arm in [*FREEZE["arms"], "suggested"]:
                     if arm == "full" and cap != 400:
                         continue
                     row = run_one(histories[family], task, key, arm, cap)
@@ -120,9 +127,17 @@ def benchmark(out):
                     out.write(encode(row)+"\n")
                     if arm == "none":
                         base = row["passed"]
+                        baseline_valid = row["executed"]
                     match = ("both_pass" if base else "rescued") if row["passed"] else (
                         "regression" if base else "both_fail")
                     label = f"{arm}-{cap}"
+                    available = baseline_valid and row["executed"]
+                    pairs[label].append(dict(id=f"t{i}-r{trial}", competency=f"domain{family}",
+                                             no_memory=base if available else None,
+                                             memory=row["passed"] if available else None,
+                                             unavailable=None if available else row["status"]))
+                    if not available:
+                        match = "unavailable"
                     for c in (totals[label], families[label][family]):
                         c[match] += 1
                         c[row["status"]] += 1
@@ -134,7 +149,13 @@ def benchmark(out):
                             c[field] += row.get(field, 0)
     hashes = {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
               for folder in ("eval", "memengine") for path in sorted(Path(folder).glob("*.py"))}
-    return dict(sources=hashes, schema="intelligence-dev-1", freeze=FREEZE, totals=totals, families=families,
+    for arm, rows in pairs.items():
+        summary = paired(dict(benchmark="synthetic-dev", revision=FREEZE["digests"]["tasks"],
+                              evaluator="fixed-client-v1", license="internal development",
+                              arm=arm, tasks=rows))
+        if len(summary["competencies"]) != len(histories):
+            raise ValueError("family omitted")
+    return dict(sources=hashes, schema="intelligence-dev-1.1", exploratory=["suggested"], freeze=FREEZE, totals=totals, families=families,
                 peak_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 

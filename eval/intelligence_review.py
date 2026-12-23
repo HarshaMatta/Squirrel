@@ -16,7 +16,7 @@ def refs(turns):
     return result
 
 
-def review(turns, notes, prefer):
+def review(turns, notes, prefer, suggestions=()):
     # Fixed reviewer annotations for the development scripts only.
     sources = refs(turns)
     n = len(turns)
@@ -31,7 +31,11 @@ def review(turns, notes, prefer):
     plan = []
     for note in notes:
         if approved.get(note.sources) == (note.body, note.conditions, note.author) and note.summary == note.body.split()[0] and not note.edges:
-            if prefer and note.sources[0] == sources[n-3] and sources[4] in accepted:
+            predecessor = accepted.get(sources[4])
+            proposed = predecessor and any(
+                row["source"] == note.id and row["relation"] == "IMPROVES_ON"
+                and row["target"] == predecessor.id for row in suggestions)
+            if (prefer or proposed) and note.sources[0] == sources[n-3] and predecessor:
                 prev = accepted[sources[4]].id
                 note = replace(note, edges=(Edge("IMPROVES_ON", prev),), derived_from=(prev,))
             accepted[note.sources[0]] = note

@@ -55,3 +55,28 @@ class LinkTests(unittest.TestCase):
             self.assertEqual(counts["fp"], 0)
             self.assertEqual(counts["tp"] + counts["fn"], 4)
             self.assertGreater(report["lexical"][kind]["fp"], 0)
+
+    def test_narrower(self):
+        from dataclasses import replace
+        from memengine.suggestions import narrower
+        from eval.intelligence_run import write
+        _, base, newer = write(load("history")[1], "structured")[0]
+        self.assertEqual(narrower(newer, [base])["target"], base.id)
+        for alt in (replace(newer, author=base.author), replace(newer, conditions=("v2",))):
+            self.assertIsNone(narrower(alt, [base])["target"])
+        self.assertIsNone(narrower(newer, [base, replace(base, id="another", conditions=())])["target"])
+        # Known false suggestion: topic equality cannot distinguish dimensions.
+        unrelated = replace(newer, body="kiln resolved with charcoal")
+        self.assertEqual(narrower(unrelated, [base])["target"], base.id)
+        self.assertFalse(unrelated.edges)
+
+    def test_case_155(self):
+        from memengine.notes import Note, Edge
+        from memengine.graph import Graph
+        notes = {key: Note(key, "Fix", "team", "agent", "title", "body", ("source",),
+                           conditions=scope, edges=edges) for key, scope, edges in [
+            ("n0", ("c3",), ()), ("n1", (), ()),
+            ("n2", ("c1",), (Edge("DEPENDS_ON", "n0"), Edge("IMPROVES_ON", "n1")))]}
+        valid, preferred = Graph(notes).evaluate(dict.fromkeys(notes, "VERIFIED"), {"c1", "c2"})
+        self.assertEqual(valid, {"n1"})
+        self.assertEqual(preferred, {"n1"})
