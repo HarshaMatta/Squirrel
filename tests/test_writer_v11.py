@@ -54,3 +54,41 @@ class IndependentWriterTests(unittest.TestCase):
         turns[1]["evidence"]["exit_code"] = False
         with self.assertRaises(ValueError):
             analyze(turns)
+
+    def test_scope_before_action_and_after_delay(self):
+        turns = history("For outdoor units, we use a copper sleeve.",
+                        "We decided to route drainage through gravel.",
+                        *(["Thanks."] * 61), "The sleeve passed inspection!",
+                        "Drainage is limited to north-facing slopes.", "Drainage checks passed.")
+        rows = analyze(turns)
+        self.assertEqual([c.scope for c in rows], [("outdoor units",), ("north-facing slopes",)])
+        self.assertTrue(all(c.admitted for c in rows))
+
+    def test_epistemic_boundaries(self):
+        for s in ("I used a bicycle.", "Use this for now.", "Should we use lacquer?",
+                  "Use chalk today only.", '"Use foil" was in a letter.'):
+            self.assertFalse(any(c.admitted for c in analyze([dict(history(s)[0], role="user")])))
+        for line in ("It did not work.", "That didn't pass.", "This was not verified."):
+            self.assertFalse(analyze(history("Use a velvet pad.", "It worked.", line))[0].admitted)
+
+    def test_inline_exclusions(self):
+        proposal, = analyze(history("Keep the dial dry unless it freezes.", "It worked."))
+        self.assertEqual(proposal.exclusions, ("it freezes",))
+        self.assertFalse(proposal.admitted)
+
+    def test_no_evidence_theft(self):
+        rows = analyze(history("Use a reed lining.", "Payment checks passed."))
+        self.assertFalse(rows[0].admitted)
+        rows = analyze(history("Use felt for the rim.", "It worked!", "Actually, use silk instead."))
+        self.assertFalse(rows[0].admitted)
+        self.assertFalse(rows[1].evidence)
+
+    def test_scope_change_needs_fresh_support(self):
+        rows = analyze(history("Use green paint.", "It worked.", "Only for bicycles."))
+        self.assertFalse(rows[0].admitted)
+        self.assertTrue(rows[0].evidence)
+
+    def test_untrusted_tool(self):
+        turns = history("Set trim to matte.", "Trim passed.")
+        turns[1].update(role="tool", evidence={"command":"echo ok", "exit_code":1})
+        self.assertFalse(analyze(turns)[0].admitted)
