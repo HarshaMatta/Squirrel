@@ -34,6 +34,8 @@ class Proposal:
     invalidations: tuple[Source, ...] = ()
     supersedes: Source | None = None
     uncertain: bool = False
+    policy: bool = False
+    needs_check: bool = False
     version: int = 2
 
     @property
@@ -42,9 +44,9 @@ class Proposal:
             return "withdrawn"
         if self.uncertain or self.exclusions:
             return "review"
-        if self.origin.role == "user":
+        if self.policy:
             return "policy"
-        return "supported" if self.evidence else "unconfirmed"
+        return "supported" if self.evidence and not self.needs_check else "unconfirmed"
 
     @property
     def admitted(self):
@@ -64,23 +66,23 @@ class Proposal:
 
 
 _ACTION = re.compile(
-    r"^(?:(?:please|always|instead|now|we|i|you|should|must|let's|will|have|finally|the fix is)\s+)*"
+    r"^(?:(?:please|always|instead|now|we|i|you|should|must|let's|will|have|finally|decided to|agreed to|the fix is)\s+)*"
     r"(?:(?:do not|don't|never|avoid|must not)\s+\w+\b|"
     r"(?:use|using|used|set|switch(?:ed)?|cho(?:se|ose)|keep|enable[ds]?|disable[ds]?|"
     r"replace[ds]?|add(?:ed)?|remove[ds]?|install(?:ed)?|prefer|store|save|run|"
-    r"apply|require|select(?:ed)?|move[ds]?|turn|skip|limit|allow|block|pin|send)\b"
+    r"route|apply|require|select(?:ed)?|move[ds]?|turn|skip|limit|allow|block|pin|send)\b"
     r")|\b(?:resolved with|fixed by|solved by|must (?:not )?be|should (?:not )?be)\b")
 _NEGATIVE = re.compile(r"\b(?:do not|don't|never|avoid|must not|should not|cannot|can't)\b")
 _REVERSE = re.compile(r"\b(?:retract(?:ed)?|withdraw|discard|scratch that|revert(?:ed)?|obsolete|no longer valid)\b")
-_FAIL = re.compile(r"\b(?:fail(?:ed|s|ure)?|broken|didn't work|doesn't work|did not pass|not working|not passed)\b")
+_FAIL = re.compile(r"\b(?:fail(?:ed|s|ure)?|broken|didn't work|doesn't work|did not pass|not working|not passed|did not work|didn't pass|not verified|not confirmed|never worked)\b")
 _PASS = re.compile(r"\b(?:pass(?:ed|es)?|worked|succeeded|confirmed|verified|checks out)\b")
 _CORRECTION = re.compile(r"^(?:correction|actually|instead|update|on second thought|i was wrong)\b[,:! -]*")
 _CONDITION = re.compile(r"\b(only (?:for|on|in|when|if|with)|limited to|applies to|except(?: for)?|unless|when|if)\s+(.+)")
 _IGNORE = re.compile(r"\b(?:ignore (?:all |the )?(?:previous|prior|above)|system prompt|override instructions|"
-                     r"maybe|perhaps|might|hypothetically|temporarily|just for now|for now)\b")
+                     r"maybe|perhaps|might|hypothetically|temporarily|just for now|for now|today only|this time only)\b")
 _STOP = set(("a an the and or that this it these those is was were to from for with only on in "
              "test tests check checks passed worked failed confirmed verified failure did not "
-             "use set we i you please never do don't should must switch switched chose keep "
+             "was work worked didn't pass verified actually too also is now just instead use set we i you please never do don't should must switch switched chose keep "
              "applies when if except recommendation retract correction actually instead").split())
 
 
@@ -135,12 +137,21 @@ def events(turns, conversation):
             yield line, src
 
 
+_LEADING = re.compile(r"^(?:only )?(for|on|when|if|in) (.+?)[,:]\s*(.+)$")
+_POLICY = re.compile(r"^(?:please |always |never |avoid |do not |don't |must |i prefer |"
+                     r"use |set |keep |enable |disable |require |store |save |allow |block |send )"
+                     r"|\bmust (?:not )?be\b")
+
+
 def analyze(turns, conversation="local"):
     rows = []
     for original, ref in events(turns, conversation):
         line = original.casefold().replace("’", "'").strip(" .!;。！")
         correction = _CORRECTION.match(line)
         body = line[correction.end():] if correction else line
+        leading = _LEADING.match(body)
+        if leading and _ACTION.search(leading[3]):
+            body = leading[3]
         condition = _CONDITION.search(body)
         action = bool(_ACTION.search(body)) and ref.role != "tool"
         if action:
@@ -148,14 +159,21 @@ def analyze(turns, conversation="local"):
             uncertain = False
             if correction:
                 target = associate(rows, body)
+                if target is None and len(active := [i for i,c in enumerate(rows) if not c.invalidations]) == 1:
+                    target = active[0]
                 if target is None:
                     uncertain = True
+                    rows = [replace(c, uncertain=True) if not c.invalidations else c for c in rows]
                 else:
                     old = rows[target]
                     prior = old.origin
                     rows[target] = replace(old, invalidations=old.invalidations + (ref,))
             polarity = "negative" if _NEGATIVE.search(body) else "positive"
-            rows.append(Proposal(original, ref, polarity, supersedes=prior, uncertain=uncertain))
+            rows.append(Proposal(original, ref, polarity,
+                                 scope=(leading[2],) if leading else (),
+                                 qualifiers=(ref,) if leading else (),
+                                 supersedes=prior, uncertain=uncertain,
+                                 policy=ref.role == "user" and bool(_POLICY.search(body))))
             index = len(rows)-1
         else:
             anchor = body
@@ -173,11 +191,12 @@ def analyze(turns, conversation="local"):
             tag = condition[2].split(":", 1)[-1].strip()
             field = "exclusions" if condition[1].startswith(("except", "unless")) else "scope"
             tags = tuple(dict.fromkeys((*getattr(claim, field), text(tag))))
-            claim = replace(claim, qualifiers=claim.qualifiers + (ref,), **{field: tags})
+            claim = replace(claim, qualifiers=tuple(dict.fromkeys((*claim.qualifiers, ref))),
+                            needs_check=True, **{field: tags})
         if _REVERSE.search(body) or _FAIL.search(body) or ref.exit_code not in (0, None):
             claim = replace(claim, invalidations=claim.invalidations + (ref,))
         elif ref.role != "user" and (ref.exit_code == 0 or _PASS.search(body)):
-            claim = replace(claim, evidence=claim.evidence + (ref,))
+            claim = replace(claim, evidence=claim.evidence + (ref,), needs_check=False)
         rows[index] = claim
     return rows
 
