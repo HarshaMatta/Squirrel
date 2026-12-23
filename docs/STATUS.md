@@ -20,3 +20,7 @@ Checkpoint 4. 128 passing, paired scope arm matches reviewed on the template. Na
 ## Intelligence V1 provisional handoff
 
 Clean archive at 651349b passed 131 tests and both handoffs. Run python3 -m eval.intelligence_demo then python3 -m eval.intelligence_run --suite dev --offline. See [morning report](nightshift/INTELLIGENCE_V1_REPORT.md). Scripted reviewed results 48/48, independent byte challenge pull 3/5 with a silent regression. Real-agent effect unknown. No promotion. Model setup blocked by automatic review. Next experiment requires independent collision pairs and an available approved local model.
+
+## Writer V1.1
+
+Use [conversational ingest](WRITER_V11.md) for new inputs. 148 tests passed. V1 replay preserved. Review English-language admission and the POSIX journal before rollout. No retrieval changes.
