@@ -1,0 +1,442 @@
+[
+ {
+  "value": "satin",
+  "sources": [
+   5,
+   60,
+   61
+  ],
+  "scope": [
+   "silk"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "twill",
+  "sources": [
+   63,
+   64,
+   65
+  ],
+  "scope": [
+   "silk",
+   "v3"
+  ]
+ },
+ {
+  "value": "satin",
+  "sources": [
+   5,
+   60,
+   61
+  ],
+  "scope": [
+   "silk"
+  ]
+ },
+ {
+  "value": "satin",
+  "sources": [
+   5,
+   60,
+   61
+  ],
+  "scope": [
+   "silk"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "glaze",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "clay"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "enamel",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "clay",
+   "v3"
+  ]
+ },
+ {
+  "value": "glaze",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "clay"
+  ]
+ },
+ {
+  "value": "glaze",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "clay"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "quince",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "hillside"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "pear",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "hillside",
+   "v3"
+  ]
+ },
+ {
+  "value": "quince",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "hillside"
+  ]
+ },
+ {
+  "value": "quince",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "hillside"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "cleat",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "tidal"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "buoy",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "tidal",
+   "v3"
+  ]
+ },
+ {
+  "value": "cleat",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "tidal"
+  ]
+ },
+ {
+  "value": "cleat",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "tidal"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "amber",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "matinee"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "indigo",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "matinee",
+   "v3"
+  ]
+ },
+ {
+  "value": "amber",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "matinee"
+  ]
+ },
+ {
+  "value": "amber",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "matinee"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "rye",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "winter"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "barley",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "winter",
+   "v3"
+  ]
+ },
+ {
+  "value": "rye",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "winter"
+  ]
+ },
+ {
+  "value": "rye",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "winter"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "straw",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "alpine"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "bark",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "alpine",
+   "v3"
+  ]
+ },
+ {
+  "value": "straw",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "alpine"
+  ]
+ },
+ {
+  "value": "straw",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "alpine"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "ochre",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "relief"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ },
+ {
+  "value": "sienna",
+  "sources": [
+   11,
+   12,
+   13
+  ],
+  "scope": [
+   "relief",
+   "v3"
+  ]
+ },
+ {
+  "value": "ochre",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "relief"
+  ]
+ },
+ {
+  "value": "ochre",
+  "sources": [
+   5,
+   8,
+   9
+  ],
+  "scope": [
+   "relief"
+  ]
+ },
+ {
+  "value": "default",
+  "sources": [],
+  "scope": []
+ }
+]

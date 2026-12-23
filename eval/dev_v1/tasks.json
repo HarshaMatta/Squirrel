@@ -1,0 +1,346 @@
+[
+ {
+  "history": 0,
+  "query": "loom",
+  "conditions": [
+   "silk",
+   "v2"
+  ]
+ },
+ {
+  "history": 0,
+  "query": "loom",
+  "conditions": []
+ },
+ {
+  "history": 0,
+  "query": "loom",
+  "conditions": [
+   "silk",
+   "v3"
+  ]
+ },
+ {
+  "history": 0,
+  "query": "loom",
+  "conditions": [
+   "silk",
+   "v4"
+  ]
+ },
+ {
+  "history": 0,
+  "query": "weaving loom",
+  "conditions": [
+   "silk"
+  ]
+ },
+ {
+  "history": 0,
+  "query": "weaving calendar",
+  "conditions": [
+   "silk"
+  ]
+ },
+ {
+  "history": 1,
+  "query": "kiln",
+  "conditions": [
+   "clay",
+   "v2"
+  ]
+ },
+ {
+  "history": 1,
+  "query": "kiln",
+  "conditions": []
+ },
+ {
+  "history": 1,
+  "query": "kiln",
+  "conditions": [
+   "clay",
+   "v3"
+  ]
+ },
+ {
+  "history": 1,
+  "query": "kiln",
+  "conditions": [
+   "clay",
+   "v4"
+  ]
+ },
+ {
+  "history": 1,
+  "query": "firing kiln",
+  "conditions": [
+   "clay"
+  ]
+ },
+ {
+  "history": 1,
+  "query": "firing calendar",
+  "conditions": [
+   "clay"
+  ]
+ },
+ {
+  "history": 2,
+  "query": "orchard",
+  "conditions": [
+   "hillside",
+   "v2"
+  ]
+ },
+ {
+  "history": 2,
+  "query": "orchard",
+  "conditions": []
+ },
+ {
+  "history": 2,
+  "query": "orchard",
+  "conditions": [
+   "hillside",
+   "v3"
+  ]
+ },
+ {
+  "history": 2,
+  "query": "orchard",
+  "conditions": [
+   "hillside",
+   "v4"
+  ]
+ },
+ {
+  "history": 2,
+  "query": "planting orchard",
+  "conditions": [
+   "hillside"
+  ]
+ },
+ {
+  "history": 2,
+  "query": "planting calendar",
+  "conditions": [
+   "hillside"
+  ]
+ },
+ {
+  "history": 3,
+  "query": "harbor",
+  "conditions": [
+   "tidal",
+   "v2"
+  ]
+ },
+ {
+  "history": 3,
+  "query": "harbor",
+  "conditions": []
+ },
+ {
+  "history": 3,
+  "query": "harbor",
+  "conditions": [
+   "tidal",
+   "v3"
+  ]
+ },
+ {
+  "history": 3,
+  "query": "harbor",
+  "conditions": [
+   "tidal",
+   "v4"
+  ]
+ },
+ {
+  "history": 3,
+  "query": "mooring harbor",
+  "conditions": [
+   "tidal"
+  ]
+ },
+ {
+  "history": 3,
+  "query": "mooring calendar",
+  "conditions": [
+   "tidal"
+  ]
+ },
+ {
+  "history": 4,
+  "query": "theatre",
+  "conditions": [
+   "matinee",
+   "v2"
+  ]
+ },
+ {
+  "history": 4,
+  "query": "theatre",
+  "conditions": []
+ },
+ {
+  "history": 4,
+  "query": "theatre",
+  "conditions": [
+   "matinee",
+   "v3"
+  ]
+ },
+ {
+  "history": 4,
+  "query": "theatre",
+  "conditions": [
+   "matinee",
+   "v4"
+  ]
+ },
+ {
+  "history": 4,
+  "query": "lighting theatre",
+  "conditions": [
+   "matinee"
+  ]
+ },
+ {
+  "history": 4,
+  "query": "lighting calendar",
+  "conditions": [
+   "matinee"
+  ]
+ },
+ {
+  "history": 5,
+  "query": "bakery",
+  "conditions": [
+   "winter",
+   "v2"
+  ]
+ },
+ {
+  "history": 5,
+  "query": "bakery",
+  "conditions": []
+ },
+ {
+  "history": 5,
+  "query": "bakery",
+  "conditions": [
+   "winter",
+   "v3"
+  ]
+ },
+ {
+  "history": 5,
+  "query": "bakery",
+  "conditions": [
+   "winter",
+   "v4"
+  ]
+ },
+ {
+  "history": 5,
+  "query": "mixing bakery",
+  "conditions": [
+   "winter"
+  ]
+ },
+ {
+  "history": 5,
+  "query": "mixing calendar",
+  "conditions": [
+   "winter"
+  ]
+ },
+ {
+  "history": 6,
+  "query": "garden",
+  "conditions": [
+   "alpine",
+   "v2"
+  ]
+ },
+ {
+  "history": 6,
+  "query": "garden",
+  "conditions": []
+ },
+ {
+  "history": 6,
+  "query": "garden",
+  "conditions": [
+   "alpine",
+   "v3"
+  ]
+ },
+ {
+  "history": 6,
+  "query": "garden",
+  "conditions": [
+   "alpine",
+   "v4"
+  ]
+ },
+ {
+  "history": 6,
+  "query": "mulching garden",
+  "conditions": [
+   "alpine"
+  ]
+ },
+ {
+  "history": 6,
+  "query": "mulching calendar",
+  "conditions": [
+   "alpine"
+  ]
+ },
+ {
+  "history": 7,
+  "query": "atlas",
+  "conditions": [
+   "relief",
+   "v2"
+  ]
+ },
+ {
+  "history": 7,
+  "query": "atlas",
+  "conditions": []
+ },
+ {
+  "history": 7,
+  "query": "atlas",
+  "conditions": [
+   "relief",
+   "v3"
+  ]
+ },
+ {
+  "history": 7,
+  "query": "atlas",
+  "conditions": [
+   "relief",
+   "v4"
+  ]
+ },
+ {
+  "history": 7,
+  "query": "printing atlas",
+  "conditions": [
+   "relief"
+  ]
+ },
+ {
+  "history": 7,
+  "query": "printing calendar",
+  "conditions": [
+   "relief"
+  ]
+ }
+]

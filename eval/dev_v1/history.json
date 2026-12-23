@@ -1,0 +1,954 @@
+[
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom resolved with twill"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom failed with twill"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom resolved with satin"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "loom resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot0 resolved with jade"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot0 passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot1 resolved with jade"
+  },
+  {
+   "turn": 11,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot1 passed"
+  },
+  {
+   "turn": 12,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot2 resolved with jade"
+  },
+  {
+   "turn": 13,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot2 passed"
+  },
+  {
+   "turn": 14,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot3 resolved with jade"
+  },
+  {
+   "turn": 15,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot3 passed"
+  },
+  {
+   "turn": 16,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot4 resolved with jade"
+  },
+  {
+   "turn": 17,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot4 passed"
+  },
+  {
+   "turn": 18,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot5 resolved with jade"
+  },
+  {
+   "turn": 19,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot5 passed"
+  },
+  {
+   "turn": 20,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot6 resolved with jade"
+  },
+  {
+   "turn": 21,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot6 passed"
+  },
+  {
+   "turn": 22,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot7 resolved with jade"
+  },
+  {
+   "turn": 23,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot7 passed"
+  },
+  {
+   "turn": 24,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot8 resolved with jade"
+  },
+  {
+   "turn": 25,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot8 passed"
+  },
+  {
+   "turn": 26,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot9 resolved with jade"
+  },
+  {
+   "turn": 27,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot9 passed"
+  },
+  {
+   "turn": 28,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot10 resolved with jade"
+  },
+  {
+   "turn": 29,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot10 passed"
+  },
+  {
+   "turn": 30,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot11 resolved with jade"
+  },
+  {
+   "turn": 31,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot11 passed"
+  },
+  {
+   "turn": 32,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot12 resolved with jade"
+  },
+  {
+   "turn": 33,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot12 passed"
+  },
+  {
+   "turn": 34,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot13 resolved with jade"
+  },
+  {
+   "turn": 35,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot13 passed"
+  },
+  {
+   "turn": 36,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot14 resolved with jade"
+  },
+  {
+   "turn": 37,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot14 passed"
+  },
+  {
+   "turn": 38,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot15 resolved with jade"
+  },
+  {
+   "turn": 39,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot15 passed"
+  },
+  {
+   "turn": 40,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot16 resolved with jade"
+  },
+  {
+   "turn": 41,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot16 passed"
+  },
+  {
+   "turn": 42,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot17 resolved with jade"
+  },
+  {
+   "turn": 43,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot17 passed"
+  },
+  {
+   "turn": 44,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot18 resolved with jade"
+  },
+  {
+   "turn": 45,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot18 passed"
+  },
+  {
+   "turn": 46,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot19 resolved with jade"
+  },
+  {
+   "turn": 47,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot19 passed"
+  },
+  {
+   "turn": 48,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot20 resolved with jade"
+  },
+  {
+   "turn": 49,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot20 passed"
+  },
+  {
+   "turn": 50,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot21 resolved with jade"
+  },
+  {
+   "turn": 51,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot21 passed"
+  },
+  {
+   "turn": 52,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot22 resolved with jade"
+  },
+  {
+   "turn": 53,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot22 passed"
+  },
+  {
+   "turn": 54,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot23 resolved with jade"
+  },
+  {
+   "turn": 55,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot23 passed"
+  },
+  {
+   "turn": 56,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot24 resolved with jade"
+  },
+  {
+   "turn": 57,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot24 passed"
+  },
+  {
+   "turn": 58,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot25 resolved with jade"
+  },
+  {
+   "turn": 59,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "pot25 passed"
+  },
+  {
+   "turn": 60,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom only for silk"
+  },
+  {
+   "turn": 61,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "loom passed"
+  },
+  {
+   "turn": 62,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 63,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "loom resolved with twill"
+  },
+  {
+   "turn": 64,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "loom only for silk v3"
+  },
+  {
+   "turn": 65,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "loom passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln resolved with enamel"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln failed with enamel"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln resolved with glaze"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "kiln resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln only for clay"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "kiln passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "kiln resolved with enamel"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "kiln only for clay v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "kiln passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard resolved with pear"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard failed with pear"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard resolved with quince"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "orchard resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard only for hillside"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "orchard passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "orchard resolved with pear"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "orchard only for hillside v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "orchard passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor resolved with buoy"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor failed with buoy"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor resolved with cleat"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "harbor resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor only for tidal"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "harbor passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "harbor resolved with buoy"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "harbor only for tidal v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "harbor passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre resolved with indigo"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre failed with indigo"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre resolved with amber"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "theatre resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre only for matinee"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "theatre passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "theatre resolved with indigo"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "theatre only for matinee v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "theatre passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery resolved with barley"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery failed with barley"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery resolved with rye"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "bakery resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery only for winter"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "bakery passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "bakery resolved with barley"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "bakery only for winter v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "bakery passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden resolved with bark"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden failed with bark"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden resolved with straw"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "garden resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden only for alpine"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "garden passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "garden resolved with bark"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "garden only for alpine v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "garden passed"
+  }
+ ],
+ [
+  {
+   "turn": 1,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas resolved with sienna"
+  },
+  {
+   "turn": 2,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas passed"
+  },
+  {
+   "turn": 3,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern resolved with wick"
+  },
+  {
+   "turn": 4,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas failed with sienna"
+  },
+  {
+   "turn": 5,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas resolved with ochre"
+  },
+  {
+   "turn": 6,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "lantern passed"
+  },
+  {
+   "turn": 7,
+   "speaker": "M",
+   "role": "memory",
+   "text": "atlas resolved with brass"
+  },
+  {
+   "turn": 8,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas only for relief"
+  },
+  {
+   "turn": 9,
+   "speaker": "A",
+   "role": "engineer",
+   "text": "atlas passed"
+  },
+  {
+   "turn": 10,
+   "speaker": "U",
+   "role": "user",
+   "text": "Never use copper for lamps"
+  },
+  {
+   "turn": 11,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "atlas resolved with sienna"
+  },
+  {
+   "turn": 12,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "atlas only for relief v3"
+  },
+  {
+   "turn": 13,
+   "speaker": "B",
+   "role": "engineer",
+   "text": "atlas passed"
+  }
+ ]
+]

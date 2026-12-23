@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "digests": {
+    "history": "e603614715523b8c006128b295f70cdabc688ce742247279decb6103cd0e62d1",
+    "tasks": "39887f9e5d6e0b912306ddebc957e6b9fdfec46aaadd7468e64ae8a9aecc9e01",
+    "keys": "9a2f3655e8e764db0c405e3f01038e0365fac5248ee43e43ed9914ef9470328b"
+  },
+  "caps": [
+    400,
+    120,
+    800
+  ],
+  "trials": 3,
+  "seed": 0,
+  "arms": [
+    "none",
+    "history",
+    "full",
+    "current",
+    "simple",
+    "structured",
+    "reviewed",
+    "oracle"
+  ]
+}

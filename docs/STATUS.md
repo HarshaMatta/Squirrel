@@ -8,3 +8,5 @@
 - Original draft event IDs exposed labels. Use the ID-masked evaluation path and review the opaque revisions before promotion. Graph expansion found one extra share but added seven unrelated notes in the small 0.6 pull comparison. Expansion remains opt-in.
 - On 10,000 independent synthetic notes, a fresh in-process session took 804 ms. Warm P95 was 92 ms pull and 90 ms push across 20 repetitions. These timings do not establish real client performance.
 - No remote push, real transcripts, paid API calls or model downloads. The evaluation code is offline. No phase acceptance or license decision has been recorded.
+
+V1 checkpoint 1. Development data frozen in eval/dev_v1. Next implement reader and run python3 -m eval.intelligence_run --suite dev --offline.
