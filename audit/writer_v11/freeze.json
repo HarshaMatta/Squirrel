@@ -1,0 +1,43 @@
+{
+  "active_gold_claims": 80,
+  "conversations": 50,
+  "digests": {
+    "dataset_v1.json": "e2fcf13c19d4f95325b52678f2ad913a2a3f73ef824e353111e0dd55e2135bf2",
+    "gold_v1.json": "2934c4f4b414b0b00462207d746594e631b26f6398d81bd0f458e669bcf2ea99"
+  },
+  "domains": {
+    "backend": 5,
+    "build_ci": 4,
+    "database": 5,
+    "devops": 4,
+    "distributed_systems": 4,
+    "embedded_iot": 4,
+    "frontend": 4,
+    "ml_data": 4,
+    "mobile": 4,
+    "observability": 4,
+    "scientific_computing": 4,
+    "security": 4
+  },
+  "forbidden_items": 7,
+  "pos_with_neg_language_claims": 17,
+  "retracted_gold_claims": 7,
+  "special_probes": 16,
+  "status": "frozen_before_writer_execution",
+  "tag_counts": {
+    "ambiguous_ref": 6,
+    "correction": 11,
+    "delayed_evidence": 44,
+    "implicit_constraint": 18,
+    "interleaved": 8,
+    "negative_instruction": 13,
+    "paraphrase": 23,
+    "pos_with_neg_lang": 16,
+    "retraction": 7,
+    "unsupported": 6,
+    "untrusted_memory": 3,
+    "user_policy": 7
+  },
+  "total_gold_claims": 87,
+  "version": 1
+}

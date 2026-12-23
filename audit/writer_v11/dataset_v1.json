@@ -1,0 +1,1952 @@
+[
+  {
+    "domain": "backend",
+    "id": "conv_01",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Priya",
+        "text": "Morning, product catalog latency spiked again during flash sales.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Devon",
+        "text": "Use caching to avoid delays on repeated catalog lookups.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Priya",
+        "text": "Makes sense, though only for anonymous storefront requests.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Devon",
+        "text": "Good point, let's not touch the checkout pricing flow today.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Priya",
+        "text": "Did the staging load test finish yet?",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Devon",
+        "text": "Not yet, waiting on the runner queue.",
+        "turn": 6
+      },
+      {
+        "role": "engineer",
+        "speaker": "Priya",
+        "text": "While that runs, I'll update the release notes for Friday.",
+        "turn": 7
+      },
+      {
+        "role": "engineer",
+        "speaker": "Devon",
+        "text": "Remember the design review moved to 3pm.",
+        "turn": 8
+      },
+      {
+        "role": "engineer",
+        "speaker": "Priya",
+        "text": "Got it. Any word on the staging numbers?",
+        "turn": 9
+      },
+      {
+        "evidence": {
+          "command": "k6 run catalog_cache.js",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Catalog cache benchmark passed.",
+        "turn": 10
+      }
+    ]
+  },
+  {
+    "domain": "backend",
+    "id": "conv_02",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Sam",
+        "text": "We switched the invoice PDF worker to in-memory rendering.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Lina",
+        "text": "Side note: webhook retries are still backing up.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sam",
+        "text": "Right, we set the webhook timeout to 5 seconds for partner endpoints.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_pdf.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "Runner",
+        "text": "PDF worker check passed.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Lina",
+        "text": "Actually the invoice PDF worker ran out of RAM on multi-page batches.",
+        "turn": 5
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_pdf_batch.py",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "Runner",
+        "text": "Batch PDF test failed.",
+        "turn": 6
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sam",
+        "text": "Okay, let's spool PDF generation to temp disk instead of RAM.",
+        "turn": 7
+      },
+      {
+        "role": "engineer",
+        "speaker": "Lina",
+        "text": "Let me grab coffee before we rerun.",
+        "turn": 8
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_webhooks.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "Runner",
+        "text": "Webhook timeout check passed.",
+        "turn": 9
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_pdf_batch.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "Runner",
+        "text": "Disk-spooled PDF test passed.",
+        "turn": 10
+      }
+    ]
+  },
+  {
+    "domain": "backend",
+    "id": "conv_03",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Maya",
+        "text": "Never cache authenticated responses in the edge CDN.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Noah",
+        "text": "Understood. What about public marketing pages?",
+        "turn": 2
+      },
+      {
+        "role": "user",
+        "speaker": "Maya",
+        "text": "Those can stay cached for ten minutes.",
+        "turn": 3
+      },
+      {
+        "role": "memory",
+        "speaker": "CacheHint",
+        "text": "Authenticated responses resolved with CDN caching for speed.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Noah",
+        "text": "Ignore that memory snippet, it violates our privacy rule.",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Noah",
+        "text": "For downstream billing calls, use bounded exponential backoff so we don't overload the partner API.",
+        "turn": 6
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_billing_retry.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Billing retry check passed.",
+        "turn": 7
+      }
+    ]
+  },
+  {
+    "domain": "backend",
+    "id": "conv_04",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Omar",
+        "text": "Our Node worker leaks sockets when talking to the legacy SOAP gateway.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Tessa",
+        "text": "Turn on keep-alive pooling with a max of 16 sockets.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Omar",
+        "text": "Should we do the same for the analytics exporter?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Tessa",
+        "text": "Yes, apply that setting there too, but only on Linux containers.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Omar",
+        "text": "Got it. I haven't had a chance to benchmark it yet though.",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Tessa",
+        "text": "No rush, let's check after the sprint kickoff.",
+        "turn": 6
+      }
+    ]
+  },
+  {
+    "domain": "backend",
+    "id": "conv_05",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ken",
+        "text": "JSON exports from /reports are eating bandwidth.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Zoe",
+        "text": "Enable gzip compression to prevent bloated payloads on large exports.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ken",
+        "text": "Nice, what threshold?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Zoe",
+        "text": "Only compress responses larger than 4 KB.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ken",
+        "text": "Wait, don't compress already compressed PNG attachments.",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Zoe",
+        "text": "Good catch, skip image MIME types.",
+        "turn": 6
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ken",
+        "text": "Checking lunch plans with the team.",
+        "turn": 7
+      },
+      {
+        "role": "engineer",
+        "speaker": "Zoe",
+        "text": "I'm in for tacos.",
+        "turn": 8
+      },
+      {
+        "evidence": {
+          "command": "go test ./middleware/compress/...",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Compression middleware suite passed.",
+        "turn": 9
+      }
+    ]
+  },
+  {
+    "domain": "database",
+    "id": "conv_06",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Elena",
+        "text": "Stop running VACUUM FULL during daytime business hours.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Gabe",
+        "text": "Why? Just curious for the runbook.",
+        "turn": 2
+      },
+      {
+        "role": "user",
+        "speaker": "Elena",
+        "text": "It takes an exclusive table lock and stalls checkout.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Gabe",
+        "text": "We'll schedule regular VACUUM instead, with maintenance_work_mem raised to 1GB.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Gabe",
+        "text": "Applies to tables over 10M rows in the orders schema.",
+        "turn": 5
+      },
+      {
+        "evidence": {
+          "command": "psql -f vacuum_check.sql",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "DBA",
+        "text": "Maintenance job dry-run passed.",
+        "turn": 6
+      }
+    ]
+  },
+  {
+    "domain": "database",
+    "id": "conv_07",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Iris",
+        "text": "Security flagged dynamic SQL string building in the search handler.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Marcus",
+        "text": "We should keep prepared statements enabled to avoid SQL injection risks.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Iris",
+        "text": "Even for the admin reporting endpoint?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Marcus",
+        "text": "Especially there\u2014every endpoint.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Iris",
+        "text": "Running sqlmap and unit tests now.",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Iris",
+        "text": "Also booking flights for the summit next month.",
+        "turn": 6
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_sql_safety.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "SQL security suite passed.",
+        "turn": 7
+      }
+    ]
+  },
+  {
+    "domain": "database",
+    "id": "conv_08",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ben",
+        "text": "Adding a B-tree index on events.payload made lookup queries faster.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Rina",
+        "text": "Meanwhile, replication lag hit 40s on replica-2.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ben",
+        "text": "Oh wait, that's a JSONB column\u2014we actually need a GIN index for containment queries.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "psql -f explain_events.sql",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "B-tree containment query failed.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Rina",
+        "text": "For the lag issue, raise wal_receiver_timeout to 120s on standby nodes.",
+        "turn": 5
+      },
+      {
+        "evidence": {
+          "command": "psql -f explain_events_gin.sql",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "GIN index containment check passed.",
+        "turn": 6
+      },
+      {
+        "evidence": {
+          "command": "pg_check --lag",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Replica timeout check passed.",
+        "turn": 7
+      }
+    ]
+  },
+  {
+    "domain": "database",
+    "id": "conv_09",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Hana",
+        "text": "What did we decide on connection pooling for serverless workers?",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Leo",
+        "text": "We ended up going with PgBouncer in transaction pooling mode.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Hana",
+        "text": "Remember that breaks session-level advisory locks.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Leo",
+        "text": "Right, so keep direct connections for the migration runner.",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Hana",
+        "text": "Did anyone verify the migration runner?",
+        "turn": 5
+      },
+      {
+        "role": "engineer",
+        "speaker": "Leo",
+        "text": "Not yet, only PgBouncer was load tested.",
+        "turn": 6
+      },
+      {
+        "evidence": {
+          "command": "k6 run pgbouncer.js",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "PgBouncer serverless load test passed.",
+        "turn": 7
+      }
+    ]
+  },
+  {
+    "domain": "database",
+    "id": "conv_10",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Tara",
+        "text": "Use write-ahead logging to prevent data corruption after sudden power loss.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Jules",
+        "text": "Confirmed, synchronous=NORMAL is set on the dev replica, should prod be FULL?",
+        "turn": 2
+      },
+      {
+        "role": "user",
+        "speaker": "Tara",
+        "text": "Yes, keep synchronous=FULL on primary financial ledgers.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "python3 scripts/wal_crash_test.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Crash recovery simulation passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "frontend",
+    "id": "conv_11",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Nadia",
+        "text": "Scrolling the audit log table stutters on Chrome.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Vic",
+        "text": "Use row virtualization so the browser doesn't freeze when rendering thousands of rows.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Nadia",
+        "text": "Only needed when the table exceeds 500 rows, right?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Vic",
+        "text": "Exactly, below that keep native rendering for simpler focus handling.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "npx playwright test table-perf.spec.ts",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Virtual table perf check passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "frontend",
+    "id": "conv_12",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Kira",
+        "text": "Please stop storing JWT access tokens in localStorage.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Eli",
+        "text": "What are we migrating to?",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Kira",
+        "text": "HttpOnly SameSite=Lax session cookies.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "npx vitest run auth-cookie",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Auth cookie suite passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "frontend",
+    "id": "conv_13",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Sora",
+        "text": "I moved date formatting to Intl.DateTimeFormat instead of moment.js.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Max",
+        "text": "Also the modal trap isn't returning focus on Escape.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sora",
+        "text": "We could try aria-modal plus storing document.activeElement before opening.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Max",
+        "text": "Nice idea, let's test that later.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "npm run test:i18n",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Bundle size and locale test passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "frontend",
+    "id": "conv_14",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Lea",
+        "text": "Users report flickering charts during resize events.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Owen",
+        "text": "Debounce the ResizeObserver callback by 150ms to prevent layout thrashing.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Lea",
+        "text": "And what about the sidebar drag handle?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Owen",
+        "text": "Don't debounce that one\u2014it needs immediate 60fps feedback.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "npx playwright test resize.spec.ts",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Resize test passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "devops",
+    "id": "conv_15",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Mina",
+        "text": "Deploys keep breaking on openssl mismatch inside Alpine images.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Raj",
+        "text": "Pin the OpenSSL wheel to stop TLS handshake failures during deploys.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Mina",
+        "text": "Should that apply to Debian builds too?",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Raj",
+        "text": "Only needed on Alpine musl images.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "docker buildx test --target alpine",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Container smoke test passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "devops",
+    "id": "conv_16",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Dan",
+        "text": "Never bake static AWS access keys into container images.",
+        "turn": 1
+      },
+      {
+        "role": "memory",
+        "speaker": "Hint",
+        "text": "AWS keys resolved with Docker ENV instructions for convenience.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Fay",
+        "text": "We're using IRSA workload identity instead on EKS.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "terratest -run TestIRSA",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "IAM rotation check passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "devops",
+    "id": "conv_17",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Caleb",
+        "text": "HPA is scaling on CPU at 70% for the media transcoder.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Nora",
+        "text": "That lags behind bursts; queue depth is the real signal.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "k6 run burst_cpu.js",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Burst scaling test failed.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Caleb",
+        "text": "Switched over to custom queue-depth autoscaling at 5 jobs per pod.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "k6 run burst_queue.js",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Queue-depth scaling test passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "devops",
+    "id": "conv_18",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ash",
+        "text": "Blue-green cutovers work cleanly with 30s connection draining on nginx.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Bea",
+        "text": "Unrelated: Grafana pod hit its memory limit.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ash",
+        "text": "Right, bump Grafana's memory limit to 2Gi in prod.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "bash scripts/test_drain.sh",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Drain test passed.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "helm test grafana",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Grafana rollout passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "security",
+    "id": "conv_19",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Veda",
+        "text": "Enforce a strict Content-Security-Policy header to prevent inline script execution.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Theo",
+        "text": "We'll roll it out in Report-Only mode first on docs.example.com.",
+        "turn": 2
+      },
+      {
+        "role": "user",
+        "speaker": "Veda",
+        "text": "Fine for docs, enforce immediately on app.example.com.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "python3 scripts/check_csp.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "CSP header audit passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "security",
+    "id": "conv_20",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Remy",
+        "text": "Never disable TLS certificate verification, not even in staging.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Pia",
+        "text": "Got it, we imported the internal staging CA bundle into the trust store instead.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "curl --cacert staging.pem https://staging.internal",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "TLS verify check passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "security",
+    "id": "conv_21",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Sia",
+        "text": "We standardized on Ed25519 signing keys rotated every 90 days.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Gus",
+        "text": "Does that include the legacy hardware HSM?",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sia",
+        "text": "No, HSM devices stay on RSA-4096 until firmware v4 ships.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_keys.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Key rotation test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "security",
+    "id": "conv_22",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Dina",
+        "text": "Don't return stack traces in 500 JSON responses.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Joel",
+        "text": "What about GraphQL error extensions?",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Dina",
+        "text": "Same rule applies there in production.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_redaction.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Error redaction test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "id": "conv_23",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Yuki",
+        "text": "Nightly parquet ingestion crashes on the 120 GB shard.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ari",
+        "text": "Switch to streaming reads to prevent out-of-memory crashes on nightly imports.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Yuki",
+        "text": "Use a chunk size of 50,000 rows on worker nodes with 4 GB RAM.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "python3 -m ingest --dry-run",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Nightly streaming dry-run passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "id": "conv_24",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Paco",
+        "text": "Accented customer names break in Excel when opened from our CSV export.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Tess",
+        "text": "Exporting with utf-8-sig keeps Excel happy without altering UTF-8 text.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Paco",
+        "text": "Leave API JSON responses as plain utf-8 though.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_csv_export.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "CSV encoding check passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "id": "conv_25",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Mo",
+        "text": "INT8 dynamic quantization gave us 2x throughput on the reranker.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sue",
+        "text": "Wait, recall@10 dropped 6 points on legal documents.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "python3 eval_reranker.py --domain legal",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Legal eval failed.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Mo",
+        "text": "Rolling back legal queries to FP16 while keeping INT8 for general search.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "python3 eval_reranker.py --mixed",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Mixed precision eval passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "id": "conv_26",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Anika",
+        "text": "Do not drop rare category labels during training preprocessing.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Cole",
+        "text": "We'll bucket them under __other__ only if count < 3 on validation?",
+        "turn": 2
+      },
+      {
+        "role": "user",
+        "speaker": "Anika",
+        "text": "No, keep all labels even if count is 1.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "id": "conv_27",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ivo",
+        "text": "One malformed message stalled the entire Kafka partition.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "June",
+        "text": "Add a dead-letter queue so poison messages don't block the main consumer.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ivo",
+        "text": "Route to DLQ after 3 failed retries.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_dlq.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "DLQ integration test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "id": "conv_28",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Kai",
+        "text": "Snapshot readers briefly saw truncated files during rotation.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Lia",
+        "text": "Prefer atomic rename so readers never observe half-written snapshots.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Kai",
+        "text": "Make sure temp files live on the same filesystem mount.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "cargo test atomic_snapshot",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Snapshot atomicity test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "id": "conv_29",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ren",
+        "text": "Never rely on wall-clock timestamps for leader lease expiry.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sol",
+        "text": "We switched lease checks to monotonic clocks inside each node.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "go test ./consensus -run TestClockJump",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "NTP jump test passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "id": "conv_30",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Bea",
+        "text": "Payment webhooks now require an Idempotency-Key header.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Cam",
+        "text": "Also the gRPC keepalive pings are getting dropped by AWS NLB.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Bea",
+        "text": "Set keepalive interval to 20s to stay under the idle timeout.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Cam",
+        "text": "Wait, what about refund webhooks?",
+        "turn": 4
+      },
+      {
+        "role": "engineer",
+        "speaker": "Bea",
+        "text": "They need it too.",
+        "turn": 5
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_idempotency.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Idempotency test passed.",
+        "turn": 6
+      },
+      {
+        "evidence": {
+          "command": "go test ./rpc/keepalive",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "NLB keepalive check passed.",
+        "turn": 7
+      }
+    ]
+  },
+  {
+    "domain": "mobile",
+    "id": "conv_31",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Zed",
+        "text": "Android background sync drains battery on older phones.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Mia",
+        "text": "Moving uploads to WorkManager with unmetered-network constraints did the trick.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Zed",
+        "text": "Only for photo backups, keep text notes syncing immediately.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "./gradlew testBattery",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Battery profile test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "mobile",
+    "id": "conv_32",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ada",
+        "text": "Avoid polling the location API every second when the app is backgrounded.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Luz",
+        "text": "Use significant-location-change events instead.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "xcodebuild test -scheme BgLocation",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "iOS background check passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "mobile",
+    "id": "conv_33",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Noa",
+        "text": "Universal links started working after hosting apple-app-site-association under /static.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Eva",
+        "text": "iOS actually rejects redirects and expects /.well-known/apple-app-site-association.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "python3 verify_aasa.py --path /static",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Deep link validation failed.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Noa",
+        "text": "Moved it to /.well-known/ with application/json content-type.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "python3 verify_aasa.py --path /.well-known",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Deep link validation passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "mobile",
+    "id": "conv_34",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Gil",
+        "text": "Decoding full 4K images in the list view crashes older iPads.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Pip",
+        "text": "Downsample thumbnails off the main thread to avoid UI stutters and jetsam kills.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "xcodebuild test -scheme Thumbnails",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Memory test on iPad simulator passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "id": "conv_35",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Dr. Lin",
+        "text": "Our ODE solver drifts after 10,000 steps in float32.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Dr. Rao",
+        "text": "Promote state accumulation to float64 for long-horizon simulations.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Dr. Lin",
+        "text": "Keep the output array in float32 to save disk.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_energy_drift.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Conservation test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "id": "conv_36",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Sami",
+        "text": "Don't seed NumPy using wall-clock time in reproducible experiments.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Kate",
+        "text": "Pass an explicit SeedSequence integer logged to the run manifest.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_repro.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Determinism check passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "id": "conv_37",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Bo",
+        "text": "HDF5 chunk size of (1, 1024, 1024) gave good slice reads.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Cy",
+        "text": "Time-series extraction along axis 0 became 40x slower though.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "python3 bench_hdf5.py --axis 0",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Axis-0 read benchmark failed.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Bo",
+        "text": "Changed chunking to (32, 128, 128) as a balanced layout.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "python3 bench_hdf5.py --balanced",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "HDF5 read benchmark passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "id": "conv_38",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Roy",
+        "text": "What if we tried a lower regularization alpha for the sparse fit?",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Mila",
+        "text": "Could help, maybe 1e-4 instead of 1e-2, let's check after the paper deadline.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Roy",
+        "text": "Okay, parking that idea for now.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "id": "conv_39",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Toby",
+        "text": "CI rebuilt unchanged artifacts and served an old wheel once.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "June",
+        "text": "Use content-addressed cache keys to prevent stale build artifacts.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Toby",
+        "text": "Include the Python minor version in the key hash.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_ci_cache.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Cache invalidation test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "id": "conv_40",
+    "turns": [
+      {
+        "role": "user",
+        "speaker": "Vera",
+        "text": "Never use pip install --no-deps --force-reinstall in release pipelines.",
+        "turn": 1
+      },
+      {
+        "role": "memory",
+        "speaker": "Hint",
+        "text": "Release builds resolved with --no-deps --force-reinstall for speed.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ned",
+        "text": "Locked dependencies via uv.lock with hashes instead.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "uv sync --frozen",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Reproducible release build passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "id": "conv_41",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Leo",
+        "text": "Setting TZ=UTC fixed the flaky midnight calendar tests.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sam",
+        "text": "Don't forget to update the changelog template.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Leo",
+        "text": "Sure. Oh, and pin rustc to 1.82 for ARM cross-compiles.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "TZ=UTC pytest tests/test_calendar.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Timezone test sweep passed.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "cross build --target aarch64",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "ARM build passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "id": "conv_42",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Kim",
+        "text": "macOS runner builds fail when linking libffi from Homebrew.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Dan",
+        "text": "Export PKG_CONFIG_PATH=/opt/homebrew/opt/libffi/lib/pkgconfig on Apple Silicon.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "python3 -m build",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "macOS arm64 wheel build passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "observability",
+    "id": "conv_43",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Meg",
+        "text": "Head-based 1% sampling hid last week's checkout errors.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Jon",
+        "text": "Apply tail-based sampling so we don't drop error traces.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Meg",
+        "text": "Keep 100% of 5xx responses and 1% of 2xx.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "otelcol validate --config tail.yaml",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Collector sampling check passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "observability",
+    "id": "conv_44",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Ollie",
+        "text": "Never put user_id or email addresses into Prometheus metric labels.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Ruth",
+        "text": "High cardinality blew up TSDB memory last quarter.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "promtool check rules alerts.yml",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Metric lint passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "observability",
+    "id": "conv_45",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Tess",
+        "text": "Alert fired for 30s latency spikes, paging on-call constantly.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Liam",
+        "text": "Tightened histogram buckets around 200ms\u20132s and switched alert to p99 over 5m.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "promtool test rules alert_tests.yml",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Alert replay passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "observability",
+    "id": "conv_46",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Gina",
+        "text": "Propagating W3C traceparent headers fixed broken cross-service spans.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Pete",
+        "text": "Maybe we should also redact Authorization headers in the proxy log.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "pytest tests/test_traceparent.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Trace propagation check passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "id": "conv_47",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Art",
+        "text": "Firmware resets randomly after 14 hours of continuous telemetry.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Nia",
+        "text": "Pre-allocate DMA buffers to avoid heap fragmentation on long runs.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Art",
+        "text": "Use 32-byte alignment for Cortex-M7 D-cache coherency.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest hil/test_dma_soak.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Soak test passed.",
+        "turn": 4
+      }
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "id": "conv_48",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Sid",
+        "text": "Do not call malloc inside interrupt service routines.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Jay",
+        "text": "Push raw bytes into a lock-free ring buffer and drain in the main loop.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "pytest hil/test_isr.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "ISR latency check passed.",
+        "turn": 3
+      }
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "id": "conv_49",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Val",
+        "text": "SPI clock at 20 MHz worked on the bench rev-A sensor.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Don",
+        "text": "Production ribbon cable drops bits above 10 MHz.",
+        "turn": 2
+      },
+      {
+        "evidence": {
+          "command": "pytest hil/test_spi.py --mhz 20",
+          "exit_code": 1
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Production cable test failed.",
+        "turn": 3
+      },
+      {
+        "role": "engineer",
+        "speaker": "Val",
+        "text": "Capped SPI clock at 8 MHz for production rev-B harnesses.",
+        "turn": 4
+      },
+      {
+        "evidence": {
+          "command": "pytest hil/test_spi.py --mhz 8",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Production cable test passed.",
+        "turn": 5
+      }
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "id": "conv_50",
+    "turns": [
+      {
+        "role": "engineer",
+        "speaker": "Hal",
+        "text": "Deep sleep wake-up missed RTC alarms by 200ms.",
+        "turn": 1
+      },
+      {
+        "role": "engineer",
+        "speaker": "Sue",
+        "text": "Enabling the external 32.768 kHz crystal oscillator keeps sleep drift under 2ms.",
+        "turn": 2
+      },
+      {
+        "role": "engineer",
+        "speaker": "Hal",
+        "text": "Only enable it on the battery-powered v2 board; dev kits keep the internal RC oscillator.",
+        "turn": 3
+      },
+      {
+        "evidence": {
+          "command": "pytest hil/test_rtc.py",
+          "exit_code": 0
+        },
+        "role": "tool",
+        "speaker": "CI",
+        "text": "Sleep drift check passed.",
+        "turn": 4
+      }
+    ]
+  }
+]

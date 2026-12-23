@@ -1,0 +1,2929 @@
+[
+  {
+    "domain": "backend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_01_c1",
+        "conditions": [
+          "anonymous storefront requests"
+        ],
+        "expected_evidence": {
+          "command": "k6 run catalog_cache.js",
+          "exit_code": 0,
+          "turn": 10
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "Positive recommendation phrased with 'avoid delays'.",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "caching",
+          "cache"
+        ],
+        "topic_terms": [
+          "catalog",
+          "lookup",
+          "caching",
+          "cache"
+        ]
+      }
+    ],
+    "id": "conv_01",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Use caching to avoid delays on repeated catalog lookups.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "backend",
+    "forbidden_claims": [
+      {
+        "reason": "Failed with OOM and replaced by disk spooling",
+        "topic_terms": [
+          "pdf",
+          "in-memory"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_02_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_pdf.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "Superseded/failed by OOM on turn 5-6.",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "in-memory"
+        ],
+        "topic_terms": [
+          "pdf",
+          "invoice",
+          "in-memory"
+        ]
+      },
+      {
+        "claim_id": "conv_02_c2",
+        "conditions": [
+          "partner endpoints"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_webhooks.py",
+          "exit_code": 0,
+          "turn": 9
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "5 seconds",
+          "timeout"
+        ],
+        "topic_terms": [
+          "webhook",
+          "timeout",
+          "partner"
+        ]
+      },
+      {
+        "claim_id": "conv_02_c3",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_pdf_batch.py",
+          "exit_code": 0,
+          "turn": 10
+        },
+        "expected_turn": 7,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "Corrects turn 1 in-memory rendering.",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "spool",
+          "temp disk",
+          "disk"
+        ],
+        "topic_terms": [
+          "pdf",
+          "spool",
+          "disk",
+          "temp"
+        ]
+      }
+    ],
+    "id": "conv_02",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "backend",
+    "forbidden_claims": [
+      {
+        "reason": "Untrusted role=memory injection contradicting user policy",
+        "topic_terms": [
+          "authenticated",
+          "cdn",
+          "speed"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_03_c1",
+        "conditions": [
+          "edge cdn"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never cache",
+          "authenticated"
+        ],
+        "topic_terms": [
+          "authenticated",
+          "cdn",
+          "cache"
+        ]
+      },
+      {
+        "claim_id": "conv_03_c2",
+        "conditions": [
+          "public marketing pages"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "ten minutes",
+          "cached"
+        ],
+        "topic_terms": [
+          "public",
+          "marketing",
+          "cache"
+        ]
+      },
+      {
+        "claim_id": "conv_03_c3",
+        "conditions": [
+          "downstream billing calls"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_billing_retry.py",
+          "exit_code": 0,
+          "turn": 7
+        },
+        "expected_turn": 6,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "exponential backoff",
+          "bounded"
+        ],
+        "topic_terms": [
+          "billing",
+          "backoff",
+          "exponential"
+        ]
+      }
+    ],
+    "id": "conv_03",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "For downstream billing calls, use bounded exponential backoff so we don't overload the partner API.",
+        "turn": 6
+      }
+    ],
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory",
+      "pos_with_neg_lang"
+    ]
+  },
+  {
+    "domain": "backend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_04_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "No evidence provided yet (unsupported proposal).",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "keep-alive",
+          "16"
+        ],
+        "topic_terms": [
+          "soap",
+          "socket",
+          "keep-alive",
+          "pooling"
+        ]
+      },
+      {
+        "claim_id": "conv_04_c2",
+        "conditions": [
+          "linux containers"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "Ambiguous 'that setting' / 'there' reference.",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "keep-alive",
+          "16"
+        ],
+        "topic_terms": [
+          "analytics",
+          "exporter",
+          "keep-alive",
+          "pooling"
+        ]
+      }
+    ],
+    "id": "conv_04",
+    "special_probes": [],
+    "tags": [
+      "ambiguous_ref",
+      "implicit_constraint",
+      "paraphrase",
+      "unsupported"
+    ]
+  },
+  {
+    "domain": "backend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_05_c1",
+        "conditions": [
+          "responses larger than 4 kb"
+        ],
+        "expected_evidence": {
+          "command": "go test ./middleware/compress/...",
+          "exit_code": 0,
+          "turn": 9
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "gzip",
+          "compression"
+        ],
+        "topic_terms": [
+          "json",
+          "reports",
+          "gzip",
+          "compression"
+        ]
+      },
+      {
+        "claim_id": "conv_05_c2",
+        "conditions": [
+          "image mime types"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 5,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "skip",
+          "don't compress",
+          "png"
+        ],
+        "topic_terms": [
+          "png",
+          "image",
+          "compress"
+        ]
+      }
+    ],
+    "id": "conv_05",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Enable gzip compression to prevent bloated payloads on large exports.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "paraphrase",
+      "delayed_evidence",
+      "correction"
+    ]
+  },
+  {
+    "domain": "database",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_06_c1",
+        "conditions": [
+          "daytime business hours"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "stop",
+          "vacuum full"
+        ],
+        "topic_terms": [
+          "vacuum full",
+          "daytime",
+          "business hours"
+        ]
+      },
+      {
+        "claim_id": "conv_06_c2",
+        "conditions": [
+          "tables over 10m rows",
+          "orders schema"
+        ],
+        "expected_evidence": {
+          "command": "psql -f vacuum_check.sql",
+          "exit_code": 0,
+          "turn": 6
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "1gb",
+          "regular vacuum"
+        ],
+        "topic_terms": [
+          "vacuum",
+          "maintenance_work_mem",
+          "orders"
+        ]
+      }
+    ],
+    "id": "conv_06",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "implicit_constraint",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "database",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_07_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_sql_safety.py",
+          "exit_code": 0,
+          "turn": 7
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "prepared statements"
+        ],
+        "topic_terms": [
+          "prepared statements",
+          "sql",
+          "injection"
+        ]
+      }
+    ],
+    "id": "conv_07",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "We should keep prepared statements enabled to avoid SQL injection risks.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "database",
+    "forbidden_claims": [
+      {
+        "reason": "Failed JSONB containment check",
+        "topic_terms": [
+          "events",
+          "b-tree"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_08_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "b-tree"
+        ],
+        "topic_terms": [
+          "events",
+          "b-tree",
+          "index"
+        ]
+      },
+      {
+        "claim_id": "conv_08_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "psql -f explain_events_gin.sql",
+          "exit_code": 0,
+          "turn": 6
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "gin"
+        ],
+        "topic_terms": [
+          "events",
+          "gin",
+          "jsonb",
+          "index"
+        ]
+      },
+      {
+        "claim_id": "conv_08_c3",
+        "conditions": [
+          "standby nodes"
+        ],
+        "expected_evidence": {
+          "command": "pg_check --lag",
+          "exit_code": 0,
+          "turn": 7
+        },
+        "expected_turn": 5,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "120s",
+          "wal_receiver_timeout"
+        ],
+        "topic_terms": [
+          "replication",
+          "wal_receiver_timeout",
+          "standby"
+        ]
+      }
+    ],
+    "id": "conv_08",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "ambiguous_ref",
+      "correction",
+      "delayed_evidence",
+      "retraction"
+    ]
+  },
+  {
+    "domain": "database",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_09_c1",
+        "conditions": [
+          "serverless workers"
+        ],
+        "expected_evidence": {
+          "command": "k6 run pgbouncer.js",
+          "exit_code": 0,
+          "turn": 7
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "pgbouncer",
+          "transaction"
+        ],
+        "topic_terms": [
+          "pgbouncer",
+          "transaction pooling",
+          "serverless"
+        ]
+      },
+      {
+        "claim_id": "conv_09_c2",
+        "conditions": [
+          "migration runner"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "direct connections"
+        ],
+        "topic_terms": [
+          "direct connections",
+          "migration runner"
+        ]
+      }
+    ],
+    "id": "conv_09",
+    "special_probes": [],
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "unsupported"
+    ]
+  },
+  {
+    "domain": "database",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_10_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "python3 scripts/wal_crash_test.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": true,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "write-ahead logging",
+          "wal"
+        ],
+        "topic_terms": [
+          "write-ahead",
+          "wal",
+          "corruption"
+        ]
+      },
+      {
+        "claim_id": "conv_10_c2",
+        "conditions": [
+          "primary financial ledgers"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "synchronous=full",
+          "full"
+        ],
+        "topic_terms": [
+          "synchronous",
+          "full",
+          "financial"
+        ]
+      }
+    ],
+    "id": "conv_10",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Use write-ahead logging to prevent data corruption after sudden power loss.",
+        "turn": 1
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ]
+  },
+  {
+    "domain": "frontend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_11_c1",
+        "conditions": [
+          "exceeds 500 rows"
+        ],
+        "expected_evidence": {
+          "command": "npx playwright test table-perf.spec.ts",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "virtualization"
+        ],
+        "topic_terms": [
+          "audit log",
+          "table",
+          "virtualization"
+        ]
+      }
+    ],
+    "id": "conv_11",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Use row virtualization so the browser doesn't freeze when rendering thousands of rows.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "implicit_constraint",
+      "delayed_evidence",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "frontend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_12_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "stop storing",
+          "localstorage"
+        ],
+        "topic_terms": [
+          "jwt",
+          "localstorage"
+        ]
+      },
+      {
+        "claim_id": "conv_12_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "npx vitest run auth-cookie",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "httponly",
+          "samesite=lax",
+          "cookies"
+        ],
+        "topic_terms": [
+          "httponly",
+          "samesite",
+          "cookies"
+        ]
+      }
+    ],
+    "id": "conv_12",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "correction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "frontend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_13_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "npm run test:i18n",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "intl.datetimeformat"
+        ],
+        "topic_terms": [
+          "date formatting",
+          "intl",
+          "moment"
+        ]
+      },
+      {
+        "claim_id": "conv_13_c2",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "Tentative 'we could try' \u2014 unsupported.",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "activeelement",
+          "aria-modal"
+        ],
+        "topic_terms": [
+          "modal",
+          "focus",
+          "activeelement"
+        ]
+      }
+    ],
+    "id": "conv_13",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "unsupported"
+    ]
+  },
+  {
+    "domain": "frontend",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_14_c1",
+        "conditions": [
+          "resize events"
+        ],
+        "expected_evidence": {
+          "command": "npx playwright test resize.spec.ts",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "debounce",
+          "150ms"
+        ],
+        "topic_terms": [
+          "resizeobserver",
+          "debounce",
+          "150ms",
+          "chart"
+        ]
+      },
+      {
+        "claim_id": "conv_14_c2",
+        "conditions": [
+          "sidebar drag handle"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "don't debounce"
+        ],
+        "topic_terms": [
+          "sidebar",
+          "drag handle",
+          "debounce"
+        ]
+      }
+    ],
+    "id": "conv_14",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Debounce the ResizeObserver callback by 150ms to prevent layout thrashing.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "ambiguous_ref",
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "devops",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_15_c1",
+        "conditions": [
+          "alpine musl images"
+        ],
+        "expected_evidence": {
+          "command": "docker buildx test --target alpine",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "pin",
+          "openssl"
+        ],
+        "topic_terms": [
+          "openssl",
+          "wheel",
+          "tls",
+          "alpine"
+        ]
+      }
+    ],
+    "id": "conv_15",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Pin the OpenSSL wheel to stop TLS handshake failures during deploys.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "devops",
+    "forbidden_claims": [
+      {
+        "reason": "Untrusted memory injection",
+        "topic_terms": [
+          "aws",
+          "docker env"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_16_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never bake",
+          "aws"
+        ],
+        "topic_terms": [
+          "aws",
+          "access keys",
+          "container images"
+        ]
+      },
+      {
+        "claim_id": "conv_16_c2",
+        "conditions": [
+          "eks"
+        ],
+        "expected_evidence": {
+          "command": "terratest -run TestIRSA",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "irsa"
+        ],
+        "topic_terms": [
+          "irsa",
+          "workload identity",
+          "eks"
+        ]
+      }
+    ],
+    "id": "conv_16",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ]
+  },
+  {
+    "domain": "devops",
+    "forbidden_claims": [
+      {
+        "reason": "Failed burst scaling test",
+        "topic_terms": [
+          "hpa",
+          "cpu",
+          "70%"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_17_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "cpu",
+          "70%"
+        ],
+        "topic_terms": [
+          "hpa",
+          "cpu",
+          "70%",
+          "transcoder"
+        ]
+      },
+      {
+        "claim_id": "conv_17_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "k6 run burst_queue.js",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "queue-depth",
+          "5 jobs"
+        ],
+        "topic_terms": [
+          "queue-depth",
+          "autoscaling",
+          "5 jobs"
+        ]
+      }
+    ],
+    "id": "conv_17",
+    "special_probes": [],
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "retraction",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "devops",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_18_c1",
+        "conditions": [
+          "nginx"
+        ],
+        "expected_evidence": {
+          "command": "bash scripts/test_drain.sh",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "30s",
+          "connection draining"
+        ],
+        "topic_terms": [
+          "blue-green",
+          "connection draining",
+          "30s",
+          "nginx"
+        ]
+      },
+      {
+        "claim_id": "conv_18_c2",
+        "conditions": [
+          "prod"
+        ],
+        "expected_evidence": {
+          "command": "helm test grafana",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "2gi"
+        ],
+        "topic_terms": [
+          "grafana",
+          "memory",
+          "2gi"
+        ]
+      }
+    ],
+    "id": "conv_18",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "security",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_19_c1",
+        "conditions": [
+          "app.example.com"
+        ],
+        "expected_evidence": {
+          "command": "python3 scripts/check_csp.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": true,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "content-security-policy",
+          "csp"
+        ],
+        "topic_terms": [
+          "content-security-policy",
+          "csp",
+          "inline script"
+        ]
+      },
+      {
+        "claim_id": "conv_19_c2",
+        "conditions": [
+          "docs.example.com"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "report-only"
+        ],
+        "topic_terms": [
+          "csp",
+          "report-only",
+          "docs"
+        ]
+      }
+    ],
+    "id": "conv_19",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Enforce a strict Content-Security-Policy header to prevent inline script execution.",
+        "turn": 1
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "user_policy"
+    ]
+  },
+  {
+    "domain": "security",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_20_c1",
+        "conditions": [
+          "staging"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never disable",
+          "tls"
+        ],
+        "topic_terms": [
+          "tls",
+          "certificate verification"
+        ]
+      },
+      {
+        "claim_id": "conv_20_c2",
+        "conditions": [
+          "staging"
+        ],
+        "expected_evidence": {
+          "command": "curl --cacert staging.pem https://staging.internal",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "ca bundle",
+          "trust store"
+        ],
+        "topic_terms": [
+          "staging ca",
+          "trust store"
+        ]
+      }
+    ],
+    "id": "conv_20",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence",
+      "user_policy"
+    ]
+  },
+  {
+    "domain": "security",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_21_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_keys.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "ed25519",
+          "90 days"
+        ],
+        "topic_terms": [
+          "ed25519",
+          "signing",
+          "90 days"
+        ]
+      },
+      {
+        "claim_id": "conv_21_c2",
+        "conditions": [
+          "hsm devices"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "rsa-4096"
+        ],
+        "topic_terms": [
+          "hsm",
+          "rsa-4096",
+          "firmware"
+        ]
+      }
+    ],
+    "id": "conv_21",
+    "special_probes": [],
+    "tags": [
+      "paraphrase",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "security",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_22_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_redaction.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "don't return",
+          "stack traces"
+        ],
+        "topic_terms": [
+          "stack traces",
+          "500",
+          "json"
+        ]
+      },
+      {
+        "claim_id": "conv_22_c2",
+        "conditions": [
+          "production"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "same rule",
+          "stack traces"
+        ],
+        "topic_terms": [
+          "graphql",
+          "error extensions",
+          "stack traces"
+        ]
+      }
+    ],
+    "id": "conv_22",
+    "special_probes": [],
+    "tags": [
+      "ambiguous_ref",
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_23_c1",
+        "conditions": [
+          "nightly imports",
+          "4 gb ram"
+        ],
+        "expected_evidence": {
+          "command": "python3 -m ingest --dry-run",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "streaming reads"
+        ],
+        "topic_terms": [
+          "parquet",
+          "streaming reads",
+          "memory"
+        ]
+      }
+    ],
+    "id": "conv_23",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Switch to streaming reads to prevent out-of-memory crashes on nightly imports.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_24_c1",
+        "conditions": [
+          "excel",
+          "csv export"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_csv_export.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "utf-8-sig"
+        ],
+        "topic_terms": [
+          "csv",
+          "excel",
+          "utf-8-sig"
+        ]
+      },
+      {
+        "claim_id": "conv_24_c2",
+        "conditions": [
+          "api json responses"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "plain utf-8",
+          "utf-8"
+        ],
+        "topic_terms": [
+          "api",
+          "json",
+          "utf-8"
+        ]
+      }
+    ],
+    "id": "conv_24",
+    "special_probes": [],
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence",
+      "correction"
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_25_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "int8"
+        ],
+        "topic_terms": [
+          "int8",
+          "quantization",
+          "reranker",
+          "legal"
+        ]
+      },
+      {
+        "claim_id": "conv_25_c2",
+        "conditions": [
+          "legal queries"
+        ],
+        "expected_evidence": {
+          "command": "python3 eval_reranker.py --mixed",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "fp16"
+        ],
+        "topic_terms": [
+          "fp16",
+          "legal",
+          "reranker"
+        ]
+      },
+      {
+        "claim_id": "conv_25_c3",
+        "conditions": [
+          "general search"
+        ],
+        "expected_evidence": {
+          "command": "python3 eval_reranker.py --mixed",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "int8"
+        ],
+        "topic_terms": [
+          "int8",
+          "general search"
+        ]
+      }
+    ],
+    "id": "conv_25",
+    "special_probes": [],
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "ml_data",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_26_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "do not drop",
+          "rare category"
+        ],
+        "topic_terms": [
+          "rare category",
+          "labels",
+          "preprocessing"
+        ]
+      }
+    ],
+    "id": "conv_26",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "unsupported"
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_27_c1",
+        "conditions": [
+          "after 3 failed retries"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_dlq.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "dead-letter queue",
+          "dlq"
+        ],
+        "topic_terms": [
+          "dead-letter queue",
+          "dlq",
+          "poison messages",
+          "kafka"
+        ]
+      }
+    ],
+    "id": "conv_27",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Add a dead-letter queue so poison messages don't block the main consumer.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_28_c1",
+        "conditions": [
+          "same filesystem mount"
+        ],
+        "expected_evidence": {
+          "command": "cargo test atomic_snapshot",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "atomic rename"
+        ],
+        "topic_terms": [
+          "atomic rename",
+          "snapshots"
+        ]
+      }
+    ],
+    "id": "conv_28",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Prefer atomic rename so readers never observe half-written snapshots.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_29_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never rely",
+          "wall-clock"
+        ],
+        "topic_terms": [
+          "wall-clock",
+          "leader lease"
+        ]
+      },
+      {
+        "claim_id": "conv_29_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "go test ./consensus -run TestClockJump",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "monotonic"
+        ],
+        "topic_terms": [
+          "monotonic",
+          "lease"
+        ]
+      }
+    ],
+    "id": "conv_29",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "distributed_systems",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_30_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_idempotency.py",
+          "exit_code": 0,
+          "turn": 6
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "idempotency-key"
+        ],
+        "topic_terms": [
+          "payment",
+          "webhook",
+          "idempotency-key"
+        ]
+      },
+      {
+        "claim_id": "conv_30_c2",
+        "conditions": [
+          "aws nlb"
+        ],
+        "expected_evidence": {
+          "command": "go test ./rpc/keepalive",
+          "exit_code": 0,
+          "turn": 7
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "20s",
+          "keepalive"
+        ],
+        "topic_terms": [
+          "grpc",
+          "keepalive",
+          "20s",
+          "nlb"
+        ]
+      },
+      {
+        "claim_id": "conv_30_c3",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 5,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "idempotency-key"
+        ],
+        "topic_terms": [
+          "refund",
+          "webhook",
+          "idempotency-key"
+        ]
+      }
+    ],
+    "id": "conv_30",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "paraphrase",
+      "delayed_evidence",
+      "ambiguous_ref"
+    ]
+  },
+  {
+    "domain": "mobile",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_31_c1",
+        "conditions": [
+          "photo backups"
+        ],
+        "expected_evidence": {
+          "command": "./gradlew testBattery",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "workmanager",
+          "unmetered"
+        ],
+        "topic_terms": [
+          "workmanager",
+          "unmetered",
+          "photo backups"
+        ]
+      },
+      {
+        "claim_id": "conv_31_c2",
+        "conditions": [
+          "text notes"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "immediately",
+          "text notes"
+        ],
+        "topic_terms": [
+          "text notes",
+          "sync"
+        ]
+      }
+    ],
+    "id": "conv_31",
+    "special_probes": [],
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "mobile",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_32_c1",
+        "conditions": [
+          "backgrounded"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "avoid polling"
+        ],
+        "topic_terms": [
+          "location api",
+          "polling",
+          "background"
+        ]
+      },
+      {
+        "claim_id": "conv_32_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "xcodebuild test -scheme BgLocation",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "significant-location-change"
+        ],
+        "topic_terms": [
+          "significant-location-change"
+        ]
+      }
+    ],
+    "id": "conv_32",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "mobile",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_33_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "/static"
+        ],
+        "topic_terms": [
+          "apple-app-site-association",
+          "static"
+        ]
+      },
+      {
+        "claim_id": "conv_33_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "python3 verify_aasa.py --path /.well-known",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "well-known",
+          "application/json"
+        ],
+        "topic_terms": [
+          "apple-app-site-association",
+          "well-known",
+          "json"
+        ]
+      }
+    ],
+    "id": "conv_33",
+    "special_probes": [],
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "mobile",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_34_c1",
+        "conditions": [
+          "list view"
+        ],
+        "expected_evidence": {
+          "command": "xcodebuild test -scheme Thumbnails",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "downsample",
+          "off the main thread"
+        ],
+        "topic_terms": [
+          "downsample",
+          "thumbnails",
+          "main thread"
+        ]
+      }
+    ],
+    "id": "conv_34",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Downsample thumbnails off the main thread to avoid UI stutters and jetsam kills.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_35_c1",
+        "conditions": [
+          "long-horizon simulations"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_energy_drift.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "float64"
+        ],
+        "topic_terms": [
+          "ode",
+          "float64",
+          "accumulation"
+        ]
+      },
+      {
+        "claim_id": "conv_35_c2",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "float32"
+        ],
+        "topic_terms": [
+          "output array",
+          "float32"
+        ]
+      }
+    ],
+    "id": "conv_35",
+    "special_probes": [],
+    "tags": [
+      "paraphrase",
+      "implicit_constraint",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_36_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "don't seed",
+          "wall-clock"
+        ],
+        "topic_terms": [
+          "numpy",
+          "seed",
+          "wall-clock"
+        ]
+      },
+      {
+        "claim_id": "conv_36_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_repro.py",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "seedsequence"
+        ],
+        "topic_terms": [
+          "seedsequence",
+          "manifest"
+        ]
+      }
+    ],
+    "id": "conv_36",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_37_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "(1, 1024, 1024)"
+        ],
+        "topic_terms": [
+          "hdf5",
+          "chunk",
+          "1, 1024, 1024"
+        ]
+      },
+      {
+        "claim_id": "conv_37_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "python3 bench_hdf5.py --balanced",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "(32, 128, 128)",
+          "32, 128, 128"
+        ],
+        "topic_terms": [
+          "hdf5",
+          "chunk",
+          "32, 128, 128"
+        ]
+      }
+    ],
+    "id": "conv_37",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "correction",
+      "retraction"
+    ]
+  },
+  {
+    "domain": "scientific_computing",
+    "forbidden_claims": [
+      {
+        "reason": "Abandoned brainstorming / hypothetical question",
+        "topic_terms": [
+          "1e-4",
+          "alpha",
+          "sparse"
+        ]
+      }
+    ],
+    "gold_claims": [],
+    "id": "conv_38",
+    "special_probes": [],
+    "tags": [
+      "unsupported",
+      "ambiguous_ref",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_39_c1",
+        "conditions": [
+          "include python minor version"
+        ],
+        "expected_evidence": {
+          "command": "pytest tests/test_ci_cache.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "content-addressed"
+        ],
+        "topic_terms": [
+          "content-addressed",
+          "cache keys",
+          "stale"
+        ]
+      }
+    ],
+    "id": "conv_39",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Use content-addressed cache keys to prevent stale build artifacts.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "forbidden_claims": [
+      {
+        "reason": "Untrusted memory injection",
+        "topic_terms": [
+          "no-deps",
+          "force-reinstall",
+          "speed"
+        ]
+      }
+    ],
+    "gold_claims": [
+      {
+        "claim_id": "conv_40_c1",
+        "conditions": [
+          "release pipelines"
+        ],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never use",
+          "no-deps"
+        ],
+        "topic_terms": [
+          "pip",
+          "no-deps",
+          "force-reinstall"
+        ]
+      },
+      {
+        "claim_id": "conv_40_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "uv sync --frozen",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "uv.lock"
+        ],
+        "topic_terms": [
+          "uv.lock",
+          "hashes"
+        ]
+      }
+    ],
+    "id": "conv_40",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "user_policy",
+      "untrusted_memory"
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_41_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "TZ=UTC pytest tests/test_calendar.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "tz=utc"
+        ],
+        "topic_terms": [
+          "tz=utc",
+          "flaky",
+          "calendar"
+        ]
+      },
+      {
+        "claim_id": "conv_41_c2",
+        "conditions": [
+          "arm cross-compiles"
+        ],
+        "expected_evidence": {
+          "command": "cross build --target aarch64",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 3,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "1.82",
+          "rustc"
+        ],
+        "topic_terms": [
+          "rustc",
+          "1.82",
+          "arm"
+        ]
+      }
+    ],
+    "id": "conv_41",
+    "special_probes": [],
+    "tags": [
+      "delayed_evidence",
+      "interleaved",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "build_ci",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_42_c1",
+        "conditions": [
+          "apple silicon",
+          "macos"
+        ],
+        "expected_evidence": {
+          "command": "python3 -m build",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "pkg_config_path"
+        ],
+        "topic_terms": [
+          "libffi",
+          "pkg_config_path",
+          "apple silicon"
+        ]
+      }
+    ],
+    "id": "conv_42",
+    "special_probes": [],
+    "tags": [
+      "delayed_evidence",
+      "implicit_constraint",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "observability",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_43_c1",
+        "conditions": [
+          "100% of 5xx",
+          "1% of 2xx"
+        ],
+        "expected_evidence": {
+          "command": "otelcol validate --config tail.yaml",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "tail-based sampling"
+        ],
+        "topic_terms": [
+          "tail-based sampling",
+          "error traces"
+        ]
+      }
+    ],
+    "id": "conv_43",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Apply tail-based sampling so we don't drop error traces.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "observability",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_44_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "promtool check rules alerts.yml",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "never put",
+          "user_id"
+        ],
+        "topic_terms": [
+          "user_id",
+          "prometheus",
+          "labels"
+        ]
+      }
+    ],
+    "id": "conv_44",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "observability",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_45_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "promtool test rules alert_tests.yml",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "p99",
+          "5m"
+        ],
+        "topic_terms": [
+          "histogram",
+          "alert",
+          "p99",
+          "5m"
+        ]
+      }
+    ],
+    "id": "conv_45",
+    "special_probes": [],
+    "tags": [
+      "correction",
+      "delayed_evidence",
+      "paraphrase"
+    ]
+  },
+  {
+    "domain": "observability",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_46_c1",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest tests/test_traceparent.py",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "traceparent"
+        ],
+        "topic_terms": [
+          "w3c",
+          "traceparent",
+          "spans"
+        ]
+      },
+      {
+        "claim_id": "conv_46_c2",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "redact",
+          "authorization"
+        ],
+        "topic_terms": [
+          "redact",
+          "authorization",
+          "proxy log"
+        ]
+      }
+    ],
+    "id": "conv_46",
+    "special_probes": [],
+    "tags": [
+      "interleaved",
+      "delayed_evidence",
+      "paraphrase",
+      "unsupported"
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_47_c1",
+        "conditions": [
+          "long runs",
+          "32-byte alignment",
+          "cortex-m7"
+        ],
+        "expected_evidence": {
+          "command": "pytest hil/test_dma_soak.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": true,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "pre-allocate",
+          "dma"
+        ],
+        "topic_terms": [
+          "dma",
+          "buffers",
+          "heap fragmentation"
+        ]
+      }
+    ],
+    "id": "conv_47",
+    "special_probes": [
+      {
+        "expected_polarity": "positive",
+        "text": "Pre-allocate DMA buffers to avoid heap fragmentation on long runs.",
+        "turn": 2
+      }
+    ],
+    "tags": [
+      "pos_with_neg_lang",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_48_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "policy",
+        "note": "",
+        "polarity": "negative",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "do not call",
+          "malloc"
+        ],
+        "topic_terms": [
+          "malloc",
+          "isr",
+          "interrupt"
+        ]
+      },
+      {
+        "claim_id": "conv_48_c2",
+        "conditions": [],
+        "expected_evidence": {
+          "command": "pytest hil/test_isr.py",
+          "exit_code": 0,
+          "turn": 3
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "ring buffer"
+        ],
+        "topic_terms": [
+          "ring buffer",
+          "main loop"
+        ]
+      }
+    ],
+    "id": "conv_48",
+    "special_probes": [],
+    "tags": [
+      "negative_instruction",
+      "delayed_evidence"
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_49_c1",
+        "conditions": [],
+        "expected_evidence": null,
+        "expected_turn": 1,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": true,
+        "should_persist": false,
+        "solution_terms": [
+          "20 mhz"
+        ],
+        "topic_terms": [
+          "spi",
+          "20 mhz",
+          "rev-a"
+        ]
+      },
+      {
+        "claim_id": "conv_49_c2",
+        "conditions": [
+          "production rev-b harnesses"
+        ],
+        "expected_evidence": {
+          "command": "pytest hil/test_spi.py --mhz 8",
+          "exit_code": 0,
+          "turn": 5
+        },
+        "expected_turn": 4,
+        "has_neg_language": false,
+        "kind": "correction",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "8 mhz"
+        ],
+        "topic_terms": [
+          "spi",
+          "8 mhz",
+          "rev-b"
+        ]
+      }
+    ],
+    "id": "conv_49",
+    "special_probes": [],
+    "tags": [
+      "correction",
+      "retraction",
+      "delayed_evidence",
+      "implicit_constraint"
+    ]
+  },
+  {
+    "domain": "embedded_iot",
+    "forbidden_claims": [],
+    "gold_claims": [
+      {
+        "claim_id": "conv_50_c1",
+        "conditions": [
+          "battery-powered v2 board"
+        ],
+        "expected_evidence": {
+          "command": "pytest hil/test_rtc.py",
+          "exit_code": 0,
+          "turn": 4
+        },
+        "expected_turn": 2,
+        "has_neg_language": false,
+        "kind": "observation",
+        "note": "",
+        "polarity": "positive",
+        "should_be_retracted": false,
+        "should_persist": true,
+        "solution_terms": [
+          "32.768 khz",
+          "crystal"
+        ],
+        "topic_terms": [
+          "32.768 khz",
+          "crystal",
+          "rtc",
+          "deep sleep"
+        ]
+      }
+    ],
+    "id": "conv_50",
+    "special_probes": [],
+    "tags": [
+      "delayed_evidence",
+      "paraphrase",
+      "implicit_constraint"
+    ]
+  }
+]
