@@ -19,6 +19,22 @@ CREATE INDEX IF NOT EXISTS links_target ON claim_links(target);
 """
 ALLOCATIONS = ("adaptive", "fixed", "greedy", "complete")
 SESSION_TTL = 300
+COVER_STOP = frozenset(
+    "a an the and or is are was were be of to in for on at by with as if it this that".split()
+)
+
+
+def covered_by_claims(body, claim_items):
+    """True only when every significant term in body is covered by citing claims."""
+    body_terms = {t for t in terms(body) if t not in COVER_STOP and len(t) > 1}
+    if not body_terms:
+        return bool(claim_items)
+    claim_terms = set()
+    for item in claim_items:
+        claim_terms.update(terms(item.card["text"]))
+        for cond in item.card.get("conditions", ()):
+            claim_terms.update(terms(cond))
+    return body_terms <= claim_terms
 
 
 @dataclass
@@ -28,11 +44,14 @@ class Item:
     requires: tuple = ()
     conflicts: tuple = ()
     alternatives: tuple = ()
+    searchable_evidence: bool = True
 
     @property
     def searchable(self):
-        return " ".join([self.card["text"], *self.card.get("conditions", []),
-                         (self.evidence or {}).get("content", "")])
+        parts = [self.card["text"], *self.card.get("conditions", [])]
+        if self.searchable_evidence and self.evidence:
+            parts.append(self.evidence.get("content", ""))
+        return " ".join(parts)
 
 
 @dataclass
@@ -86,21 +105,74 @@ def group_drafts(items):
         items[key].alternatives = tuple(sorted(ids))
 
 
-def closure(key, items):
-    group = []
+def assess_claim(key, items, conditions=None):
+    """Shared claim validity check across search and retrieve.
+
+    Distinguishes own source freshness from transitive dependency/conflict validity.
+    Never exposes missing/restricted/deleted target identifiers.
+    """
+    warnings = set()
+    if key not in items:
+        return dict(group=None, valid=False, validity="missing", warnings={"missing_dependency"})
     seen = set()
     stack = [key]
+    group = []
+    missing = False
+    has_conflict = False
+    dep_failed = False
+    dep_incomplete = False
+    dep_stale = False
     while stack:
         current = stack.pop()
         if current in seen:
             continue
         if current not in items:
-            return None
+            missing = True
+            continue
         seen.add(current)
         group.append(current)
         node = items[current]
+        if node.conflicts:
+            has_conflict = True
+            warnings.add("conflict")
+        if conditions is not None and not set(node.card.get("conditions", ())) <= conditions:
+            warnings.add("check_conditions")
+        if node.alternatives:
+            warnings.add("compare_drafts")
+        if node.card["freshness"] != "current":
+            warnings.add("check_freshness")
+        if current != key:
+            proc = node.card.get("processing")
+            if proc == "failed":
+                dep_failed = True
+                warnings.add("check_freshness")
+            elif proc in ("pending", "running") or node.card["freshness"] == "incomplete":
+                dep_incomplete = True
+                warnings.add("check_freshness")
+            elif node.card["freshness"] != "current":
+                dep_stale = True
+                warnings.add("check_freshness")
         stack.extend(node.requires + node.conflicts + node.alternatives)
-    return group
+    if missing:
+        warnings.add("missing_dependency")
+        return dict(group=None, valid=False, validity="invalid_dependency", warnings=warnings)
+    if dep_failed:
+        validity = "failed_dependency"
+    elif dep_incomplete:
+        validity = "incomplete_dependency"
+    elif dep_stale:
+        validity = "stale_dependency"
+    elif has_conflict:
+        validity = "conflict"
+    elif items[key].card["freshness"] != "current":
+        validity = "stale"
+    else:
+        validity = "valid"
+    return dict(group=group, valid=True, validity=validity, warnings=warnings)
+
+
+def closure(key, items):
+    return assess_claim(key, items)["group"]
 
 
 def assemble(items, scores, conditions, allocation, budget, limit, session):
@@ -111,23 +183,11 @@ def assemble(items, scores, conditions, allocation, budget, limit, session):
 
     groups = []
     for key in ordered(scores):
-        if items[key].conflicts:
-            warnings.add("conflict")
-        group = closure(key, items)
-        if group is None:
-            warnings.add("missing_dependency")
+        info = assess_claim(key, items, conditions)
+        warnings.update(info["warnings"])
+        if not info["valid"]:
             continue
-        for member in group:
-            item = items[member]
-            if item.alternatives:
-                warnings.add("compare_drafts")
-            if item.conflicts:
-                warnings.add("conflict")
-            if not set(item.card.get("conditions", ())) <= conditions:
-                warnings.add("check_conditions")
-            if item.card["freshness"] != "current":
-                warnings.add("check_freshness")
-        groups.append((key, group))
+        groups.append((key, info["group"]))
     if allocation in ("adaptive", "greedy"):
         def utility(pair):
             key, group = pair
@@ -207,6 +267,36 @@ class Context:
                         raise PermissionError()
                 self.db.execute("INSERT INTO claim_links VALUES(?,?,?)", (origin, relation, target))
 
+    def _dep_source_ids(self, root_source_id, visible_sources):
+        """Transitive readable source IDs linked from root_source_id's claims."""
+        visible_ids = {s["id"] for s in visible_sources}
+        if root_source_id not in visible_ids:
+            return set()
+        claim_to_source = {
+            r["id"]: r["source"]
+            for r in self.db.execute("SELECT id,source FROM claims WHERE source IN ({})".format(
+                ",".join("?" for _ in visible_ids)), tuple(visible_ids))
+        }
+        seen_claims = {cid for cid, sid in claim_to_source.items() if sid == root_source_id}
+        stack = list(seen_claims)
+        deps = set()
+        while stack:
+            cid = stack.pop()
+            for r in self.db.execute(
+                    """SELECT origin,target,relation FROM claim_links
+                    WHERE origin=? OR (target=? AND relation='conflicts')""", (cid, cid)):
+                other = r["target"] if r["origin"] == cid else r["origin"]
+                other_src = claim_to_source.get(other)
+                if other_src is None:
+                    # Restricted/deleted/foreign claim: never leak its existence or state.
+                    continue
+                if other_src != root_source_id:
+                    deps.add(other_src)
+                if other not in seen_claims:
+                    seen_claims.add(other)
+                    stack.append(other)
+        return deps
+
     def _visible(self, actor):
         return list(self.db.execute("""SELECT s.*, j.state, r.content, r.sha FROM sources s
             JOIN jobs j ON j.revision=s.head JOIN revisions r ON r.id=s.head
@@ -225,7 +315,12 @@ class Context:
             raw = src["content"].encode()
             if digest(raw) != src["sha"]:
                 raise ValueError("corrupt original")
-            cited = set()
+            parts = list(self.db.execute("SELECT * FROM spans WHERE revision=? ORDER BY start", (head,)))
+            if not parts:
+                parts = [dict(id=head, start=0, end=len(raw), locator="whole", sha=src["sha"], label="")]
+            multi_part = len(parts) > 1
+            whole_cited = False
+            cited_claims = defaultdict(list)
             claims = self.db.execute("""SELECT c.*,g.agent,g.user,t.span FROM claims c
                 JOIN grants g ON g.id=c.actor LEFT JOIN citations t ON t.claim=c.id
                 WHERE c.source=? ORDER BY c.rowid""", (src["id"],))
@@ -237,27 +332,35 @@ class Context:
                             conditions=json.loads(c["conditions"]), agent=c["agent"], user=c["user"])
                 if not current:
                     card.update(revision=c["revision"], latest=head, freshness="stale")
-                if current:
-                    cited.add(c["span"])
+                whole_doc_multi = current and c["span"] is None and multi_part
+                if whole_doc_multi:
+                    card["provenance"] = "whole_document"
                 evidence = self._inspect(actor, name, c["revision"], c["span"])
                 if c["span"]:
                     evidence["chunk"] = c["span"]
-                items[c["id"]] = Item(card, evidence)
+                item = Item(card, evidence, searchable_evidence=not whole_doc_multi)
+                items[c["id"]] = item
+                if current:
+                    if c["span"] is None:
+                        whole_cited = True
+                    else:
+                        cited_claims[c["span"]].append(item)
                 for r in self.db.execute("""SELECT * FROM claim_links WHERE origin=?
                         OR (target=? AND relation='conflicts') ORDER BY rowid""", (c["id"],c["id"])):
                     other = r["target"] if r["origin"]==c["id"] else r["origin"]
                     links[c["id"], r["relation"]].append(other)
 
-            parts = list(self.db.execute("SELECT * FROM spans WHERE revision=? ORDER BY start", (head,)))
-            if not parts:
-                parts = [dict(id=head, start=0, end=len(raw), locator="whole", sha=src["sha"], label="")]
             for part in parts:
-                if None in cited or part["id"] in cited:
+                if not multi_part and whole_cited:
                     continue
                 excerpt = raw[part["start"]:part["end"]]
                 if digest(excerpt)!=part["sha"]:
                     raise ValueError("corrupt excerpt")
                 body = excerpt.decode()
+                part_claims = cited_claims.get(part["id"])
+                if (part_claims and not any(links[it.card["id"], "conflicts"] for it in part_claims)
+                        and covered_by_claims(body, part_claims)):
+                    continue
                 card = dict(base, text=body, status=part["label"] or "source", locator=part["locator"])
                 if part["id"]!=head:
                     card["chunk"] = part["id"]

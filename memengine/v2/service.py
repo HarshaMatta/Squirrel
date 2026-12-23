@@ -376,19 +376,26 @@ class Service(catalog.Catalog, context.Context):
             while True:
                 actor = self._auth(key, "read")
                 src = self._source(actor, source)
+                sources = self._visible(actor)
+                dep_ids = self._dep_source_ids(src["id"], sources)
+                watch = [s for s in sources if s["id"] == src["id"] or s["id"] in dep_ids]
                 job = self.one("SELECT state FROM jobs WHERE revision=?", src["head"])
                 if waited and time.monotonic() >= deadline:
                     raise FreshnessUnavailable()
-                if mode == "progressive" or job["state"] == "complete":
+                if mode == "progressive" or (job["state"] == "complete"
+                                             and all(s["state"] == "complete" for s in watch)):
                     break
                 remaining = deadline - time.monotonic()
-                if remaining <= 0 or job["state"] == "failed" or self.stop.is_set():
+                if (remaining <= 0 or job["state"] == "failed"
+                        or any(s["state"] == "failed" for s in watch) or self.stop.is_set()):
                     raise FreshnessUnavailable()
                 waited = True
                 self.changed.wait(remaining)
+            items = self._items(actor, sources, mode == "strong")
             result = dict(source=source, revision=src["head"], version=src["version"],
                           processing=job["state"], freshness="current" if job["state"] == "complete"
                           else "incomplete", claims=[], truncated=False)
+            warnings = set()
             rows = self.db.execute("""SELECT c.*, g.agent, g.user FROM claims c JOIN grants g ON c.actor=g.id
                 WHERE c.source=? ORDER BY (c.revision=?) DESC,c.rowid DESC""", (src["id"], src["head"]))
             for row in rows:
@@ -397,17 +404,30 @@ class Service(catalog.Catalog, context.Context):
                     continue
                 if query.casefold() not in row["assertion"].casefold():
                     continue
-                result["claims"].append(dict(id=row["id"], assertion=row["assertion"],
+                info = context.assess_claim(row["id"], items)
+                warnings.update(info["warnings"])
+                if not info["valid"]:
+                    continue
+                entry = dict(id=row["id"], assertion=row["assertion"],
                     user=row["user"], agent=row["agent"], conditions=json.loads(row["conditions"]),
                     revision=row["revision"], freshness="current" if current else "stale",
-                    status="attributed"))
+                    validity=info["validity"], status="attributed")
+                node = items.get(row["id"])
+                if node and node.requires:
+                    entry["requires"] = list(node.requires)
+                if node and node.conflicts:
+                    entry["conflicts"] = list(node.conflicts)
                 citation = self.one("SELECT span FROM citations WHERE claim=?", row["id"])
                 if citation:
-                    result["claims"][-1]["chunk"] = citation[0]
-                if count(encode(result)) > budget:
+                    entry["chunk"] = citation[0]
+                result["claims"].append(entry)
+                probe = dict(result, warnings=sorted(warnings)) if warnings else result
+                if count(encode(probe)) > budget:
                     result["claims"].pop()
                     result["truncated"] = True
                     break
+            if warnings:
+                result["warnings"] = sorted(warnings)
             if count(encode(result)) > budget:
                 raise ValueError("insufficient budget")
             self._audit(actor, "retrieve", "allow")
