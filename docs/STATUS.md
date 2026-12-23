@@ -10,3 +10,5 @@
 - No remote push, real transcripts, paid API calls or model downloads. The evaluation code is offline. No phase acceptance or license decision has been recorded.
 
 V1 checkpoint 1. Development data frozen in eval/dev_v1. Next implement reader and run python3 -m eval.intelligence_run --suite dev --offline.
+
+V1 checkpoint 2. 121 engine tests and original handoff passed. Reviewer is a synthetic annotation fixture, never an engine capability. Next run matched offline comparisons. Model installation blocked by automatic review.
