@@ -1,0 +1,595 @@
+{
+  "dataset_sha256": "54dab2fc5ac3ecc1",
+  "elapsed_s": 0.009,
+  "n_conversations": 3,
+  "results": {
+    "discourse_graph_mi04": {
+      "algorithm": "discourse_graph_mi04",
+      "downstream": {
+        "companion_hits": "2/4",
+        "companion_recall": 0.5,
+        "harmful_retrieval_rate": 0.4,
+        "net_utility": 0.6,
+        "task_hit_rate": 1.0,
+        "tasks": 10
+      },
+      "error_samples": [
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t006",
+            "ALTERNATIVE_TO",
+            "d1_t073"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t004",
+            "ALTERNATIVE_TO",
+            "d1_t034"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t072",
+            "IMPROVES_ON",
+            "d1_t004"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t036",
+            "SUPERSEDES",
+            "d1_t005"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t004",
+            "CONTRADICTS",
+            "d1_t035"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t074",
+            "DEPENDS_ON",
+            "d1_t008"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t007",
+            "ALTERNATIVE_TO",
+            "d2_t077"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t076",
+            "DEPENDS_ON",
+            "d2_t040"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t039",
+            "IMPROVES_ON",
+            "d2_t006"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t038",
+            "CONTRADICTS",
+            "d2_t078"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t038",
+            "SUPERSEDES",
+            "d2_t005"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t079",
+            "DEPENDS_ON",
+            "d2_t076"
+          ]
+        }
+      ],
+      "incorrect_associations": {
+        "total": 0,
+        "wrong_pair_fp": 0,
+        "wrong_relation_type": 0
+      },
+      "micro": {
+        "f1": 0.1,
+        "fn": 18,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0526,
+        "recall_wilson95": [
+          0.0094,
+          0.2464
+        ],
+        "tp": 1
+      },
+      "per_relation": {
+        "ALTERNATIVE_TO": {
+          "f1": 0.0,
+          "fn": 4,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "CONTRADICTS": {
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "DEPENDS_ON": {
+          "f1": 0.3333,
+          "fn": 4,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "tp": 1
+        },
+        "IMPROVES_ON": {
+          "f1": 0.0,
+          "fn": 4,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "SUPERSEDES": {
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        }
+      }
+    },
+    "lexical_cue_linker": {
+      "algorithm": "lexical_cue_linker",
+      "downstream": {
+        "companion_hits": "3/4",
+        "companion_recall": 0.75,
+        "harmful_retrieval_rate": 0.3,
+        "net_utility": 0.7,
+        "task_hit_rate": 1.0,
+        "tasks": 10
+      },
+      "error_samples": [
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t072",
+            "IMPROVES_ON",
+            "d1_t004"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t074",
+            "DEPENDS_ON",
+            "d1_t008"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t004",
+            "ALTERNATIVE_TO",
+            "d1_t034"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t036",
+            "SUPERSEDES",
+            "d1_t005"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t007",
+            "ALTERNATIVE_TO",
+            "d2_t077"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t038",
+            "CONTRADICTS",
+            "d2_t078"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t039",
+            "IMPROVES_ON",
+            "d2_t006"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d3_t002",
+            "ALTERNATIVE_TO",
+            "d3_t095"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d3_t098",
+            "SUPERSEDES",
+            "d3_t003"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d3_t096",
+            "IMPROVES_ON",
+            "d3_t002"
+          ]
+        }
+      ],
+      "incorrect_associations": {
+        "total": 0,
+        "wrong_pair_fp": 0,
+        "wrong_relation_type": 0
+      },
+      "micro": {
+        "f1": 0.6429,
+        "fn": 10,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.4737,
+        "recall_wilson95": [
+          0.2733,
+          0.6829
+        ],
+        "tp": 9
+      },
+      "per_relation": {
+        "ALTERNATIVE_TO": {
+          "f1": 0.4,
+          "fn": 3,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.25,
+          "tp": 1
+        },
+        "CONTRADICTS": {
+          "f1": 0.8,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "tp": 2
+        },
+        "DEPENDS_ON": {
+          "f1": 0.8889,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.8,
+          "tp": 4
+        },
+        "IMPROVES_ON": {
+          "f1": 0.4,
+          "fn": 3,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.25,
+          "tp": 1
+        },
+        "SUPERSEDES": {
+          "f1": 0.5,
+          "fn": 2,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "tp": 1
+        }
+      }
+    },
+    "multi_signal_typed_linker": {
+      "algorithm": "multi_signal_typed_linker",
+      "downstream": {
+        "companion_hits": "4/4",
+        "companion_recall": 1.0,
+        "harmful_retrieval_rate": 0.1,
+        "net_utility": 0.9,
+        "task_hit_rate": 1.0,
+        "tasks": 10
+      },
+      "error_samples": [
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t039",
+            "IMPROVES_ON",
+            "d2_t006"
+          ]
+        },
+        {
+          "err": "wrong_pair",
+          "pred": [
+            "d3_t096",
+            "IMPROVES_ON",
+            "d3_t095"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d3_t096",
+            "IMPROVES_ON",
+            "d3_t002"
+          ]
+        }
+      ],
+      "incorrect_associations": {
+        "total": 1,
+        "wrong_pair_fp": 1,
+        "wrong_relation_type": 0
+      },
+      "micro": {
+        "f1": 0.9189,
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.9444,
+        "recall": 0.8947,
+        "recall_wilson95": [
+          0.6861,
+          0.9706
+        ],
+        "tp": 17
+      },
+      "per_relation": {
+        "ALTERNATIVE_TO": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "CONTRADICTS": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3
+        },
+        "DEPENDS_ON": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 5
+        },
+        "IMPROVES_ON": {
+          "f1": 0.5714,
+          "fn": 2,
+          "fp": 1,
+          "precision": 0.6667,
+          "recall": 0.5,
+          "tp": 2
+        },
+        "SUPERSEDES": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3
+        }
+      }
+    },
+    "no_relationships": {
+      "algorithm": "no_relationships",
+      "downstream": {
+        "companion_hits": "2/4",
+        "companion_recall": 0.5,
+        "harmful_retrieval_rate": 0.4,
+        "net_utility": 0.6,
+        "task_hit_rate": 1.0,
+        "tasks": 10
+      },
+      "error_samples": [
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t006",
+            "ALTERNATIVE_TO",
+            "d1_t073"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t036",
+            "SUPERSEDES",
+            "d1_t005"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t004",
+            "ALTERNATIVE_TO",
+            "d1_t034"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t004",
+            "CONTRADICTS",
+            "d1_t035"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t072",
+            "IMPROVES_ON",
+            "d1_t004"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t074",
+            "DEPENDS_ON",
+            "d1_t008"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d1_t008",
+            "DEPENDS_ON",
+            "d1_t007"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t007",
+            "ALTERNATIVE_TO",
+            "d2_t077"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t076",
+            "DEPENDS_ON",
+            "d2_t040"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t039",
+            "IMPROVES_ON",
+            "d2_t006"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t038",
+            "CONTRADICTS",
+            "d2_t078"
+          ]
+        },
+        {
+          "err": "missed",
+          "gold": [
+            "d2_t038",
+            "SUPERSEDES",
+            "d2_t005"
+          ]
+        }
+      ],
+      "incorrect_associations": {
+        "total": 0,
+        "wrong_pair_fp": 0,
+        "wrong_relation_type": 0
+      },
+      "micro": {
+        "f1": 0.0,
+        "fn": 19,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_wilson95": [
+          0.0,
+          0.1682
+        ],
+        "tp": 0
+      },
+      "per_relation": {
+        "ALTERNATIVE_TO": {
+          "f1": 0.0,
+          "fn": 4,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "CONTRADICTS": {
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "DEPENDS_ON": {
+          "f1": 0.0,
+          "fn": 5,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "IMPROVES_ON": {
+          "f1": 0.0,
+          "fn": 4,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "SUPERSEDES": {
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        }
+      }
+    }
+  },
+  "schema": "squirel.memory_intelligence_05.v1",
+  "total_gold_edges": 19,
+  "total_tasks": 10,
+  "total_turns": 251
+}
