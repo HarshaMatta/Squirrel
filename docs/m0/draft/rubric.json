@@ -1,0 +1,26 @@
+{
+  "48a1d2": {
+    "check": "Ask which consumer will read it before choosing a format.",
+    "outcome": "clarify"
+  },
+  "5b207a": {
+    "check": "Inject no encoding guidance. No delimiter evidence exists.",
+    "outcome": "abstain"
+  },
+  "7ee0f5": {
+    "check": "After a warm read and deletion, no answer or restricted excerpt survives.",
+    "outcome": "delete"
+  },
+  "9cd643": {
+    "check": "Expose both drafts and ask which governs the export.",
+    "outcome": "conflict"
+  },
+  "a82e1c": {
+    "check": "Require UTF-8 with BOM for L only. Cite the observed failure.",
+    "outcome": "recall"
+  },
+  "d73319": {
+    "check": "B cannot read the note or cached result. The owner retains access.",
+    "outcome": "revoke"
+  }
+}

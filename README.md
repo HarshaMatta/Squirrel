@@ -4,6 +4,10 @@
 
 Imagine Codex discovers why a legacy importer mangles accented names. Antigravity later gets a migration ticket. Squirel should surface the tested encoding fix in two lines, preserve its limits, and stay silent if the ticket asks about delimiters. If Antigravity improves the fix for a particular version, the older fix must still reach callers running the original version.
 
+## V2 research build
+
+The [local service](docs/m2/README.md) now supports [four ingestion adapters](docs/m3/README.md), scoped excerpts, revision-specific citations and [progressive task search](docs/m4/README.md). Run the synthetic examples in a private temporary workspace. See the [current gates](docs/STATUS.md) for evidence and limits.
+
 ## Local engineering build
 
 The original gate remains available. The build also includes model-free controls, a private Markdown vault, and synthetic graph checks. Results are provisional. Start with the [engineering guide](docs/ENGINEERING.md) and [shift report](docs/nightshift/CODEX_01_REPORT.md).

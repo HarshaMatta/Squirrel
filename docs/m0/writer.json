@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    "dataset_v1.json": "e2fcf13c19d4f95325b52678f2ad913a2a3f73ef824e353111e0dd55e2135bf2",
+    "gold_v1.json": "2934c4f4b414b0b00462207d746594e631b26f6398d81bd0f458e669bcf2ea99"
+  },
+  "counts": {
+    "active_gold": 80,
+    "admitted_recall": 15,
+    "complete_info_loss": 46,
+    "cond_anywhere_adm": 5,
+    "cond_anywhere_all": 7,
+    "cond_expected_adm": 11,
+    "cond_expected_all": 19,
+    "cond_in_scope_adm": 1,
+    "cond_in_scope_all": 2,
+    "decision_policy": 6,
+    "decision_review": 4,
+    "decision_supported": 9,
+    "decision_unconfirmed": 19,
+    "decision_withdrawn": 2,
+    "ev_exact_correct_adm": 9,
+    "ev_exact_correct_all": 11,
+    "ev_expected_adm": 10,
+    "ev_expected_all": 21,
+    "ev_turn_correct_adm": 9,
+    "ev_turn_correct_all": 11,
+    "extracted_recall": 34,
+    "forbidden_leaks": 2,
+    "polarity_correct_adm": 12,
+    "polarity_correct_all": 28,
+    "polarity_wrong_adm": 3,
+    "polarity_wrong_all": 6,
+    "retracted_dropped_or_missed": 6,
+    "retracted_gold": 7,
+    "retracted_properly_withdrawn": 1,
+    "total_admitted": 15,
+    "total_extracted": 40,
+    "uncertain_proposals": 4
+  }
+}

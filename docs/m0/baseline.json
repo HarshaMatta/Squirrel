@@ -1,0 +1,541 @@
+{
+  "cpus": 12,
+  "dependencies": [],
+  "pins": {
+    "audit/astra-01": "502e58de8d1aebfab99b02cdeb84f2478b5f932b",
+    "audit/writer-v11-01": "e0676c6d6740112e32834d27fe9ecbcafb119f9b",
+    "build/harness": "acbfcb42279b52eeb3a940aa7939a6978f2eca4a",
+    "feat/memory-intelligence-v1": "d6b9ce1ac34701053363fb9312a78711795b1cba",
+    "feat/memory-intelligence-v1.1": "000c656cd18b09f1f02b8c55214e9c3e2414369f",
+    "main": "6fd02efe2e9f2649977835414f0b5b1446647179",
+    "review/fixtures": "51bff26a5101e7ffaa084724b7a544cab69a1f08"
+  },
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "python": "3.12.12 (main, Nov 19 2025, 22:30:44) [Clang 21.1.4 ]",
+  "results": {
+    "build/harness": {
+      "handoff": {
+        "handoff": [
+          "legacy"
+        ],
+        "index": {
+          "indexed": 2
+        },
+        "lookup": [
+          "legacy"
+        ],
+        "proposed": [],
+        "unknown": [
+          "legacy"
+        ],
+        "unrelated": [],
+        "v2": [
+          "legacy"
+        ],
+        "v3": [
+          "v3"
+        ]
+      },
+      "inputs": {
+        "eval/fixtures/smoke.json": "de9f35fb440013b6dae323f9a0c650b808e40a92375e9c201850b38b8d30fa6c"
+      },
+      "smoke": {
+        "boundary_preservation": [
+          1,
+          1
+        ],
+        "share_recall": [
+          0,
+          1
+        ]
+      },
+      "test_ids_sha256": "b6587255750d0f941879db4994b2dd44beda9a56ed4c7b0e1735f66a66d6a0bd",
+      "tests": 117
+    },
+    "feat/memory-intelligence-v1.1": {
+      "demo": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "dev": {
+        "current-120": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 51858,
+          "total": 144,
+          "unapproved": 144,
+          "units": 0
+        },
+        "current-400": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 51858,
+          "total": 144,
+          "unapproved": 144,
+          "units": 0
+        },
+        "current-800": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 51858,
+          "total": 144,
+          "unapproved": 144,
+          "units": 0
+        },
+        "full-400": {
+          "both_fail": 72,
+          "boundary": 0,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 48,
+          "ok": 144,
+          "passed": 24,
+          "qualifier": 0,
+          "regression": 48,
+          "rescued": 24,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 101988
+        },
+        "history-120": {
+          "both_fail": 72,
+          "boundary": 0,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 48,
+          "ok": 144,
+          "passed": 24,
+          "qualifier": 0,
+          "regression": 48,
+          "rescued": 24,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 15840
+        },
+        "history-400": {
+          "both_fail": 72,
+          "boundary": 0,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 48,
+          "ok": 144,
+          "passed": 24,
+          "qualifier": 0,
+          "regression": 48,
+          "rescued": 24,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 56142
+        },
+        "history-800": {
+          "both_fail": 72,
+          "boundary": 0,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 48,
+          "ok": 144,
+          "passed": 24,
+          "qualifier": 0,
+          "regression": 48,
+          "rescued": 24,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 73782
+        },
+        "none-120": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "none-400": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "none-800": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "oracle-120": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 4392
+        },
+        "oracle-400": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 4392
+        },
+        "oracle-800": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 4392
+        },
+        "reviewed-120": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        },
+        "reviewed-400": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        },
+        "reviewed-800": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        },
+        "simple-120": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "simple-400": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "simple-800": {
+          "both_fail": 96,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 0,
+          "evidence": 0,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 48,
+          "qualifier": 0,
+          "stored_bytes": 0,
+          "total": 144,
+          "unapproved": 0,
+          "units": 0
+        },
+        "structured-120": {
+          "both_fail": 12,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 84,
+          "evidence": 84,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 132,
+          "qualifier": 84,
+          "rescued": 84,
+          "stored_bytes": 504756,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6876
+        },
+        "structured-400": {
+          "both_fail": 12,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 72,
+          "evidence": 72,
+          "executed": 144,
+          "harmful": 24,
+          "ok": 144,
+          "passed": 132,
+          "qualifier": 72,
+          "rescued": 84,
+          "stored_bytes": 504756,
+          "total": 144,
+          "unapproved": 0,
+          "units": 8646
+        },
+        "structured-800": {
+          "both_fail": 12,
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 72,
+          "evidence": 72,
+          "executed": 144,
+          "harmful": 24,
+          "ok": 144,
+          "passed": 132,
+          "qualifier": 72,
+          "rescued": 84,
+          "stored_bytes": 504756,
+          "total": 144,
+          "unapproved": 0,
+          "units": 8646
+        },
+        "suggested-120": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        },
+        "suggested-400": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        },
+        "suggested-800": {
+          "both_pass": 48,
+          "boundary": 48,
+          "complete": 96,
+          "evidence": 96,
+          "executed": 144,
+          "harmful": 0,
+          "ok": 144,
+          "passed": 144,
+          "qualifier": 96,
+          "rescued": 96,
+          "stored_bytes": 517716,
+          "total": 144,
+          "unapproved": 0,
+          "units": 6948
+        }
+      },
+      "handoff": {
+        "handoff": [
+          "legacy"
+        ],
+        "index": {
+          "indexed": 2
+        },
+        "lookup": [
+          "legacy"
+        ],
+        "proposed": [],
+        "unknown": [
+          "legacy"
+        ],
+        "unrelated": [],
+        "v2": [
+          "legacy"
+        ],
+        "v3": [
+          "v3"
+        ]
+      },
+      "inputs": {
+        "eval/dev_v1/codec.json": "6eb4c663ed046fc2e7e3e3ddb9bc3c5bb3a418c89863dca0c62bf86667097d3c",
+        "eval/dev_v1/freeze.json": "4085682206f6338223e3d25790ad05cdbd51c06627f6a271a0324555113ef1d3",
+        "eval/dev_v1/history.json": "e603614715523b8c006128b295f70cdabc688ce742247279decb6103cd0e62d1",
+        "eval/dev_v1/keys.json": "9a2f3655e8e764db0c405e3f01038e0365fac5248ee43e43ed9914ef9470328b",
+        "eval/dev_v1/mi05_concepts.json": "8833dab05e53eadcbda602b9e057cb8b869b8bf1a832dfd98d38ff85be5166ee",
+        "eval/dev_v1/tasks.json": "39887f9e5d6e0b912306ddebc957e6b9fdfec46aaadd7468e64ae8a9aecc9e01",
+        "eval/fixtures/smoke.json": "de9f35fb440013b6dae323f9a0c650b808e40a92375e9c201850b38b8d30fa6c"
+      },
+      "smoke": {
+        "boundary_preservation": [
+          1,
+          1
+        ],
+        "share_recall": [
+          0,
+          1
+        ]
+      },
+      "test_ids_sha256": "16f595aecd173f6f32b7fb4c10000c79f0248f05be3daeadfe30014f2da08ffb",
+      "tests": 148,
+      "trace_sha256": "ef695b66f4755ab62904ca647e48837f339f6b51d1b5d176e04671accccb3130"
+    },
+    "main": {
+      "inputs": {
+        "eval/fixtures/smoke.json": "de9f35fb440013b6dae323f9a0c650b808e40a92375e9c201850b38b8d30fa6c"
+      },
+      "smoke": {
+        "boundary_preservation": [
+          1,
+          1
+        ],
+        "share_recall": [
+          0,
+          1
+        ]
+      },
+      "test_ids_sha256": "4be53ac2554da8ebe3a771bdc7bf2de7fe3f4567793caa034594548676fba263",
+      "tests": 9
+    }
+  },
+  "runner_sha256": "2ea37af4527bf2b40a2c0cf6f2150e4c5a1847bbb2585e224a528602b25bb31e",
+  "seeds": [
+    17,
+    83
+  ]
+}

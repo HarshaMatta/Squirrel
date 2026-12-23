@@ -1,0 +1,353 @@
+"""Task-wide search, atomic context groups and bounded, revocable evidence expansion."""
+import json
+import re
+import secrets
+import time
+from collections import defaultdict
+from dataclasses import dataclass
+
+from ..baselines import count, terms
+from ..interface import check_budget
+from ..notes import encode, safe_key, text
+from .ranking import ordered, rank
+from .records import digest
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS claim_links(
+ origin TEXT, relation TEXT, target TEXT, PRIMARY KEY(origin,relation,target));
+CREATE INDEX IF NOT EXISTS links_target ON claim_links(target);
+"""
+ALLOCATIONS = ("adaptive", "fixed", "greedy", "complete")
+SESSION_TTL = 300
+
+
+@dataclass
+class Item:
+    card: dict
+    evidence: dict | None = None
+    requires: tuple = ()
+    conflicts: tuple = ()
+    alternatives: tuple = ()
+
+    @property
+    def searchable(self):
+        return " ".join([self.card["text"], *self.card.get("conditions", []),
+                         (self.evidence or {}).get("content", "")])
+
+
+@dataclass
+class Session:
+    actor: str
+    expires: float
+    remaining: int
+    fingerprint: str
+    refs: dict
+    strong: bool
+
+
+def cost(response):
+    return count(encode({"result": response}))
+
+
+def budgeted(response, budget):
+    # Fixed-width decimal keeps the tokenizer cost independent of the resulting value.
+    result = dict(response, remaining="000000")
+    remaining = budget - cost(result)
+    if remaining < 0:
+        raise ValueError("insufficient budget")
+    result["remaining"] = f"{remaining:06d}"
+    return result
+
+
+def group_drafts(items):
+    """Keep related provisional excerpts together without asserting a contradiction."""
+    provisional = {"draft", "proposed", "tentative", "preliminary", "disputed", "unapproved"}
+    index = defaultdict(list)
+    neighbors = defaultdict(set)
+    for key, item in items.items():
+        if item.card["status"] != "source":
+            continue
+        tokens = set(terms(item.searchable))
+        if not tokens.intersection(provisional):
+            continue
+        tokens.update(re.findall(r'\w+(?:[.-]\w+)+', item.searchable.casefold()))
+        matches = defaultdict(int)
+        for token in sorted(tokens - provisional):
+            if len(token) < 4 or token in {"with", "that", "this", "will", "from", "only", "must", "should"}:
+                continue
+            for other in index[token]:
+                matches[other] += 1
+            index[token].append(key)
+        for other, n in matches.items():
+            if n >= 2:
+                neighbors[key].add(other)
+                neighbors[other].add(key)
+    for key, ids in neighbors.items():
+        items[key].alternatives = tuple(sorted(ids))
+
+
+def closure(key, items):
+    group = []
+    seen = set()
+    stack = [key]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        if current not in items:
+            return None
+        seen.add(current)
+        group.append(current)
+        node = items[current]
+        stack.extend(node.requires + node.conflicts + node.alternatives)
+    return group
+
+
+def assemble(items, scores, conditions, allocation, budget, limit, session):
+    """Reserve caveats before evidence. Never emit a partial mandatory group."""
+    if allocation not in ALLOCATIONS:
+        raise ValueError("unknown allocation")
+    warnings = set()
+
+    groups = []
+    for key in ordered(scores):
+        if items[key].conflicts:
+            warnings.add("conflict")
+        group = closure(key, items)
+        if group is None:
+            warnings.add("missing_dependency")
+            continue
+        for member in group:
+            item = items[member]
+            if item.alternatives:
+                warnings.add("compare_drafts")
+            if item.conflicts:
+                warnings.add("conflict")
+            if not set(item.card.get("conditions", ())) <= conditions:
+                warnings.add("check_conditions")
+            if item.card["freshness"] != "current":
+                warnings.add("check_freshness")
+        groups.append((key, group))
+    if allocation in ("adaptive", "greedy"):
+        def utility(pair):
+            key, group = pair
+            units = sum(count(encode(items[k].card)) for k in group)
+            return scores[key] / units ** (0.5 if allocation == "adaptive" else 1)
+        groups.sort(key=utility, reverse=True)
+
+    refs = {}
+    cards = []
+    delivered = set()
+    overview = dict(status="clarify" if warnings else "context", warnings=sorted(warnings | {"incomplete_context"}),
+                    items=cards, session=session, truncated=False)
+    # A mandatory group may exceed a caller's overview limit even at full budget.
+    for key, group in groups:
+        if key in delivered:
+            continue
+        pending = [k for k in group if k not in delivered]
+        batch = []
+        for k in pending:
+            item = items[k]
+            card = dict(item.card)
+            if item.requires:
+                card["requires"] = list(item.requires)
+            if item.conflicts:
+                card["conflicts"] = list(item.conflicts)
+            if item.evidence:
+                if allocation == "complete":
+                    card["evidence"] = item.evidence
+                else:
+                    card["ref"] = len(cards)+len(batch)
+            batch.append(card)
+        proposal = dict(overview, items=cards+batch)
+        quota = max(1, limit//3) if allocation == "fixed" else limit
+        if (count(encode(batch)) > quota or
+                cost(dict(proposal, remaining="000000")) > limit):
+            overview["truncated"] = True
+            continue
+        for k, card in zip(pending, batch):
+            if "ref" in card:
+                refs[card["ref"]] = k
+        cards.extend(batch)
+        delivered.update(pending)
+    if not overview["truncated"]:
+        overview["warnings"] = sorted(warnings)
+    if not cards:
+        status = "insufficient_budget" if groups else ("clarify" if warnings else "abstain")
+        overview = dict(status=status, items=[], warnings=sorted(warnings))
+    elif not refs:
+        overview.pop("session")
+    if cost(dict(overview, remaining="000000")) > limit:
+        overview = {"status": "insufficient_budget", "items": [], "warnings": sorted(warnings)}
+        refs.clear()
+    if cost(dict(overview, remaining="000000")) > limit:
+        overview = {"status": "insufficient_budget", "items": []}
+    if cost(dict(overview, remaining="000000")) > limit:
+        raise ValueError("insufficient budget")
+    return budgeted(overview, budget), refs
+
+
+class Context:
+    def _link_claim(self, actor, origin, requires, conflicts):
+        for relation, ids in (("requires", requires), ("conflicts", conflicts)):
+            if type(ids) is not list or len(ids)>32 or len(set(ids)) != len(ids):
+                raise ValueError("invalid relationships")
+            for target in ids:
+                row = self.one("""SELECT s.name FROM claims c JOIN sources s ON s.id=c.source
+                    WHERE c.id=? AND s.head=c.revision AND s.space=? AND s.task=? AND s.policy=?""",
+                    safe_key(target), *self._scope(actor))
+                if not row:
+                    from .service import Unavailable
+                    raise Unavailable()
+                src = self._source(actor, row["name"])
+                if self.one("""SELECT 1 FROM private_sources p JOIN claims c ON p.source=c.source
+                               WHERE c.id IN (?,?)""", origin, target):
+                    # Even a hidden reverse edge can reveal the existence of a private assertion.
+                    if src["id"] != self.one("SELECT source FROM claims WHERE id=?", origin)[0]:
+                        raise PermissionError()
+                self.db.execute("INSERT INTO claim_links VALUES(?,?,?)", (origin, relation, target))
+
+    def _visible(self, actor):
+        return list(self.db.execute("""SELECT s.*, j.state, r.content, r.sha FROM sources s
+            JOIN jobs j ON j.revision=s.head JOIN revisions r ON r.id=s.head
+            WHERE s.space=? AND s.task=? AND s.policy=? AND s.deleted=0
+            AND (s.restricted=0 OR s.owner=?) AND NOT EXISTS
+            (SELECT 1 FROM private_sources p WHERE p.source=s.id AND p.actor<>?)
+            ORDER BY s.name""", (*self._scope(actor), actor["user"], actor["id"])))
+
+    def _items(self, actor, sources, strong):
+        items = {}
+        links = defaultdict(list)
+        for src in sources:
+            name, head = src["name"], src["head"]
+            base = dict(source=name, revision=head, processing=src["state"],
+                        freshness="current" if src["state"]=="complete" else "incomplete")
+            raw = src["content"].encode()
+            if digest(raw) != src["sha"]:
+                raise ValueError("corrupt original")
+            cited = set()
+            claims = self.db.execute("""SELECT c.*,g.agent,g.user,t.span FROM claims c
+                JOIN grants g ON g.id=c.actor LEFT JOIN citations t ON t.claim=c.id
+                WHERE c.source=? ORDER BY c.rowid""", (src["id"],))
+            for c in claims:
+                current = c["revision"] == head
+                if not current and strong:
+                    continue
+                card = dict(base, id=c["id"], text=c["assertion"], status="attributed",
+                            conditions=json.loads(c["conditions"]), agent=c["agent"], user=c["user"])
+                if not current:
+                    card.update(revision=c["revision"], latest=head, freshness="stale")
+                if current:
+                    cited.add(c["span"])
+                evidence = self._inspect(actor, name, c["revision"], c["span"])
+                if c["span"]:
+                    evidence["chunk"] = c["span"]
+                items[c["id"]] = Item(card, evidence)
+                for r in self.db.execute("""SELECT * FROM claim_links WHERE origin=?
+                        OR (target=? AND relation='conflicts') ORDER BY rowid""", (c["id"],c["id"])):
+                    other = r["target"] if r["origin"]==c["id"] else r["origin"]
+                    links[c["id"], r["relation"]].append(other)
+
+            parts = list(self.db.execute("SELECT * FROM spans WHERE revision=? ORDER BY start", (head,)))
+            if not parts:
+                parts = [dict(id=head, start=0, end=len(raw), locator="whole", sha=src["sha"], label="")]
+            for part in parts:
+                if None in cited or part["id"] in cited:
+                    continue
+                excerpt = raw[part["start"]:part["end"]]
+                if digest(excerpt)!=part["sha"]:
+                    raise ValueError("corrupt excerpt")
+                body = excerpt.decode()
+                card = dict(base, text=body, status=part["label"] or "source", locator=part["locator"])
+                if part["id"]!=head:
+                    card["chunk"] = part["id"]
+                evidence = None
+                if count(body) > 96:
+                    # Do not clip a rule ahead of an exception. Offer the entire excerpt.
+                    evidence = dict(content=body, revision=head, freshness=base["freshness"],
+                                    processing=src["state"], locator=part["locator"])
+                    card.update(text="", detail="expand_for_full_excerpt")
+                items[part["id"]] = Item(card, evidence)
+            if not strong:
+                for dep in self._dependencies(actor, name):
+                    data = dict(base, text=dep["assertion"], conditions=dep["conditions"],
+                                status="unverified", freshness="stale")
+                    items[digest(encode(dep).encode())] = Item(data, dep)
+        for key, item in items.items():
+            item.requires = tuple(links[key,"requires"])
+            item.conflicts = tuple(links[key,"conflicts"])
+        for shared in self._shared(actor):
+            data = shared.copy()
+            data["text"] = data.pop("assertion")
+            items[digest(encode(shared).encode())] = Item(data)
+        group_drafts(items)
+        return items
+
+    @staticmethod
+    def _fingerprint(items):
+        return digest(encode([[key, item.card, item.requires, item.conflicts, item.evidence]
+                              for key, item in items.items()]).encode())
+
+    def _search(self, key, query, budget=400, strategy="lexical", allocation="adaptive",
+                conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000):
+        from .service import FreshnessUnavailable
+        check_budget(budget)
+        limit = budget if overview_budget is None else overview_budget
+        check_budget(limit)
+        if limit > budget or budget > 999999 or mode not in ("progressive", "strong"):
+            raise ValueError("invalid limits")
+        if type(timeout_ms) is not int or not 0 <= timeout_ms <= 5000:
+            raise ValueError("invalid timeout")
+        if conditions is not None and type(conditions) is not list:
+            raise ValueError("invalid conditions")
+        tags = {text(t) for t in conditions or []}
+        text(query)
+        strong = mode == "strong"
+        deadline = time.monotonic()+timeout_ms/1000
+        with self.changed:
+            waited = False
+            while True:
+                actor = self._auth(key, "read")
+                sources = self._visible(actor)
+                if waited and time.monotonic() >= deadline:
+                    raise FreshnessUnavailable()
+                if not strong or all(s["state"]=="complete" for s in sources):
+                    break
+                remaining = deadline-time.monotonic()
+                if remaining<=0 or self.stop.is_set() or any(s["state"]=="failed" for s in sources):
+                    raise FreshnessUnavailable()
+                waited = True
+                self.changed.wait(remaining)
+            items = self._items(actor, sources, strong)
+            scores = rank(query, items, strategy)
+            session = secrets.token_hex(16).translate(str.maketrans("0123456789","ghijklmnop"))
+            result, refs = assemble(items, scores, tags, allocation, budget, limit, session)
+            if refs:
+                now = time.monotonic()
+                while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):
+                    self.sessions.pop(next(iter(self.sessions)))
+                self.sessions[session] = Session(key, now+SESSION_TTL, int(result["remaining"]),
+                                                 self._fingerprint(items), refs, strong)
+            self._audit(actor, "search", "allow")
+            return result
+
+    def _expand(self, actor, session, ref):
+        from .service import Unavailable
+        state = self.sessions.get(safe_key(session))
+        if (not state or state.actor!=actor["id"] or state.expires<=time.monotonic()
+                or type(ref) is not int or ref not in state.refs):
+            raise Unavailable()
+        items = self._items(actor, self._visible(actor), state.strong)
+        if self._fingerprint(items)!=state.fingerprint:
+            del self.sessions[session]
+            raise Unavailable()
+        item = items[state.refs[ref]]
+        response = dict(status="evidence", ref=ref, source=item.card["source"], evidence=item.evidence)
+        if cost(dict(response, remaining="000000"))>state.remaining:
+            response = dict(status="insufficient_budget")
+        result = budgeted(response, state.remaining)
+        state.remaining = int(result["remaining"])
+        del state.refs[ref]
+        if not state.refs:
+            del self.sessions[session]
+        return result

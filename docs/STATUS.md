@@ -24,3 +24,27 @@ Clean archive at 651349b passed 131 tests and both handoffs. Run python3 -m eval
 ## Writer V1.1
 
 Use [conversational ingest](WRITER_V11.md) for new inputs. 148 tests passed. V1 replay preserved. Review English-language admission and the POSIX journal before rollout. No retrieval changes.
+
+## V2 M0 · Offline baseline reproduced
+
+[Review the M0 evidence and draft cases](m0/README.md). Two isolated replays each passed 9 main, 117 harness and 148 V1.1 tests. The two added tooling tests bring the working suite to 150. Both writer audit replays matched the frozen reports. No agent integration or held-out evaluation has been run. Harsha approved the M0 baseline and evaluation criteria and authorized M1.
+
+## V2 M1 · Portable snapshot gate
+
+[Review the implementation and five-run comparison](m1/README.md). The V2 transfer tool round-trips Markdown and SQLite through a shared schema. The existing retrieval trace remains identical. 160 tests passed on Python 3.12 and 10 M1 tests passed on both 3.11 and 3.14. No service or live agent access exists yet. Harsha approved M1 and authorized M2.
+
+## V2 M2 · Local service gate
+
+[Service contract, measured limits and reproduction](m2/README.md). The full suite passed 175 tests on Python 3.12, including 15 new service tests. Two local scripted clients passed the separate sandboxed socket check. The existing development trace matches M0. Both worker configurations completed 64 jobs. Keep one worker pending realistic ingestion loads. Harsha approved M2 and authorized M3.
+
+## V2 M3 · Source ingestion gate
+
+[Four adapters, policy behavior and comparison](m3/README.md). All 186 tests passed on Python 3.12. The M2 and M3 socket probes passed. The M0 development trace remained unchanged. Input scope is selected UTF-8 sources. Git history follows one tracked path at a time. No candidate has earned universal adoption. Harsha approved M3 and authorized M4.
+
+## V2 M4 · Progressive retrieval gate
+
+[Search contract, evidence and limitations](m4/README.md). 199 tests passed on Python 3.12. The M4 comparison reproduced all 546 diagnostic requests, and the existing 3,600 observations matched M0. No universal winner emerged. The raw-source development cases exposed a tradeoff between recall and irrelevant retrieval. The cross-client socket probe used synthetic processes. Harsha approved M4 and authorized M5.
+
+## V2 M5 · Partial cross-application handoff
+
+[Adapter, rehearsal and open acceptance checks](m5/README.md). 209 tests passed on Python 3.12. All 546 M4 diagnostic queries reproduced. Scripted clients recovered four of four records, matched four CSV checks, observed four adverse signals and verified one finding after retry. Zero live applications evaluated. M5 remains open for independent continuation, matched no-memory comparison and behavioral checks.

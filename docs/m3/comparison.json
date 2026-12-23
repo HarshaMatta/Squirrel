@@ -1,0 +1,138 @@
+{
+  "budget": 400,
+  "activity": [
+    {
+      "strategy": "explicit",
+      "units": 22,
+      "records": 1,
+      "failure_visible": false,
+      "reported_passes": 0
+    },
+    {
+      "strategy": "events",
+      "units": 45,
+      "records": 2,
+      "failure_visible": true,
+      "reported_passes": 0
+    },
+    {
+      "strategy": "combined",
+      "units": 45,
+      "records": 2,
+      "failure_visible": true,
+      "reported_passes": 0
+    }
+  ],
+  "cases": [
+    {
+      "kind": "repository",
+      "strategy": "syntax",
+      "original": "dc3f47e0576df29aa77b0fac87db3a000e7c28b42a05b601db1f67880d559dc0",
+      "chunks": 2,
+      "bytes_indexed": 867,
+      "original_bytes": 867,
+      "combined_excerpt_units": 268,
+      "pair_in_one_under_cap": true,
+      "median_us": 150.35399999999998,
+      "diagnostics": []
+    },
+    {
+      "kind": "repository",
+      "strategy": "lines",
+      "original": "dc3f47e0576df29aa77b0fac87db3a000e7c28b42a05b601db1f67880d559dc0",
+      "chunks": 2,
+      "bytes_indexed": 867,
+      "original_bytes": 867,
+      "combined_excerpt_units": 274,
+      "pair_in_one_under_cap": true,
+      "median_us": 64.729,
+      "diagnostics": []
+    },
+    {
+      "kind": "repository",
+      "strategy": "changes",
+      "original": "dc3f47e0576df29aa77b0fac87db3a000e7c28b42a05b601db1f67880d559dc0",
+      "chunks": 3,
+      "bytes_indexed": 867,
+      "original_bytes": 867,
+      "combined_excerpt_units": null,
+      "pair_in_one_under_cap": false,
+      "median_us": 138.0625,
+      "diagnostics": []
+    },
+    {
+      "kind": "document",
+      "strategy": "headings",
+      "original": "3aa482ef0a32c9c09ca3ef0855433126cb4d2096e5d51ed14db94c91e80f68fa",
+      "chunks": 2,
+      "bytes_indexed": 1368,
+      "original_bytes": 1368,
+      "combined_excerpt_units": 152,
+      "pair_in_one_under_cap": true,
+      "median_us": 137.8125,
+      "diagnostics": []
+    },
+    {
+      "kind": "document",
+      "strategy": "fixed",
+      "original": "3aa482ef0a32c9c09ca3ef0855433126cb4d2096e5d51ed14db94c91e80f68fa",
+      "chunks": 6,
+      "bytes_indexed": 1368,
+      "original_bytes": 1368,
+      "combined_excerpt_units": null,
+      "pair_in_one_under_cap": false,
+      "median_us": 136.10399999999998,
+      "diagnostics": []
+    },
+    {
+      "kind": "document",
+      "strategy": "overlap",
+      "original": "3aa482ef0a32c9c09ca3ef0855433126cb4d2096e5d51ed14db94c91e80f68fa",
+      "chunks": 7,
+      "bytes_indexed": 1656,
+      "original_bytes": 1368,
+      "combined_excerpt_units": 140,
+      "pair_in_one_under_cap": true,
+      "median_us": 141.22899999999998,
+      "diagnostics": []
+    },
+    {
+      "kind": "conversation",
+      "strategy": "turns",
+      "original": "96e1a1620cdf7818501465ed63305d7a6ecdbd4c655ed2b6980214ab4bcf973b",
+      "chunks": 3,
+      "bytes_indexed": 242,
+      "original_bytes": 242,
+      "combined_excerpt_units": null,
+      "pair_in_one_under_cap": false,
+      "median_us": 28.9375,
+      "diagnostics": []
+    },
+    {
+      "kind": "conversation",
+      "strategy": "topics",
+      "original": "96e1a1620cdf7818501465ed63305d7a6ecdbd4c655ed2b6980214ab4bcf973b",
+      "chunks": 2,
+      "bytes_indexed": 242,
+      "original_bytes": 242,
+      "combined_excerpt_units": 148,
+      "pair_in_one_under_cap": true,
+      "median_us": 30.271,
+      "diagnostics": []
+    },
+    {
+      "kind": "conversation",
+      "strategy": "proposals",
+      "original": "96e1a1620cdf7818501465ed63305d7a6ecdbd4c655ed2b6980214ab4bcf973b",
+      "chunks": 3,
+      "bytes_indexed": 242,
+      "original_bytes": 242,
+      "combined_excerpt_units": null,
+      "pair_in_one_under_cap": false,
+      "median_us": 71.6045,
+      "diagnostics": [
+        "2 experimental proposals, none published"
+      ]
+    }
+  ]
+}

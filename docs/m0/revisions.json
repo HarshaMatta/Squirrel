@@ -1,0 +1,9 @@
+{
+  "audit/astra-01": "502e58de8d1aebfab99b02cdeb84f2478b5f932b",
+  "audit/writer-v11-01": "e0676c6d6740112e32834d27fe9ecbcafb119f9b",
+  "build/harness": "acbfcb42279b52eeb3a940aa7939a6978f2eca4a",
+  "feat/memory-intelligence-v1": "d6b9ce1ac34701053363fb9312a78711795b1cba",
+  "feat/memory-intelligence-v1.1": "000c656cd18b09f1f02b8c55214e9c3e2414369f",
+  "main": "6fd02efe2e9f2649977835414f0b5b1446647179",
+  "review/fixtures": "51bff26a5101e7ffaa084724b7a544cab69a1f08"
+}

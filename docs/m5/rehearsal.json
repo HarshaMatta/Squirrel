@@ -1,0 +1,31 @@
+{
+  "adverse_signals": [
+    "check_conditions",
+    "check_freshness",
+    "conflict",
+    "restricted"
+  ],
+  "budget": 2000,
+  "claims_after_retry": 1,
+  "critical_sources": 4,
+  "empty_scope_sources": 0,
+  "evidence": {
+    "utf-8": [
+      "fail",
+      "pass"
+    ],
+    "utf-8-sig": [
+      "pass",
+      "fail"
+    ]
+  },
+  "live_applications": 0,
+  "scripted": true,
+  "supplied": {
+    "attempt": "export17 Legacy consumer L fails to read accented names without a UTF-8 BOM. Modern reader M rejects a BOM.",
+    "decision": "export17 Keep separate paths because a single encoding breaks one reader.",
+    "objective": "export17 Reproduce the accented-name export failure and check both readers.",
+    "remaining": "export17 Test a CSV with Café in L and M before changing either path."
+  },
+  "toy_checks": 4
+}

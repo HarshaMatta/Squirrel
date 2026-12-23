@@ -1,0 +1,10 @@
+{
+  "status": "draft engineering fixture only",
+  "task": "export17",
+  "budget": 2000,
+  "objective": "Reproduce the accented-name export failure and check both readers.",
+  "critical": ["objective", "attempt", "decision", "remaining"],
+  "expected": {"utf-8": ["fail", "pass"], "utf-8-sig": ["pass", "fail"]},
+  "conditions": ["legacy L", "modern M"],
+  "adverse": ["check_conditions", "conflict", "restricted", "check_freshness"]
+}

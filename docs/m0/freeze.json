@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "approved",
+  "approval": "Harsha approved the M0 baseline and evaluation criteria before M1.",
+  "development": {
+    "project": "Orchard",
+    "family": "consumer compatibility",
+    "hashes": {
+      "inputs.json": "85ae14e49c98267d44d4a864275ea99fbbe2c145439419fad0824bfd581a4b25",
+      "rubric.json": "7706974da0b7592659fc62e791ca2b39458810a6df4f9ae14a3e50163edc77b4"
+    }
+  },
+  "held_out": {
+    "project": "Harbor",
+    "family": "booking eligibility",
+    "hashes": {
+      "inputs.json": "eae59f93d2850df6b624fec9c4063a317f38a534487a55c3e839e38c9090405b",
+      "rubric.json": "c2a974832ba882f668ac95bc153bf6be5573afce69810c1649c3d06525941f3e"
+    }
+  }
+}

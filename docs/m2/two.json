@@ -1,0 +1,25 @@
+{
+  "python": "3.12.12",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "workers": 2,
+  "client_threads": 4,
+  "completed": 64,
+  "budget": 400,
+  "peak_rss_native": 27181056,
+  "queue": {
+    "p50_ms": 2.307,
+    "p95_ms": 4.836
+  },
+  "submit_lock": {
+    "p50_ms": 1.089,
+    "p95_ms": 3.862
+  },
+  "submit": {
+    "p50_ms": 1.555,
+    "p95_ms": 4.254
+  },
+  "strong_read": {
+    "p50_ms": 4.328,
+    "p95_ms": 7.674
+  }
+}
