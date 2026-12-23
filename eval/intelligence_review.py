@@ -3,6 +3,7 @@ from dataclasses import replace
 from hashlib import sha256
 
 from memengine.notes import Edge, encode
+from .intelligence_cases import load
 
 REV = "dev-v1"
 
@@ -18,6 +19,8 @@ def refs(turns):
 
 def review(turns, notes, prefer, suggestions=()):
     # Fixed reviewer annotations for the development scripts only.
+    if turns not in load("history"):
+        raise ValueError("no synthetic review for this history")
     sources = refs(turns)
     n = len(turns)
     approved = {}
@@ -30,7 +33,9 @@ def review(turns, notes, prefer, suggestions=()):
     accepted = {}
     plan = []
     for note in notes:
-        if approved.get(note.sources) == (note.body, note.conditions, note.author) and note.summary == note.body.split()[0] and not note.edges:
+        if (approved.get(note.sources) == (note.body, note.conditions, note.author)
+                and note.summary == note.body.split()[0] and not note.edges
+                and note.kind == "Fix" and not note.derived_from and not note.spheres):
             predecessor = accepted.get(sources[4])
             proposed = predecessor and any(
                 row["source"] == note.id and row["relation"] == "IMPROVES_ON"
@@ -43,7 +48,13 @@ def review(turns, notes, prefer, suggestions=()):
     return plan, list(accepted.values())
 
 
-def issue(vault, approved):
+def issue(vault, approved, *, previous=None):
+    states = vault.statuses(REV)
     for note in approved:
+        if (states[note.id] == "VERIFIED" and vault.read(note.id) == note
+                and previous and previous.get(note.id) == note.digest()):
+            continue
+        if states[note.id] != "PROPOSED":
+            raise ValueError("conflicting evidence")
         vault.receipt(note.id, REV, "synthetic reviewer v1", 0, expected_digest=note.digest())
     return {note.id: note.digest() for note in approved}

@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 
 from .graph import Graph
-from .notes import Edge, Note, encode, text, unique
+from .notes import Note, encode, text, unique
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ class Claim:
     @classmethod
     def load(cls, raw):
         fields = json.loads(raw, object_pairs_hook=unique)
-        if set(fields) != set(cls.__dataclass_fields__):
+        if not isinstance(fields, dict) or set(fields) != set(cls.__dataclass_fields__):
             raise ValueError("proposal fields")
         return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in fields.items()})
 
@@ -86,6 +86,10 @@ def extract(turns, *, simple=False):
             continue
         if role == "user" and re.fullmatch(r"Never use \w+ for \w+", line):
             claims.append(Claim(line.split()[-1], line, author, ref, "negative"))
+            continue
+        # Preserve user constraints as review-only proposals even when affirmative.
+        if role == "user" and re.fullmatch(r"Always use \w+ for \w+", line):
+            claims.append(Claim(line.split()[-1], line, author, ref, "positive"))
             continue
         topic = line.split()[0]
         if simple or topic not in pending:

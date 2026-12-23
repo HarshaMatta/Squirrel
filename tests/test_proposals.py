@@ -58,3 +58,24 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(publish_batch(self.vault, [a, b], apply=True), [b.id])
         self.assertEqual(publish_batch(self.vault, [a, b], apply=True), [])
         self.assertEqual(set(self.vault.statuses("r").values()), {"PROPOSED"})
+
+    def test_review_is_frozen(self):
+        from eval.intelligence_review import review, issue
+        tampered = [dict(t) for t in self.turns]
+        tampered[4]["text"] = "loom resolved with copper"
+        with self.assertRaises(ValueError):
+            review(tampered, self.notes, True)
+        plan, approved = review(self.turns, self.notes, True)
+        publish_batch(self.vault, plan, apply=True)
+        ledger = issue(self.vault, approved)
+        issue(self.vault, approved, previous=ledger)
+        self.assertEqual(len(list((self.vault.root / "receipts").glob("*.json"))), len(approved))
+
+    def test_fabricated_receipt(self):
+        from eval.intelligence_run import pull
+        from eval.intelligence_review import REV
+        note = self.notes[1]
+        self.vault.write(note)
+        self.vault.receipt(note.id, REV, "fabricated", 0, expected_digest=note.digest())
+        with self.assertRaises(ValueError):
+            pull(self.vault, {}, dict(query="loom", conditions=["silk"]), 400)

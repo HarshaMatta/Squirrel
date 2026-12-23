@@ -5,7 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from memengine.baselines import count
-from memengine.notes import encode
+
 
 ROOT = Path(__file__).with_name("dev_v1")
 FREEZE = json.loads((ROOT / "freeze.json").read_text())
