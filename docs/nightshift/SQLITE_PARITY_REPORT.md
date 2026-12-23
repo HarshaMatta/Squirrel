@@ -1,7 +1,7 @@
 # SQLite Behavioral Parity Report (Hardening 03)
 
 **Status:** Experimental — **NOT eligible for merge** into `Squirel` (`build/harness`).  
-**Authoritative Engine:** `Squirel` Markdown vault (`build/harness` @ `53d5f87`, previously `41bcb87`).  
+**Authoritative Engine:** `Squirel` Markdown vault (`build/harness` @ `a0da99f`, previously `53d5f87`, `41bcb87`).  
 **Experimental Engine:** `Squirel-review/experiments/antigravity/exp_g4_sqlite_unified_engine.py` (`UnifiedSQLiteVaultEngine.retrieve_verified()`, SQLite `3.54.1`).  
 **Differential Suite:** `Squirel-review/experiments/antigravity/exp_g5_sqlite_parity_1000.py` -> `out_exp_g5_sqlite_parity_1000.json`.
 
@@ -31,20 +31,20 @@
 
 Both runs use fixed seed `20260303`, `n_cases=1000`, randomized 3–8 node acyclic DAGs, mixed `VERIFIED`/`PROPOSED`/`UNCONFIRMED` statuses, `pull`/`push` channels, and budgets `{120, 200, 400}`.
 
-| Metric | vs `Squirel@41bcb87` (before `E` fixes) | vs `Squirel@53d5f87` (after `E` fixes) |
-|---|---:|---:|
-| Exact card-ID matches | `760 / 1,000` (`76.0%`) | **`998 / 1,000` (`99.8%`)** |
-| Mismatch count | `240` | **`2`** |
-| `sql_missing_cards` | `169` | `0` |
-| `sql_extra_cards` | `31` | `1` |
-| `symmetric_diff` | `40` | `1` |
-| Non-`VERIFIED` leaks in SQLite | `0` | **`0`** |
-| Budget breaches in SQLite | `0` | **`0`** |
-| Duplicate cards in SQLite | `0` | **`0`** |
-| Tampered receipt detected (`E`) | `242 / 242` | **`242 / 242`** |
-| Tampered receipt detected (`R_sql`) | `242 / 242` | **`242 / 242`** |
-| Duplicate write rejected (`E`) | `134 / 134` | **`134 / 134`** |
-| Elapsed time | `14.579s` | `14.398s` |
+| Metric | vs `Squirel@41bcb87` | vs `Squirel@53d5f87` | vs `Squirel@a0da99f` (final) |
+|---|---:|---:|---:|
+| Exact card-ID matches | `760 / 1,000` (`76.0%`) | `998 / 1,000` (`99.8%`) | **`1,000 / 1,000` (`100.0%`)** |
+| Mismatch count | `240` | `2` | **`0`** |
+| `sql_missing_cards` | `169` | `0` | **`0`** |
+| `sql_extra_cards` | `31` | `1` | **`0`** |
+| `symmetric_diff` | `40` | `1` | **`0`** |
+| Non-`VERIFIED` leaks in SQLite | `0` | `0` | **`0`** |
+| Budget breaches in SQLite | `0` | `0` | **`0`** |
+| Duplicate cards in SQLite | `0` | `0` | **`0`** |
+| Tampered receipt detected (`E`) | `242 / 242` | `242 / 242` | **`242 / 242`** |
+| Tampered receipt detected (`R_sql`) | `242 / 242` | `242 / 242` | **`242 / 242`** |
+| Duplicate write rejected (`E`) | `134 / 134` | `134 / 134` | **`134 / 134`** |
+| Elapsed time | `14.579s` | `14.398s` | `17.484s` |
 
 ### Category Coverage (`seed=20260303`, 1,000 cases)
 
@@ -81,37 +81,29 @@ Both runs use fixed seed `20260303`, `n_cases=1000`, randomized 3–8 node acycl
 4. **Case 49 (early probe) — Duplicate card in `R_sql.retrieve_verified()`**:
    - Fixed via `ordered = [mid for mid in sorted(bundle) if mid not in delivered]`. Covered by `tests/test_review_hardening_03.py`.
 
-### Remaining Unresolved Semantic Divergence (`2 / 1,000`)
+### Hardening 03.1 Resolution — Cases 574, 882, and 155 (`0` Remaining Mismatches)
 
-Both remaining mismatches (`case=574` and `case=882`) share the **exact same minimized 3-node topology**:
+Implemented a clean 3-layer separation in **both** engines (`Squirel@a0da99f` and `Squirel-review`):
 
-- **`case=574`** (`ctx=["c1", "c3"]`, `query="guidance alpha"`, `budget=400`, `channel="pull"`):
-  - `n0` (`VERIFIED`, `cond=[]`)
-  - `n1` (`VERIFIED`, `cond=[]`, `DEPENDS_ON n0`)
-  - `n3` (`VERIFIED`, `cond=["c3"]`, `IMPROVES_ON n0`, `CONTRADICTS n1`)
-  - **`E@53d5f87`**: `[]` | **`R_sql`**: `["n3"]`
-- **`case=882`** (`ctx=["c1"]`, `query="guidance alpha"`, `budget=120`, `channel="pull"`):
-  - `n0` (`VERIFIED`, `cond=["c3"]`)
-  - `n1` (`VERIFIED`, `cond=[]`, `DEPENDS_ON n0`)
-  - `n2` (`VERIFIED`, `cond=["c1"]`, `IMPROVES_ON n0`, `CONTRADICTS n1`)
-  - **`E@53d5f87`**: `[]` | **`R_sql`**: `["n2"]`
+1. **Knowledge validity (`valid_usable`)**: `VERIFIED`, in scope (`applies_when <= ctx`), not permanently retired (`SUPERSEDES`), and all transitive `DEPENDS_ON` targets also in `valid_usable`. `IMPROVES_ON` **never** invalidates an otherwise valid prerequisite.
+2. **Retrieval preference (`preferred`)**: `valid_usable` minus nodes suppressed by a `valid_usable` (or deps-intact replaced) `IMPROVES_ON` descendant. Out-of-scope-prerequisite improvements cannot suppress valid predecessors (`Case 155`).
+3. **Deliverability**: Rank standalone seeds over `preferred`; close `DEPENDS_ON` over `valid_usable` and `CONTRADICTS` over `preferred`; label `conflict = bool(conflicts & preferred)`; enforce atomic cap/budget over the full serialized bundle.
 
-**Root cause:** `n3`/`n2` replaces `n0` via `IMPROVES_ON`, removing `n0` from `active`. `n1` still has `DEPENDS_ON n0`:
-- `E` keeps `n1` in `Graph.active()` (because `n0` is in `deps_ok`, even though replaced), so `mandatory_bundle("n3", active)` pulls in `n1` via `CONTRADICTS`, and then `retrieval.py`'s `missing_prereqs` check rejects the *entire* `{n1, n3}` bundle because `n0` is not active.
-- `R_sql` drops `n1` from `eligible` (because `n1`'s prerequisite `n0` is no longer active), so `n3` has no active conflict partner and is returned cleanly.
+- **Case 574** (`ctx=["c1", "c3"]`, `n0(all)`, `n1(all, DEPENDS_ON n0)`, `n3(c3, IMPROVES_ON n0, CONTRADICTS n1)`): **Both engines** return `["n0", "n1", "n3"]` (`conflict`: `n0=False`, `n1=True`, `n3=True`), withhold all three on tight budget, and do not recommend `n0` standalone.
+- **Case 882** (`ctx=["c1"]`, `n0(c3)`, `n1(all, DEPENDS_ON n0)`, `n2(c1, IMPROVES_ON n0, CONTRADICTS n1)`): **Both engines** exclude out-of-scope `n0` and dependent `n1`, returning `["n2"]` (`conflict=False`).
+- **Case 155** (caught during the `999/1,000` rerun; `ctx=["c1", "c2"]`, `n0(c3)`, `n1(all)`, `n2(c1, DEPENDS_ON n0, IMPROVES_ON n1)`): `R_sql` had checked `broken_deps` instead of `scope_broken_deps` at the start of `improves_closure`, letting invalid `n2` suppress valid `n1`. Fixed in `exp_g4_sqlite_unified_engine.py`, bringing parity to **`1,000 / 1,000` (`100.0%`)**.
 
-**Owner judgment required (for future Astra review):** Should a note `n1` whose `DEPENDS_ON` prerequisite `n0` was replaced by `IMPROVES_ON` still block a valid note `n3` via `CONTRADICTS`? Until resolved explicitly, `R_sql` and `E` disagree on this 0.2% edge case.
+Regression tests added in `Squirel/tests/test_contract_enforcement_03.py` (`116/116` total, `-W error`) and `Squirel-review/tests/test_review_hardening_03.py` (`8/8`).
 
 ---
 
 ## 4. Merge Eligibility & Remaining Limitations
 
-- **`merge_eligible: false`** (explicitly enforced in `out_exp_g5_sqlite_parity_1000.json`).
+- **`merge_eligible: false`** (explicitly enforced in `out_exp_g5_sqlite_parity_1000.json`; no merge performed).
 - Remaining differences before any future merge consideration:
-  1. Resolve the `2/1,000` `IMPROVES_ON` + `DEPENDS_ON` + `CONTRADICTS` triangle semantics (`case=574`, `case=882`).
-  2. `exp_g4` uses `research.tokenizer.count_tokens` and `re.findall(r"[a-z0-9]+", ...)`, whereas `E` uses `memengine.baselines.count` and `memengine.baselines.terms` (verify Unicode/tokenization parity on non-ASCII corpora).
-  3. `exp_g4` has its own JSON-frontmatter schema and `tombstones` / `branch` / `valid_from_day` / `expires_day` features not present in `E`; a production integration would require one shared canonical schema and independent Astra review.
-  4. `resolve_all_lineage()` retains its pre-Hardening-03 overlap-based `step3_dropped` semantics to preserve historical `exp_g4` equivalence checks; only `query()` and `retrieve_verified()` enforce exact subset semantics and `G2` fallback.
+  1. `exp_g4` uses `research.tokenizer.count_tokens` and `re.findall(r"[a-z0-9]+", ...)`, whereas `E` uses `memengine.baselines.count` and `memengine.baselines.terms` (verify Unicode/tokenization parity on non-ASCII corpora).
+  2. `exp_g4` has its own JSON-frontmatter schema and `tombstones` / `branch` / `valid_from_day` / `expires_day` features not present in `E`; a production integration would require one shared canonical schema and independent Astra review.
+  3. `resolve_all_lineage()` retains its pre-Hardening-03 overlap-based `step3_dropped` semantics to preserve historical `exp_g4` equivalence checks; only `query()` and `retrieve_verified()` enforce exact subset semantics, 3-layer separation, and `G2` fallback.
 
 ---
 
@@ -119,6 +111,6 @@ Both remaining mismatches (`case=574` and `case=882`) share the **exact same min
 
 ```bash
 cd /Users/harsha/Harsha/Code/squirrel/Squirel-review
-python3 experiments/antigravity/exp_g5_sqlite_parity_1000.py --engine-ref 53d5f87
+python3 experiments/antigravity/exp_g5_sqlite_parity_1000.py --engine-ref a0da99f
 python3 -m unittest tests.test_review_hardening_03 -v
 ```

@@ -1184,6 +1184,7 @@ class UnifiedSQLiteVaultEngine:
         include_dependencies: bool = True,
         require_deps_satisfied: bool = False,
         filter_by_scope: bool = False,
+        include_valid_replaced_deps: bool = False,
     ) -> list[dict[str, Any]]:
         """Execute literal FTS5 + pre-LIMIT tombstones + subgraph-scoped CTE lineage query."""
         conn = self._ensure_verified()
@@ -1205,6 +1206,20 @@ class UnifiedSQLiteVaultEngine:
             )
             seed_params.append(json.dumps(ctx_set))
         seed_params.append(cand_limit)
+        sub_extra_sql = ""
+        if include_valid_replaced_deps:
+            sub_extra_sql = """
+                UNION
+                SELECT e.target_id
+                FROM sub_nodes s
+                JOIN edges e ON e.source_id = s.id AND e.relation = 'CONTRADICTS'
+                WHERE NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = e.target_id)
+                UNION
+                SELECT e.source_id
+                FROM sub_nodes s
+                JOIN edges e ON e.target_id = s.id AND e.relation = 'CONTRADICTS'
+                WHERE NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = e.source_id)
+            """
         sub_rows = conn.execute(
             f"""
             WITH RECURSIVE
@@ -1229,6 +1244,7 @@ class UnifiedSQLiteVaultEngine:
                 FROM sub_nodes s
                 JOIN edges e ON e.target_id = s.id AND e.relation IN ('SUPERSEDES', 'IMPROVES_ON')
                 WHERE NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.note_id = e.source_id)
+                {sub_extra_sql}
             )
             SELECT sn.id, cs.bm25_score
             FROM sub_nodes sn
@@ -1344,12 +1360,35 @@ class UnifiedSQLiteVaultEngine:
                 SELECT e.source_id
                 FROM broken_deps bd JOIN edges e ON e.target_id = bd.id AND e.relation = 'DEPENDS_ON'
                 JOIN eff_nodes s ON s.id = e.source_id
+            ),
+            scope_broken_deps(id) AS (
+                SELECT e.source_id
+                FROM edges e JOIN eff_nodes s ON s.id = e.source_id LEFT JOIN eff_nodes t ON t.id = e.target_id
+                WHERE e.relation = 'DEPENDS_ON'
+                  AND (
+                      t.id IS NULL
+                      OR t.eff_status != 'VERIFIED'
+                      OR t.id IN (SELECT id FROM s12)
+                      OR t.ctx_match_all = 0
+                  )
+                UNION
+                SELECT e.source_id
+                FROM scope_broken_deps sbd JOIN edges e ON e.target_id = sbd.id AND e.relation = 'DEPENDS_ON'
+                JOIN eff_nodes s ON s.id = e.source_id
             )
-            SELECT DISTINCT id FROM broken_deps
+            SELECT id, 1 AS kind FROM broken_deps
+            UNION ALL
+            SELECT id, 2 AS kind FROM scope_broken_deps
+            UNION ALL
+            SELECT id, 3 AS kind FROM s12
             """,
             (ctx_json, inv_json, sub_json, now_day, now_day),
         ).fetchall()
-        broken_json = json.dumps(sorted(r[0] for r in pre_rows))
+        broken_set = {r[0] for r in pre_rows if r[1] == 1}
+        scope_broken_set = {r[0] for r in pre_rows if r[1] == 2}
+        retired_set = {r[0] for r in pre_rows if r[1] == 3}
+        broken_json = json.dumps(sorted(broken_set))
+        scope_broken_json = json.dumps(sorted(scope_broken_set))
 
         # Step 3 (Candidate-subgraph-scoped CTE lineage + DEPENDS_ON + CONTRADICTS)
         lineage_sql = """
@@ -1357,6 +1396,7 @@ class UnifiedSQLiteVaultEngine:
             ctx(val) AS (SELECT value FROM json_each(?)),
             inv(id) AS (SELECT value FROM json_each(?)),
             broken_deps(id) AS (SELECT value FROM json_each(?)),
+            scope_broken_deps(id) AS (SELECT value FROM json_each(?)),
             eff_nodes AS (
                 SELECT
                     n.id,
@@ -1436,7 +1476,7 @@ class UnifiedSQLiteVaultEngine:
                   AND s.ctx_match_all = 1
                   AND s.id NOT IN (SELECT id FROM cycle_nodes)
                   AND s.id NOT IN (SELECT id FROM step12_dropped)
-                  AND s.id NOT IN (SELECT id FROM broken_deps)
+                  AND s.id NOT IN (SELECT id FROM scope_broken_deps)
                   AND t.id NOT IN (SELECT id FROM cycle_nodes)
                   AND t.id != s.id
                   AND (s.branch = '' OR t.branch = '' OR s.branch = t.branch)
@@ -1459,16 +1499,11 @@ class UnifiedSQLiteVaultEngine:
                 SELECT DISTINCT ic.cur_id AS id
                 FROM improves_closure ic
                 WHERE ic.cur_id NOT IN (SELECT id FROM step12_dropped)
-            ),
-            all_dropped AS (
-                SELECT id FROM step12_dropped
-                UNION
-                SELECT id FROM step3_dropped
             )
             SELECT
                 en.id,
                 en.eff_status,
-                CASE WHEN EXISTS (SELECT 1 FROM all_dropped ad WHERE ad.id = en.id) THEN 1 ELSE 0 END AS is_dropped,
+                CASE WHEN EXISTS (SELECT 1 FROM step3_dropped s3 WHERE s3.id = en.id) THEN 1 ELSE 0 END AS is_replaced,
                 CASE WHEN EXISTS (SELECT 1 FROM cycle_nodes cn WHERE cn.id = en.id) THEN 1 ELSE 0 END AS in_cycle,
                 en.ctx_match_all AS scope_match
             FROM eff_nodes en
@@ -1479,6 +1514,7 @@ class UnifiedSQLiteVaultEngine:
                 ctx_json,
                 inv_json,
                 broken_json,
+                scope_broken_json,
                 sub_json,
                 now_day,
                 now_day,
@@ -1487,30 +1523,50 @@ class UnifiedSQLiteVaultEngine:
             ),
         ).fetchall()
 
-        node_state_json = json.dumps(
-            [
+        node_state_list = []
+        for nid, eff_status, is_replaced, in_cycle, scope_match in lin_rows:
+            is_retired = 1 if nid in retired_set else 0
+            is_dropped = 1 if (is_retired or is_replaced) else 0
+            is_valid_usable = (
+                1
+                if (
+                    eff_status == "VERIFIED"
+                    and scope_match == 1
+                    and is_retired == 0
+                    and nid not in scope_broken_set
+                )
+                else 0
+            )
+            is_preferred = 1 if (is_valid_usable == 1 and is_replaced == 0) else 0
+            node_state_list.append(
                 {
-                    "id": r[0],
-                    "eff_status": r[1],
-                    "is_dropped": r[2],
-                    "in_cycle": r[3],
-                    "scope_match": r[4],
+                    "id": nid,
+                    "eff_status": eff_status,
+                    "is_dropped": is_dropped,
+                    "in_cycle": in_cycle,
+                    "scope_match": scope_match,
+                    "is_retired": is_retired,
+                    "is_replaced": is_replaced,
+                    "is_valid_usable": is_valid_usable,
+                    "is_preferred": is_preferred,
                 }
-                for r in lin_rows
-            ],
-            separators=(",", ":"),
-        )
+            )
+        node_state_json = json.dumps(node_state_list, separators=(",", ":"))
 
         # Step 4 (SQLite recursive DEPENDS_ON closure + CONTRADICTS + final ranking & LIMIT)
         final_sql = """
             WITH RECURSIVE
-            ns(id, eff_status, is_dropped, in_cycle, scope_match) AS (
+            ns(id, eff_status, is_dropped, in_cycle, scope_match, is_retired, is_replaced, is_valid_usable, is_preferred) AS (
                 SELECT
                     json_extract(value, '$.id'),
                     json_extract(value, '$.eff_status'),
                     json_extract(value, '$.is_dropped'),
                     json_extract(value, '$.in_cycle'),
-                    json_extract(value, '$.scope_match')
+                    json_extract(value, '$.scope_match'),
+                    json_extract(value, '$.is_retired'),
+                    json_extract(value, '$.is_replaced'),
+                    json_extract(value, '$.is_valid_usable'),
+                    json_extract(value, '$.is_preferred')
                 FROM json_each(?)
             ),
             seeds(id, bm25_score) AS (
@@ -1538,13 +1594,17 @@ class UnifiedSQLiteVaultEngine:
                     ns.eff_status,
                     ns.in_cycle,
                     ns.scope_match,
+                    ns.is_retired,
+                    ns.is_replaced,
+                    ns.is_valid_usable,
+                    ns.is_preferred,
                     seeds.bm25_score,
                     0 AS via_dependency,
                     CASE WHEN EXISTS (
                         SELECT 1 FROM deps_closure dc
                         LEFT JOIN ns dn ON dn.id = dc.dep_id
                         WHERE dc.root_id = ns.id
-                          AND (dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_dropped = 1)
+                          AND (dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_retired = 1)
                     ) THEN 0 ELSE 1 END AS deps_satisfied
                 FROM seeds
                 JOIN ns ON ns.id = seeds.id
@@ -1556,27 +1616,82 @@ class UnifiedSQLiteVaultEngine:
                     ns.eff_status,
                     ns.in_cycle,
                     ns.scope_match,
+                    ns.is_retired,
+                    ns.is_replaced,
+                    ns.is_valid_usable,
+                    ns.is_preferred,
                     0.0 AS bm25_score,
                     1 AS via_dependency,
                     CASE WHEN EXISTS (
                         SELECT 1 FROM deps_closure dc
                         LEFT JOIN ns dn ON dn.id = dc.dep_id
                         WHERE dc.root_id = ns.id
-                          AND (dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_dropped = 1)
+                          AND (dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_retired = 1)
                     ) THEN 0 ELSE 1 END AS deps_satisfied
                 FROM deps_closure dc
                 JOIN active_cands ac ON ac.id = dc.root_id
                 JOIN ns ON ns.id = dc.dep_id
                 WHERE ? = 1
                   AND (? = 0 OR ac.deps_satisfied = 1)
-                  AND ns.is_dropped = 0
+                  AND ((? = 0 AND ns.is_dropped = 0) OR (? = 1 AND ns.is_valid_usable = 1))
                   AND NOT EXISTS (SELECT 1 FROM active_cands ac2 WHERE ac2.id = ns.id)
+                GROUP BY ns.id
+            ),
+            conflict_surfaces AS (
+                SELECT
+                    ns.id,
+                    ns.eff_status,
+                    ns.in_cycle,
+                    ns.scope_match,
+                    ns.is_retired,
+                    ns.is_replaced,
+                    ns.is_valid_usable,
+                    ns.is_preferred,
+                    0.0 AS bm25_score,
+                    1 AS via_dependency,
+                    1 AS deps_satisfied
+                FROM edges e
+                JOIN active_cands ac ON (ac.id = e.source_id OR ac.id = e.target_id)
+                JOIN ns ON ns.id = CASE WHEN ac.id = e.source_id THEN e.target_id ELSE e.source_id END
+                WHERE ? = 1
+                  AND e.relation = 'CONTRADICTS'
+                  AND ac.is_preferred = 1
+                  AND ns.is_preferred = 1
+                  AND NOT EXISTS (SELECT 1 FROM active_cands ac2 WHERE ac2.id = ns.id)
+                  AND NOT EXISTS (SELECT 1 FROM dep_surfaces ds2 WHERE ds2.id = ns.id)
+                GROUP BY ns.id
+            ),
+            conflict_dep_surfaces AS (
+                SELECT
+                    ns.id,
+                    ns.eff_status,
+                    ns.in_cycle,
+                    ns.scope_match,
+                    ns.is_retired,
+                    ns.is_replaced,
+                    ns.is_valid_usable,
+                    ns.is_preferred,
+                    0.0 AS bm25_score,
+                    1 AS via_dependency,
+                    1 AS deps_satisfied
+                FROM deps_closure dc
+                JOIN conflict_surfaces cs ON cs.id = dc.root_id
+                JOIN ns ON ns.id = dc.dep_id
+                WHERE ? = 1
+                  AND ns.is_valid_usable = 1
+                  AND NOT EXISTS (SELECT 1 FROM active_cands ac2 WHERE ac2.id = ns.id)
+                  AND NOT EXISTS (SELECT 1 FROM dep_surfaces ds2 WHERE ds2.id = ns.id)
+                  AND NOT EXISTS (SELECT 1 FROM conflict_surfaces cs2 WHERE cs2.id = ns.id)
                 GROUP BY ns.id
             ),
             combined AS (
                 SELECT * FROM active_cands
                 UNION ALL
                 SELECT * FROM dep_surfaces
+                UNION ALL
+                SELECT * FROM conflict_surfaces
+                UNION ALL
+                SELECT * FROM conflict_dep_surfaces
             ),
             deps_agg AS (
                 SELECT root_id AS id, json_group_array(dep_id) AS dependencies_json
@@ -1589,7 +1704,7 @@ class UnifiedSQLiteVaultEngine:
                     SELECT DISTINCT dc.root_id, dc.dep_id
                     FROM deps_closure dc
                     LEFT JOIN ns dn ON dn.id = dc.dep_id
-                    WHERE dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_dropped = 1
+                    WHERE dn.id IS NULL OR dn.eff_status != 'VERIFIED' OR dn.is_retired = 1
                     ORDER BY dc.root_id, dc.dep_id
                 )
                 GROUP BY root_id
@@ -1623,7 +1738,11 @@ class UnifiedSQLiteVaultEngine:
                 c.deps_satisfied,
                 COALESCE(da.dependencies_json, '[]') AS dependencies_json,
                 COALESCE(uda.unmet_dependencies_json, '[]') AS unmet_dependencies_json,
-                COALESCE(ca.contradicts_json, '[]') AS contradicts_json
+                COALESCE(ca.contradicts_json, '[]') AS contradicts_json,
+                c.is_retired,
+                c.is_replaced,
+                c.is_valid_usable,
+                c.is_preferred
             FROM combined c
             JOIN notes n ON n.id = c.id
             LEFT JOIN deps_agg da ON da.id = c.id
@@ -1642,6 +1761,10 @@ class UnifiedSQLiteVaultEngine:
                 seed_json,
                 1 if include_dependencies else 0,
                 1 if require_deps_satisfied else 0,
+                1 if include_valid_replaced_deps else 0,
+                1 if include_valid_replaced_deps else 0,
+                1 if include_valid_replaced_deps else 0,
+                1 if include_valid_replaced_deps else 0,
                 1 if require_deps_satisfied else 0,
                 1 if filter_by_scope else 0,
                 limit,
@@ -1667,6 +1790,10 @@ class UnifiedSQLiteVaultEngine:
                     "dependencies": json.loads(r[12]),
                     "unmet_dependencies": json.loads(r[13]),
                     "contradicts": json.loads(r[14]),
+                    "is_retired": bool(r[15]),
+                    "is_replaced": bool(r[16]),
+                    "is_valid_usable": bool(r[17]),
+                    "is_preferred": bool(r[18]),
                 }
             )
         return results
@@ -1714,21 +1841,32 @@ class UnifiedSQLiteVaultEngine:
             include_dependencies=True,
             require_deps_satisfied=True,
             filter_by_scope=True,
+            include_valid_replaced_deps=True,
         )
-        # Strict post-CTE verification gate: zero non-VERIFIED notes may ever enter delivery.
-        eligible: dict[str, dict[str, Any]] = {}
+        # Strict post-CTE 3-layer separation:
+        # - Layer 1 (validity): valid_usable = VERIFIED, unretired, in scope, all deps valid & in scope.
+        #   IMPROVES_ON preference NEVER invalidates an otherwise valid prerequisite (Case 574).
+        # - Layer 2 (preference): preferred = valid_usable minus nodes suppressed by IMPROVES_ON.
+        #   Out-of-scope prerequisites and their dependents are excluded (Case 882).
+        valid_usable: dict[str, dict[str, Any]] = {}
+        preferred: dict[str, dict[str, Any]] = {}
         for r in raw_rows:
             if r["eff_status"] != "VERIFIED" or not r["deps_satisfied"] or not r["scope_match"]:
                 continue
-            eligible[r["id"]] = r
+            if not r["is_valid_usable"]:
+                continue
+            valid_usable[r["id"]] = r
+            if r["is_preferred"]:
+                preferred[r["id"]] = r
 
-        # Build atomic DEPENDS_ON + CONTRADICTS bundles over eligible verified notes only
+        # Layer 3 (deliverability): rank seeds strictly from `preferred`; close DEPENDS_ON over
+        # `valid_usable` and CONTRADICTS over `preferred`.
         q_terms = set(re.findall(r"[a-z0-9]+", query_text.lower()))
         scores: dict[str, float] = {}
-        for nid, r in eligible.items():
+        for nid, r in preferred.items():
             d_terms = set(re.findall(r"[a-z0-9]+", (r["summary"] + " " + r["body"]).lower()))
             scores[nid] = len(q_terms & d_terms) / max(1, len(q_terms))
-        ranked = sorted(eligible.keys(), key=lambda k: (-scores[k], k))
+        ranked = sorted(preferred.keys(), key=lambda k: (-scores[k], k))
 
         cards: list[dict[str, Any]] = []
         lines: list[str] = []
@@ -1742,14 +1880,14 @@ class UnifiedSQLiteVaultEngine:
             if scores[nid] <= 0 or scores[nid] < threshold:
                 skipped[nid] = "below threshold"
                 continue
-            # Closure over eligible deps + active conflicts
+            # Closure over valid_usable deps + preferred active conflicts
             bundle = {nid}
             stack = [nid]
             unsatisfied_dep = False
             while stack:
                 cur = stack.pop()
-                for dep in eligible[cur]["dependencies"]:
-                    if dep not in eligible:
+                for dep in valid_usable[cur]["dependencies"]:
+                    if dep not in valid_usable:
                         unsatisfied_dep = True
                         break
                     if dep not in bundle:
@@ -1757,8 +1895,8 @@ class UnifiedSQLiteVaultEngine:
                         stack.append(dep)
                 if unsatisfied_dep:
                     break
-                for conf in eligible[cur]["contradicts"]:
-                    if conf in eligible and conf not in bundle:
+                for conf in valid_usable[cur]["contradicts"]:
+                    if conf in preferred and conf not in bundle:
                         bundle.add(conf)
                         stack.append(conf)
             if unsatisfied_dep:
@@ -1769,13 +1907,13 @@ class UnifiedSQLiteVaultEngine:
                 continue
             batch = []
             for mid in ordered:
-                mr = eligible[mid]
+                mr = valid_usable[mid]
                 card = {
                     "id": mid,
                     "summary": mr["summary"],
                     "conditions": [c for c in mr["applies_when"] if c != "all"],
                     "status": "VERIFIED",
-                    "conflict": any(c in eligible for c in mr["contradicts"]),
+                    "conflict": any(c in preferred for c in mr["contradicts"]),
                 }
                 if channel == "pull":
                     card["body"] = mr["body"]
