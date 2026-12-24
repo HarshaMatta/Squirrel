@@ -85,6 +85,37 @@ class Review(unittest.TestCase):
         self.assertEqual(states.count('evidence'), 1)
         self.assertEqual(states.count('denied'), 7)
 
+    def test_rights_change_and_delete_clear_index(self):
+        self.entry('manifest', 'expedition cargo')
+        self.delay.resume.set()
+        self.find()
+        self.assertTrue(self.s.hybrid.cache)
+        self.s.set_rights('receiver', 'desk', 'team', 'test', set())
+        self.assertFalse(self.s.hybrid.cache)
+        with self.assertRaises(PermissionError):
+            self.find()
+        self.s.set_rights('receiver', 'desk', 'team', 'test', {'read'})
+        self.find()
+        self.assertTrue(self.s.hybrid.cache)
+        self.s.set_rights('writer', 'desk', 'team', 'test', {'read','delete'})
+        token = self.s.delegate('writer', 'admin', 'desk', 'team', 'test', {'delete'})
+        self.find()
+        self.assertTrue(self.s.hybrid.cache)
+        self.s.call(token, 'delete', source='manifest', version=1)
+        self.assertFalse(self.s.hybrid.cache)
+        self.assertEqual(self.find()['items'], [])
+
+    def test_bad_arguments_never_increment(self):
+        _, key = self.entry('manifest', 'expedition cargo')
+        client = LocalClient(self.s, self.token, {'send':dict(required=[key])})
+        for args in ({'query':'expedition','budget':True},
+                     {'source':'manifest','conditions':['override']},
+                     {'query':'expedition', 'unexpected':1}, {'budget':4000}):
+            result = client.attempt('send', **args)
+            self.assertEqual(result['decision'], 'deny')
+            self.assertFalse(result['executed'])
+        self.assertEqual(client.count, 0)
+
     def test_duplicate_contribution(self):
         rev, key = self.entry('manifest', 'expedition cargo')
         def resend(_):
