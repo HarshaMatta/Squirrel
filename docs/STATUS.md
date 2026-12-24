@@ -1,3 +1,7 @@
+# Squirrel 10.1 · experimental candidate
+
+[Engineering handoff](handoffs/codex-sprint-10.md). Local policy checks passed. Hold promotion until the paired benchmark and final review. Production defaults are unchanged.
+
 # Shift 01 complete · provisional implementation
 
 **Decision pending.** Review Phase 0 first. Keep Phase 1 open. Neither the smoke pair nor the engineering sweeps support a retrieval-quality claim. See the [Codex report](nightshift/CODEX_01_REPORT.md), [progress log](nightshift/PROGRESS.md), [engineering guide](ENGINEERING.md) and [handoff](handoffs/codex-01.md).
