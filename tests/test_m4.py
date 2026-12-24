@@ -122,9 +122,10 @@ class ContextTests(unittest.TestCase):
     def test_expansion_is_single_use_under_concurrency(self):
         self.note("doc", "Example")
         result = self.search(query="Example", budget=1000)
+        ref = next(item["ref"] for item in result["items"] if "ref" in item)
         def read(_):
             try:
-                self.expand(session=result["session"], ref=0)
+                self.expand(session=result["session"], ref=ref)
                 return True
             except Unavailable:
                 return False

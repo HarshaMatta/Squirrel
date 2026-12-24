@@ -69,7 +69,8 @@ class AuditA1ConsistencyTests(unittest.TestCase):
         ss = self.s.call(self.reader, "search", query="Run loader", mode="strong", budget=1000)
         sr = self.s.call(self.reader, "retrieve", source="dep", query="Run loader", mode="strong", budget=1000)
         pr = self.s.call(self.reader, "retrieve", source="dep", query="Run loader", mode="progressive", budget=1000)
-        self.assertEqual(ss["items"], [])
+        self.assertFalse(any(i["status"] == "attributed" for i in ss["items"]))
+        self.assertNotIn("Run loader after validation", encode(ss))
         self.assertIn("missing_dependency", ss["warnings"])
         self.assertEqual(sr["claims"], [])
         self.assertIn("missing_dependency", sr["warnings"])
@@ -181,7 +182,8 @@ class AuditA1ConsistencyTests(unittest.TestCase):
                                                 "arguments": {"source": "dep", "query": "encrypted backup", "mode": "strong", "budget": 1000}}})
         s_body = json.loads(s_reply["result"]["content"][0]["text"])["result"]
         r_body = json.loads(r_reply["result"]["content"][0]["text"])["result"]
-        self.assertEqual(s_body["items"], [])
+        self.assertFalse(any(i["status"] == "attributed" for i in s_body["items"]))
+        self.assertNotIn("Run encrypted backup", encode(s_body))
         self.assertEqual(r_body["claims"], [])
         self.assertIn("missing_dependency", s_body["warnings"])
         self.assertIn("missing_dependency", r_body["warnings"])
@@ -234,21 +236,24 @@ class AuditA2PreservationTests(unittest.TestCase):
         res = self.s.call(self.reader, "search", query="Zephyr", budget=1000)
         self.assertTrue(any("Zephyr retries" in i["text"] for i in res["items"]))
 
-    def test_complete_chunk_coverage_deduplicates_pure_duplicate(self):
+    def test_complete_chunk_coverage_preserves_source_independently(self):
         doc = "# Alpha\nUse CSV\n\n# Beta\nZephyr requirements\n"
         rev = self.submit_doc("doc", doc, strategy="headings")
         parts = self.s.call(self.reader, "parts", source="doc", revision=rev)["parts"]
-        # Claim covers every meaningful token of chunk 0
+        # Even when a claim lexically covers every term of chunk 0, the original
+        # source passage stays independently discoverable alongside the claim.
         self.s.call(self.owner, "contribute", source="doc", key="c1", revision=rev,
                     assertion="Alpha: Use CSV", conditions=[], chunk=parts[0]["id"])
-        res = self.s.call(self.reader, "search", query="CSV", budget=1000)
-        # Should return attributed claim without duplicating raw chunk 0
-        self.assertEqual(len(res["items"]), 1)
-        self.assertEqual(res["items"][0]["status"], "attributed")
-        # Unrelated chunk 1 stays discoverable
-        z = self.s.call(self.reader, "search", query="Zephyr", budget=1000)
-        self.assertEqual(len(z["items"]), 1)
-        self.assertIn("Zephyr requirements", z["items"][0]["text"])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="CSV", strategy=strategy, budget=1000)
+                statuses = {i["status"] for i in res["items"]}
+                self.assertIn("attributed", statuses)
+                self.assertIn("source", statuses)
+                z = self.s.call(self.reader, "search", query="Zephyr", strategy=strategy, budget=1000)
+                self.assertEqual(len(z["items"]), 1)
+                self.assertEqual(z["items"][0]["status"], "source")
+                self.assertIn("Zephyr requirements", z["items"][0]["text"])
 
     def test_overlapping_chunks_do_not_suppress_neighbors(self):
         body = "Alpha export rule. " + ("padding " * 40) + "Zephyr bridge requirement."
@@ -286,13 +291,13 @@ class AuditA2PreservationTests(unittest.TestCase):
         doc = "# Rules\nAlpha beta.\n\n# Note\nGamma delta.\n"
         rev = self.submit_doc("doc", doc, strategy="headings")
         parts = self.s.call(self.reader, "parts", source="doc", revision=rev)["parts"]
-        # Two non-conflicting claims together cover chunk 0 ("Rules Alpha beta")
+        # Two non-conflicting claims together cover chunk 0; source still stays discoverable
         self.s.call(self.owner, "contribute", source="doc", key="u1", revision=rev,
                     assertion="Rules Alpha", conditions=[], chunk=parts[0]["id"])
         self.s.call(self.owner, "contribute", source="doc", key="u2", revision=rev,
                     assertion="beta", conditions=[], chunk=parts[0]["id"])
         r0 = self.s.call(self.reader, "search", query="Alpha", budget=1000)
-        self.assertFalse(any(i["status"] == "source" and "Rules" in i["text"] for i in r0["items"]))
+        self.assertTrue(any(i["status"] == "source" and "Rules" in i["text"] for i in r0["items"]))
         # Conflicting claims citing chunk 1 keep original source wording visible
         c1 = self.s.call(self.owner, "contribute", source="doc", key="k1", revision=rev,
                          assertion="Note Gamma delta", conditions=[], chunk=parts[1]["id"])["receipt"]
@@ -300,6 +305,113 @@ class AuditA2PreservationTests(unittest.TestCase):
                     assertion="Note Gamma delta", conditions=[], chunk=parts[1]["id"], conflicts=[c1])
         r1 = self.s.call(self.reader, "search", query="Gamma", budget=1000)
         self.assertTrue(any(i["status"] == "source" and "Gamma delta" in i["text"] for i in r1["items"]))
+
+    def test_single_chunk_plain_text_preserves_unrelated_content_all_strategies(self):
+        body = "Export rule: Use CSV.\nOther section: Zephyr requirements.\n"
+        rev = self.s.call(self.owner, "submit", source="plain", key="p1", parent=None,
+                          content=body, kind="text")["revision"]
+        self.s.run_one()
+        # Whole-doc claim on single-chunk plain text
+        self.s.call(self.owner, "contribute", source="plain", key="pc1", revision=rev,
+                    assertion="Use CSV", conditions=[])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="Zephyr", strategy=strategy, budget=1000)
+                self.assertTrue(res["items"], f"{strategy} missed Zephyr on plain text")
+                self.assertEqual(res["items"][0]["status"], "source")
+                self.assertIn("Zephyr requirements", res["items"][0]["text"])
+                if strategy not in ("distributional", "fusion"):
+                    # In a tiny 1-doc corpus, distributional co-occurrence legitimately
+                    # links neighboring tokens ("use"/"csv" <-> "zephyr") as a secondary hit.
+                    self.assertFalse(any(i["status"] == "attributed" for i in res["items"]))
+
+    def test_single_chunk_negated_or_exact_claim_preserves_original_all_strategies(self):
+        body = "Enable TLS certificate verification."
+        rev = self.s.call(self.owner, "submit", source="tls", key="t1", parent=None,
+                          content=body, kind="text")["revision"]
+        self.s.run_one()
+        # Adversarial claim reverses polarity while reusing the exact source tokens
+        self.s.call(self.owner, "contribute", source="tls", key="tc1", revision=rev,
+                    assertion="Disable TLS certificate verification.", conditions=[])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="TLS certificate verification",
+                                  strategy=strategy, budget=1000)
+                src_items = [i for i in res["items"] if i["status"] == "source"]
+                self.assertTrue(src_items, f"{strategy} hid original source under negated claim")
+                self.assertEqual(src_items[0]["text"], body)
+
+    def test_long_single_chunk_plain_text_discovers_tail_content_all_strategies(self):
+        body = "Use CSV for legacy exports.\n" + ("Filler paragraph token. " * 120) + "Tailmark Zephyr clause."
+        rev = self.s.call(self.owner, "submit", source="longplain", key="lp1", parent=None,
+                          content=body, kind="text")["revision"]
+        self.s.run_one()
+        self.s.call(self.owner, "contribute", source="longplain", key="lpc1", revision=rev,
+                    assertion="Use CSV for legacy exports", conditions=[])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="Tailmark Zephyr",
+                                  strategy=strategy, budget=2000, overview_budget=400)
+                self.assertTrue(res["items"], f"{strategy} lost long plain-text tail")
+                self.assertEqual(res["items"][0]["status"], "source")
+                self.assertIn("ref", res["items"][0])
+                exp = self.s.call(self.reader, "expand", session=res["session"], ref=res["items"][0]["ref"])
+                self.assertEqual(exp["status"], "evidence")
+                self.assertIn("Tailmark Zephyr clause.", exp["evidence"]["content"])
+                self.assertFalse(any(i["status"] == "attributed" for i in res["items"]))
+
+    def test_partial_claim_citing_single_chunk_keeps_source_all_strategies(self):
+        body = "Use CSV for exports. Also preserve Cobalt failover."
+        rev = self.s.call(self.owner, "submit", source="one", key="o1", parent=None,
+                          content=body, kind="document")["revision"]
+        self.s.run_one()
+        parts = self.s.call(self.reader, "parts", source="one", revision=rev)["parts"]
+        self.assertEqual(len(parts), 1)
+        self.s.call(self.owner, "contribute", source="one", key="oc1", revision=rev,
+                    assertion="Use CSV for exports", conditions=[], chunk=parts[0]["id"])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="Cobalt failover",
+                                  strategy=strategy, budget=1000)
+                self.assertTrue(res["items"], f"{strategy} lost uncovered content on cited single chunk")
+                self.assertEqual(res["items"][0]["status"], "source")
+                self.assertIn("Cobalt failover", res["items"][0]["text"])
+                self.assertFalse(any(i["status"] == "attributed" for i in res["items"]))
+
+    def test_claim_storm_never_hides_source_all_strategies(self):
+        body = "Baseline rule: Keep Quokka audit logs for 90 days."
+        rev = self.s.call(self.owner, "submit", source="storm", key="st1", parent=None,
+                          content=body, kind="text")["revision"]
+        self.s.run_one()
+        for idx in range(5):
+            self.s.call(self.owner, "contribute", source="storm", key=f"sc{idx}", revision=rev,
+                        assertion=f"Unrelated note {idx} about exports", conditions=[])
+        for strategy in STRATEGIES:
+            with self.subTest(strategy=strategy):
+                res = self.s.call(self.reader, "search", query="Quokka audit",
+                                  strategy=strategy, budget=1000)
+                self.assertTrue(res["items"], f"{strategy} suppressed source under claim storm")
+                self.assertEqual(res["items"][0]["status"], "source")
+                self.assertIn("Quokka audit logs", res["items"][0]["text"])
+                self.assertFalse(any(i["status"] == "attributed" for i in res["items"]))
+
+    def test_withheld_claim_does_not_hide_unrelated_plain_text_content(self):
+        _, c_pol = self.s.call(self.owner, "submit", source="pol", key="pk1", parent=None,
+                               content="Policy rule.", kind="text"), None
+        c_pol = self.s.call(self.owner, "contribute", source="pol", key="pc1",
+                            revision=self.s.call(self.owner, "retrieve", source="pol")["revision"],
+                            assertion="Policy rule", conditions=[])["receipt"]
+        self.s.run_one()
+        body = "Deploy bundle.\nUnrelated Quasar documentation."
+        rev = self.s.call(self.owner, "submit", source="mixed", key="m1", parent=None,
+                          content=body, kind="text")["revision"]
+        self.s.run_one()
+        self.s.call(self.owner, "contribute", source="mixed", key="mc1", revision=rev,
+                    assertion="Deploy bundle", conditions=[], requires=[c_pol])
+        self.s.call(self.owner, "delete", source="pol", version=1)
+        res = self.s.call(self.reader, "search", query="Quasar", mode="strong", budget=1000)
+        self.assertTrue(any(i["status"] == "source" and "Quasar" in i["text"] for i in res["items"]))
+        self.assertFalse(any(i["status"] == "attributed" for i in res["items"]))
 
     def test_long_document_expand_under_budget(self):
         long_other = "# Other\nZephyr " + ("requirement " * 120) + "finalmark\n"

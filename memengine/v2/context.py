@@ -19,22 +19,6 @@ CREATE INDEX IF NOT EXISTS links_target ON claim_links(target);
 """
 ALLOCATIONS = ("adaptive", "fixed", "greedy", "complete")
 SESSION_TTL = 300
-COVER_STOP = frozenset(
-    "a an the and or is are was were be of to in for on at by with as if it this that".split()
-)
-
-
-def covered_by_claims(body, claim_items):
-    """True only when every significant term in body is covered by citing claims."""
-    body_terms = {t for t in terms(body) if t not in COVER_STOP and len(t) > 1}
-    if not body_terms:
-        return bool(claim_items)
-    claim_terms = set()
-    for item in claim_items:
-        claim_terms.update(terms(item.card["text"]))
-        for cond in item.card.get("conditions", ()):
-            claim_terms.update(terms(cond))
-    return body_terms <= claim_terms
 
 
 @dataclass
@@ -318,9 +302,6 @@ class Context:
             parts = list(self.db.execute("SELECT * FROM spans WHERE revision=? ORDER BY start", (head,)))
             if not parts:
                 parts = [dict(id=head, start=0, end=len(raw), locator="whole", sha=src["sha"], label="")]
-            multi_part = len(parts) > 1
-            whole_cited = False
-            cited_claims = defaultdict(list)
             claims = self.db.execute("""SELECT c.*,g.agent,g.user,t.span FROM claims c
                 JOIN grants g ON g.id=c.actor LEFT JOIN citations t ON t.claim=c.id
                 WHERE c.source=? ORDER BY c.rowid""", (src["id"],))
@@ -332,35 +313,25 @@ class Context:
                             conditions=json.loads(c["conditions"]), agent=c["agent"], user=c["user"])
                 if not current:
                     card.update(revision=c["revision"], latest=head, freshness="stale")
-                whole_doc_multi = current and c["span"] is None and multi_part
-                if whole_doc_multi:
+                if c["span"] is None:
                     card["provenance"] = "whole_document"
                 evidence = self._inspect(actor, name, c["revision"], c["span"])
                 if c["span"]:
                     evidence["chunk"] = c["span"]
-                item = Item(card, evidence, searchable_evidence=not whole_doc_multi)
-                items[c["id"]] = item
-                if current:
-                    if c["span"] is None:
-                        whole_cited = True
-                    else:
-                        cited_claims[c["span"]].append(item)
+                # Attributed claims match only their own assertion and conditions.
+                # Source passages stay independently indexed and discoverable regardless
+                # of claim coverage, chunking strategy, or document length.
+                items[c["id"]] = Item(card, evidence, searchable_evidence=False)
                 for r in self.db.execute("""SELECT * FROM claim_links WHERE origin=?
                         OR (target=? AND relation='conflicts') ORDER BY rowid""", (c["id"],c["id"])):
                     other = r["target"] if r["origin"]==c["id"] else r["origin"]
                     links[c["id"], r["relation"]].append(other)
 
             for part in parts:
-                if not multi_part and whole_cited:
-                    continue
                 excerpt = raw[part["start"]:part["end"]]
                 if digest(excerpt)!=part["sha"]:
                     raise ValueError("corrupt excerpt")
                 body = excerpt.decode()
-                part_claims = cited_claims.get(part["id"])
-                if (part_claims and not any(links[it.card["id"], "conflicts"] for it in part_claims)
-                        and covered_by_claims(body, part_claims)):
-                    continue
                 card = dict(base, text=body, status=part["label"] or "source", locator=part["locator"])
                 if part["id"]!=head:
                     card["chunk"] = part["id"]
@@ -383,6 +354,20 @@ class Context:
             data = shared.copy()
             data["text"] = data.pop("assertion")
             items[digest(encode(shared).encode())] = Item(data)
+        # Prevent an exact-text raw source chunk from re-exposing a claim withheld
+        # for a missing/restricted/deleted dependency (A1 x A2 boundary).
+        # Source chunks containing any additional text stay independently discoverable.
+        withheld_by_source = defaultdict(set)
+        for key, item in items.items():
+            if item.card["status"] == "attributed" and not assess_claim(key, items)["valid"]:
+                withheld_by_source[item.card["source"]].add(item.card["text"].strip().casefold())
+        for key in list(items):
+            item = items[key]
+            if item.card["status"] != "source":
+                continue
+            body = (item.evidence["content"] if item.evidence else item.card["text"]).strip().casefold()
+            if body in withheld_by_source.get(item.card["source"], ()):
+                del items[key]
         group_drafts(items)
         return items
 
