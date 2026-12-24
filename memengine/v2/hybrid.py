@@ -55,9 +55,10 @@ def candidates(items):
     # An identical source excerpt must not bypass the attributed claim's links.
     def signature(node):
         c = node.card
-        return c.get("source"), c["revision"], c["text"].strip().casefold()
+        body = node.evidence["content"] if c.get("detail") == "expand_for_full_excerpt" else c["text"]
+        return c.get("source"), c["revision"], body.strip().casefold()
 
-    claims = {signature(n) for n in items.values() if n.card.get("id")}
+    claims = {signature(n) for n in items.values() if n.card.get("id") and n.card["freshness"] == "current"}
     return {k: n for k, n in items.items()
             if n.card["freshness"] == "current" and
             not (n.card["status"] == "source" and signature(n) in claims)}

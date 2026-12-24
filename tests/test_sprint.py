@@ -113,3 +113,22 @@ class Sprint(unittest.TestCase):
         r = self.find(budget=1500)
         ref = r["items"][0]["ref"]
         self.assertTrue(self.expand(session=r["session"], ref=ref)["evidence"]["content"].endswith("CSV"))
+
+    def test_long_exact_duplicate_cannot_bypass_group(self):
+        self.enable()
+        approval, _ = self.note("approval", "review " * 120)
+        self.note("rule", "CSV export " * 80, requires=[approval])
+        result = self.find("CSV", budget=360)
+        self.assertFalse(any(c["source"] == "rule" for c in result["items"]))
+
+    def test_stable_merge_and_refill(self):
+        self.assertEqual(list(hybrid.merge("abcdefgh", "abcijklm")), list("abcdefgh")[:3]+list("idjek"))
+        self.assertEqual(list(hybrid.merge("123456789", [])), list("12345678"))
+
+    def test_fallback_does_not_suppress_exact_match(self):
+        self.enable()
+        self.note("sku", "SKU_729")
+        with patch.object(self.provider, "embed", side_effect=TimeoutError):
+            result = self.find("SKU_729")
+        self.assertEqual(result["items"][0]["source"], "sku")
+        self.assertEqual(result["warnings"], ["keyword_fallback"])
