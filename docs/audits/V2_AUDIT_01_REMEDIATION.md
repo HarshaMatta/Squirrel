@@ -143,3 +143,53 @@ At budgets `1000` and `2000`, `rerank` stays #1–#4 (`6/7`, `0` harmful extras)
 3. **Lexical `covered_by_claims()` boundary:** Token-subset coverage guarantees no unique content term is dropped, but cannot detect paraphrased semantic equivalence (which conservatively favors keeping the chunk visible) or negated wording if a claim reverses a verb while reusing the same words.
 4. **M4 diagnostic scale:** `m4-eval-v2` still evaluates only 7 synthetic micro-cases. Independent, larger, held-out tasks and real-agent trials (A5) are required before promoting any ranking/allocation default.
 5. **No phase/milestone approval claimed:** M5 remains open and partial; `fix/v2-audit-01` awaits independent review.
+
+---
+
+## Addendum: Complete A2 Resolution (Single-Chunk, Plain Text, Unconditional Preservation)
+
+After initial A2 remediation left single-chunk `kind="text"` documents and `covered_by_claims()` lexical deduplication as tradeoffs, A2 was tightened to remove **both** compromises:
+
+### Changes
+1. **`memengine/v2/context.py` (net `−29` lines before withheld guard):**
+   - Removed `COVER_STOP`, `covered_by_claims()`, `multi_part`, and `whole_cited` suppression entirely.
+   - Source chunks are **never** suppressed by valid claims — regardless of lexical coverage, polarity reversal, chunking strategy, `kind="text"`, single-chunk layout, or document length.
+   - Every attributed claim sets `searchable_evidence=False` (matching only its own assertion and conditions), and sets `card["provenance"] = "whole_document"` whenever `span is None`.
+   - **A1 × A2 boundary guard:** If an attributed claim is **withheld** for a broken dependency/conflict (`not assess_claim(...)["valid"]`), an exact-text raw source chunk (`normalized(body) == normalized(claim.text)`) on that same source is withheld so broken guidance cannot leak back out (`test_m4.py` `test_transitive_conflicting_bundle` and `test_delete_invalidates_session_and_links` remain green). Any source chunk containing additional unrelated text stays independently discoverable.
+2. **Adversarial tests across all 6 strategies (`tests/test_audit_v2_01.py`):**
+   - Whole-doc claim on single-chunk plain text (`"Use CSV"` vs `"Zephyr requirements"`).
+   - Negated polarity-reversal claim reusing exact source tokens (`"Disable TLS..."` vs `"Enable TLS..."`).
+   - Long single-chunk plain text (>96 proxy units, tail discovery via `expand`).
+   - Partial claim citing a single chunk (`"Use CSV"` vs `"Cobalt failover"`).
+   - Claim storm (5 unrelated claims on 1 plain-text source).
+   - Withheld claim on a mixed plain-text source still preserving unrelated content (`"Quasar"`).
+   - Updated earlier deduplication tests to assert independent source discoverability.
+3. **Immutable historical artifacts preserved:** `docs/m4/scoreboard.json`, `docs/m4/scoreboard_v2.json`, `tools/m4_bench.py`, and `tools/m4_eval_v2.py` were **not modified**.
+4. **Versioned evaluator `m4-eval-v2.1` ([`tools/m4_eval_v21.py`](../../tools/m4_eval_v21.py), [`docs/m4/scoreboard_v2_1.json`](../m4/scoreboard_v2_1.json)):** Fixes an evaluator blind spot where short inline `status="source"` cards (`detail != "expand_for_full_excerpt"`, `count(body) <= 96`) were miscounted as incomplete evidence because they omit the redundant `evidence` wrapper.
+
+### Before (partial A2, `scoreboard_v2.json`) vs After (complete A2, `scoreboard_v2_1.json`)
+
+| Metric (78 configs, 546 queries) | Partial A2 (`m4-eval-v2`) | Complete A2 (`m4-eval-v2.1`) | Delta |
+|---|---:|---:|---:|
+| `legacy_passed` | 431 | 409 | −22 |
+| `v2_ready_strict` | 341 | 316 | −25 |
+| `v2_ready_lenient` | 349 | 316 | −33 |
+| `legacy_pass_incomplete_ev` | **36** | **12** | **−24 (−67%)** |
+| `legacy_pass_with_harmful_extras` | 56 | 81 | +25 |
+| `legacy_pass_with_harmless_extras` | 10 | 0 | −10 |
+| `procedure` evidence complete | 76/78 | **78/78** | **+2** |
+| `paraphrase` evidence complete | 55/78 | **61/78** | **+6** |
+| `missing_condition` evidence complete | 66/66 | **66/66** | 0 |
+
+### Investigated Regressions & Honest Tradeoffs
+1. **`conflict` (`leg 66 → 48`, `v2s 54 → 48`):** Keeping raw source `a` (`"R17 draft from January."`) alongside the 2-claim conflict bundle `(claim a, claim b)` allows size-normalized allocators (`adaptive`/`greedy` at `400`, `fixed` at `1000`) to pick the smaller raw source snippet instead of the conflict bundle (`warnings=["conflict", "incomplete_context"]`). Follow-up recommendation: prioritize conflict bundles over single raw snippets in `assemble()`.
+2. **`paraphrase` (`v2s 9 → 0`, `harm 57 → 61`):** Query `"withdraw my booking"` now hits source `e` directly (since `e`'s claim had `searchable_evidence=False`), and `lexical` / `distributional` / `fusion` / `bm25` also pull distractor `g` (`"Booking the venue requires a deposit."`).
+3. **`procedure` (`harm 0 → 20`, `v2s 68 → 58`):** In `distributional` and `fusion`, `memengine/v2/ranking.py` lacks stopword filtering, so shared stopwords allow source `e` to surface as a secondary hit beside `c`. Follow-up recommendation: filter stopwords in `distributional()`.
+4. **Tiny-corpus distributional co-occurrence:** In `test_single_chunk_plain_text_preserves_unrelated_content_all_strategies`, `distributional` and `fusion` rank `"Zephyr requirements"` (`status="source"`) #1 on all 6 strategies, while emitting `"Use CSV"` as a secondary item due to 3-token window co-occurrence inside the 1-document corpus.
+5. **Hardcoded `ref=0` assumption in `test_m4.py`:** Updated `test_expansion_is_single_use_under_concurrency` to pick `next(item["ref"] for item in result["items"] if "ref" in item)` because the inline source chunk occupies slot `0` and the attributed claim carries `ref=1`.
+
+### Post-Update Verification
+- `python3.12 -W error -m unittest discover -s tests -q`: **231/231 OK** (`4.342s`)
+- `python3.11 -W error -m unittest tests.test_m2 tests.test_m3 tests.test_m4 tests.test_m5 tests.test_audit_v2_01 -q`: **71/71 OK** (`1.503s`)
+- `python3.14 -W error -m unittest tests.test_m2 tests.test_m3 tests.test_m4 tests.test_m5 tests.test_audit_v2_01 -q`: **71/71 OK** (`1.574s`)
+- `docs/m4/scoreboard.json` and `docs/m4/scoreboard_v2.json` unchanged (`git diff` empty).
