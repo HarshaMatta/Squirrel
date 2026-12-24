@@ -1,0 +1,115 @@
+"""Development fixtures only. No local model needed."""
+import os
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+
+from tests import test_m4
+from memengine.v2 import hybrid
+from memengine.v2.service import FreshnessUnavailable
+
+
+class Fake:
+    def __init__(self):
+        self.docs = []
+        self.tag = "dev"
+
+    def identity(self):
+        return self.tag
+
+    def embed(self, inputs):
+        self.docs.extend(x for x in inputs if x.startswith("search_document: "))
+        return [[1, 0] if "spreadsheet" in x or "CSV" in x else [0, 1] for x in inputs]
+
+
+class Sprint(unittest.TestCase):
+    setUp = test_m4.ContextTests.setUp
+    note = test_m4.ContextTests.note
+
+    def enable(self):
+        self.enterContext(patch.dict(os.environ, SQUIRREL_HYBRID="1"))
+        self.provider = Fake()
+        self.s.hybrid = hybrid.Index(self.provider)
+
+    def find(self, query="spreadsheet", **args):
+        return self.search(query=query, strategy="rerank", **args)
+
+    def test_paraphrase_and_identifier(self):
+        self.note("old", "CSV export")
+        self.note("sku", "SKU_729")
+        with patch.dict(os.environ, SQUIRREL_HYBRID="0"):
+            self.assertFalse(self.find()["items"])
+        self.enable()
+        items = self.find("spreadsheet SKU_729", budget=1500)["items"]
+        self.assertEqual([i["source"] for i in items], ["sku", "old"])
+        self.assertEqual(len(self.provider.docs), 2)
+        self.find()
+        self.assertEqual(len(self.provider.docs), 2)
+
+    def test_degraded_budget(self):
+        self.enable()
+        self.note("item", "CSV export")
+        for bad in ([[0, 0]], [[float("nan")]], [[1], [1, 2]], [], [[1, 2], [0, 0]]):
+            with patch.object(self.provider, "embed", return_value=bad):
+                result = self.find("CSV")
+                self.assertIn("keyword_fallback", result["warnings"])
+                self.assertEqual(test_m4.units(result) + int(result["remaining"]), 400)
+        with patch.object(self.provider, "embed", side_effect=TimeoutError):
+            self.assertIn("keyword_fallback", self.find("CSV")["warnings"])
+
+    def test_cache_scope_and_drift(self):
+        self.enable()
+        self.note("data", "CSV export")
+        self.find()
+        self.call("search", query="spreadsheet", strategy="rerank")
+        self.assertEqual(len(self.provider.docs), 2)
+        self.provider.tag = "different"
+        self.assertIn("keyword_fallback", self.find("CSV")["warnings"])
+
+    def test_unlocked_and_revalidated(self):
+        for action in ("edit", "revoke"):
+            self.enable()
+            _, rev = self.note(action, "CSV export")
+            entered, resume = threading.Event(), threading.Event()
+            embed = self.provider.embed
+
+            def slow(inputs):
+                entered.set()
+                self.assertTrue(resume.wait(4))
+                return embed(inputs)
+
+            self.provider.embed = slow
+            with ThreadPoolExecutor(2) as pool:
+                pending = pool.submit(self.find)
+                self.assertTrue(entered.wait(2))
+                try:
+                    if action == "edit":
+                        pool.submit(self.call, "submit", source=action, key="replace",
+                                    parent=rev, kind="document", content="new").result(2)
+                    else:
+                        pool.submit(self.s.revoke, self.b).result(2)
+                finally:
+                    resume.set()
+                with self.assertRaises(FreshnessUnavailable if action == "edit" else PermissionError):
+                    pending.result()
+            self.assertFalse(self.s.hybrid.cache)
+
+    def test_scope_and_dependencies(self):
+        self.enable()
+        rule, _ = self.note("scope", "Training only", conditions=["training"])
+        self.note("pos", "CSV allowed", requires=[rule])
+        self.note("neg", "CSV forbidden")
+        reply = self.find(budget=1600)
+        self.assertIn("check_conditions", reply["warnings"])
+        self.assertEqual({c["source"] for c in reply["items"]}, {"scope", "pos", "neg"})
+        self.call("restrict", source="scope", version=1)
+        self.assertEqual([c["source"] for c in self.find()["items"]], ["neg"])
+
+    def test_expansion(self):
+        self.enable()
+        self.call("submit", source="manual", key="manual", parent=None, content="a " * 110+"CSV")
+        self.s.run_one()
+        r = self.find(budget=1500)
+        ref = r["items"][0]["ref"]
+        self.assertTrue(self.expand(session=r["session"], ref=ref)["evidence"]["content"].endswith("CSV"))

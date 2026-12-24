@@ -1,5 +1,6 @@
 """Task-wide search, atomic context groups and bounded, revocable evidence expansion."""
 import json
+import os
 import re
 import secrets
 import time
@@ -159,11 +160,11 @@ def closure(key, items):
     return assess_claim(key, items)["group"]
 
 
-def assemble(items, scores, conditions, allocation, budget, limit, session):
+def assemble(items, scores, conditions, allocation, budget, limit, session, *, fallback=False):
     """Reserve caveats before evidence. Never emit a partial mandatory group."""
     if allocation not in ALLOCATIONS:
         raise ValueError("unknown allocation")
-    warnings = set()
+    warnings = {"keyword_fallback"} if fallback else set()
 
     groups = []
     for key in ordered(scores):
@@ -407,9 +408,27 @@ class Context:
                 waited = True
                 self.changed.wait(remaining)
             items = self._items(actor, sources, strong)
-            scores = rank(query, items, strategy)
+            use_hybrid = strategy == "rerank" and os.environ.get("SQUIRREL_HYBRID") == "1"
+            if use_hybrid:
+                from .hybrid import Index
+                if not hasattr(self, "hybrid"):
+                    self.hybrid = Index()
+                snapshot = self._fingerprint(items)
+                self.changed.release()
+                try:
+                    scores, pending, route = self.hybrid.search(key, query, items)
+                finally:
+                    self.changed.acquire()
+                actor = self._auth(key, "read")
+                current = self._items(actor, self._visible(actor), strong)
+                if self._fingerprint(current) != snapshot:
+                    raise FreshnessUnavailable()
+                self.hybrid.publish(pending, route)
+            else:
+                scores = rank(query, items, strategy)
             session = secrets.token_hex(16).translate(str.maketrans("0123456789","ghijklmnop"))
-            result, refs = assemble(items, scores, tags, allocation, budget, limit, session)
+            result, refs = assemble(items, scores, tags, allocation, budget, limit, session,
+                                    fallback=use_hybrid and route == "keyword_fallback")
             if refs:
                 now = time.monotonic()
                 while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):
