@@ -120,13 +120,22 @@ class Index:
         return ordered({k: score for k, score in scores.items() if score > 0}), pending
 
     def search(self, actor, query, items):
-        pool = candidates(items)
+        try:
+            pool = candidates(items)
+        except (KeyError, TypeError, AttributeError) as exc:
+            # Corrupt source metadata cannot safely be used for keyword retrieval.
+            raise ValueError("invalid evidence snapshot") from exc
         lexical = ordered(rank(query, pool, "bm25"))
         try:
             semantic, pending = self._dense(actor, query, pool)
         except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
             return merge(lexical, []), {}, "keyword_fallback"
         return merge(lexical, semantic), pending, "hybrid"
+
+    def invalidate(self):
+        # The index is small and disposable. Drop every partition on scope changes.
+        with self.lock:
+            self.cache.clear()
 
     def publish(self, pending, route):
         # Called under the service lock only after the second authorization.

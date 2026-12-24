@@ -132,3 +132,37 @@ class Sprint(unittest.TestCase):
             result = self.find("SKU_729")
         self.assertEqual(result["items"][0]["source"], "sku")
         self.assertEqual(result["warnings"], ["keyword_fallback"])
+
+    def test_purge_on_restriction_and_revocation(self):
+        self.enable()
+        self.note("item", "CSV export")
+        self.find()
+        self.assertTrue(self.s.hybrid.cache)
+        self.call("restrict", source="item", version=1)
+        self.assertFalse(self.s.hybrid.cache)
+        self.call("search", query="CSV", strategy="rerank")
+        self.assertTrue(self.s.hybrid.cache)
+        self.s.revoke(self.a)
+        self.assertFalse(self.s.hybrid.cache)
+
+    def test_multibatch_and_failed_second_batch(self):
+        self.enable()
+        for i in range(33):
+            self.note(f"record{i}", f"CSV {i}")
+        embed = self.provider.embed
+        with patch.object(self.provider, "embed", side_effect=[embed(["test"]*32), TimeoutError()]):
+            self.assertIn("keyword_fallback", self.find("CSV")["warnings"])
+        self.assertFalse(self.s.hybrid.cache)
+        self.find("CSV")
+        self.assertEqual(len(self.s.hybrid.cache), 33)
+
+    def test_local_provider_rejects_truncation(self):
+        self.enable()
+        self.note("doc", "CSV record")
+        provider = hybrid.Ollama()
+        self.s.hybrid = hybrid.Index(provider)
+        tags = {"models": [{"name": hybrid.MODEL, "digest": hybrid.PIN}]}
+        with patch.object(provider, "request", side_effect=[tags, ValueError("too long")]) as request:
+            result = self.find("CSV")
+            self.assertFalse(request.call_args.args[1]["truncate"])
+        self.assertEqual(result["warnings"], ["keyword_fallback"])

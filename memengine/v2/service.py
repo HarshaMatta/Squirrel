@@ -135,6 +135,9 @@ class Service(catalog.Catalog, context.Context):
         return self.db.execute(sql, params).fetchone()
 
     def _audit(self, actor, action, decision):
+        if (decision == "allow" and action in {"rights", "revoke", "restrict", "delete", "submit"}
+                and hasattr(self, "hybrid")):
+            self.hybrid.invalidate()
         self.db.execute("INSERT INTO audit VALUES(?,?,?,?,?)", (
             time.time(), actor["user"] if actor else None, actor["agent"] if actor else None,
             action, decision))

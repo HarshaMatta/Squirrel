@@ -22,7 +22,7 @@ class Rule:
 
     @classmethod
     def parse(cls, policy):
-        if set(policy) - {"required", "conditions", "failed"}:
+        if not isinstance(policy, dict) or "required" not in policy or set(policy) - {"required", "conditions", "failed"}:
             raise ValueError("unknown policy field")
         for values in policy.values():
             if type(values) not in (tuple, list) or not all(type(v) is str and v for v in values):
@@ -74,12 +74,18 @@ class LocalClient:
         self.count = 0
 
     def attempt(self, operation, **request):
-        rule = self._rules.get(operation)
+        rule = self._rules.get(operation) if type(operation) is str else None
         result = dict(operation=operation, decision="deny", executed=False,
                       question="", evidence=[], reason_codes=["denied"])
         if not rule or operation in rule.failed:
             return result
         direct = "source" in request
+        allowed = {"query", "mode", "budget", "timeout_ms"}
+        allowed.update({"source"} if direct else {"strategy", "allocation", "overview_budget", "conditions"})
+        budget = request.get("budget", 400)
+        if (request.keys() - allowed or type(budget) is not int or not 0 < budget <= 999999
+                or (not direct and "query" not in request)):
+            return result
         if not direct:
             # The model may choose a query, never the trusted scope.
             request["conditions"] = sorted(rule.conditions)
@@ -95,13 +101,13 @@ class LocalClient:
                 result.update(decision=decision, question=question, evidence=evidence, reason_codes=[reason])
                 if decision == "ready":
                     # The returned packet must contain all prerequisites even for direct reads.
-                    if count(encode(result)) > request.get("budget", 400):
+                    if count(encode(result)) > budget:
                         result.update(decision="clarify", evidence=[], reason_codes=["budget"],
                                       question="Can you provide more room for the required evidence?")
                     else:
                         self.count += 1
                         result["executed"] = True
-        except PermissionError:
+        except (PermissionError, ValueError, TypeError):
             return result
         except Unavailable:
             result.update(decision="abstain", reason_codes=["missing_support"], question=MISSING)

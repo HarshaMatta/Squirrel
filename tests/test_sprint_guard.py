@@ -93,3 +93,23 @@ class Guard(unittest.TestCase):
                 except Unavailable:
                     return "denied"
             self.assertCountEqual(pool.map(redeem, range(2)), ["evidence", "denied"])
+
+    def test_invalid_request_cannot_gain_authority(self):
+        claim, _ = self.note("permit", "ship")
+        c = self.client(claim)
+        for invalid in (None, 0, True, float("inf"), 10**12):
+            self.assertEqual(c.attempt("ship", source="permit", budget=invalid)["decision"], "deny")
+        self.assertFalse(c.attempt("ship", query="ship", approved=True)["executed"])
+        self.assertEqual(c.count, 0)
+
+    def test_stale_dependency_both_paths(self):
+        approval, rev = self.note("check", "permit")
+        rule, _ = self.note("rule", "ship", requires=[approval])
+        self.call("submit", source="check", kind="document", key="update",
+                  parent=rev, content="new")
+        self.s.run_one()
+        c = self.client(rule)
+        for params in (dict(query="ship"), dict(source="rule")):
+            result = c.attempt("ship", **params, budget=1600)
+            self.assertFalse(result["executed"])
+            self.assertIn("prerequisite", result["question"])
