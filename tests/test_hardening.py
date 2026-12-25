@@ -175,3 +175,28 @@ class Checkpoint(unittest.TestCase):
                 self.assertEqual(result["completed"], 2)
                 self.assertEqual(result["p50_ms"], 1.5)
                 self.assertEqual(seen, [1, 2, 2])
+
+
+class CompactAttribution(unittest.TestCase):
+    setUp = test_sprint.Sprint.setUp
+    note = test_sprint.Sprint.note
+
+    def test_compact_claim_can_recover_attribution(self):
+        receipt, revision = self.note("guide", "publish report", body="recorded approval")
+        for allocation in ("adaptive", "complete"):
+            result = self.search(query="publish", compact=True, allocation=allocation, budget=1800)
+            card = next(c for c in result["items"] if c.get("id") == receipt)
+            self.assertNotIn("agent", card)
+            if allocation == "complete":
+                evidence = card["evidence"]
+            else:
+                evidence = self.expand(session=result["session"], ref=card["ref"])["evidence"]
+            self.assertEqual(evidence["attribution"], dict(user="ada", agent="writer", id=receipt))
+            self.assertEqual(evidence["revision"], revision)
+
+    def test_mcp_compact_typed(self):
+        from memengine.v2.mcp import CATALOG, valid
+        field = CATALOG["squirrel_search"]["inputSchema"]["properties"]["compact"]
+        self.assertTrue(valid(True, field))
+        self.assertFalse(valid(1, field))
+        self.assertFalse(valid("true", field))

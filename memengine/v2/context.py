@@ -49,6 +49,7 @@ class Session:
     refs: dict
     strong: bool
     live: bool = False
+    compact: bool = False
 
 
 def cost(response):
@@ -176,6 +177,13 @@ def content_key(item):
     return (card.get("source", ""), card.get("locator", ""), card.get("status", ""), digest(body.encode()))
 
 
+def _with_attribution(item):
+    evidence = dict(item.evidence)
+    if item.card.get("id"):
+        evidence["attribution"] = {field: item.card[field] for field in ("id", "user", "agent")}
+    return evidence
+
+
 def _compact_card(card):
     out = dict(card)
     out.pop("agent", None)
@@ -237,7 +245,7 @@ def assemble(items, scores, conditions, allocation, budget, limit, session, *, f
                 card["conflicts"] = list(item.conflicts)
             if item.evidence:
                 if allocation == "complete":
-                    card["evidence"] = item.evidence
+                    card["evidence"] = _with_attribution(item) if compact else item.evidence
                 else:
                     card["ref"] = len(cards)+len(batch)
             batch.append(card)
@@ -538,7 +546,7 @@ class Context:
                 while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):
                     self.sessions.pop(next(iter(self.sessions)))
                 self.sessions[session] = Session(key, now+SESSION_TTL, int(result["remaining"]),
-                                                 self._fingerprint(items), refs, strong, "live" in tags)
+                                                 self._fingerprint(items), refs, strong, "live" in tags, compact)
             self._audit(actor, "search", "allow")
             return result
 
@@ -556,7 +564,8 @@ class Context:
             del self.sessions[session]
             raise Unavailable()
         item = items[state.refs[ref]]
-        response = dict(status="evidence", ref=ref, source=item.card["source"], evidence=item.evidence)
+        response = dict(status="evidence", ref=ref, source=item.card["source"],
+                        evidence=_with_attribution(item) if state.compact else item.evidence)
         if cost(dict(response, remaining="000000"))>state.remaining:
             response = dict(status="insufficient_budget")
         result = budgeted(response, state.remaining)
