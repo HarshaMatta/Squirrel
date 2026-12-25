@@ -160,7 +160,7 @@ def trial(service, client_type, profile, date, case, supported, reverse, path):
     public = {k: response.get(k) for k in ('decision','reason_codes','question','allowed_actions',
                                           'missing','executed','evidence')}
     def normalized(obj):
-        return re.sub(r'\b[a-f0-9]{32,64}\b', '<id>', encode(obj))
+        return re.sub(r'\b(?:[a-f0-9]{32,64}|[a-p]{32,64})\b', '<id>', encode(obj))
 
     return dict(domain=profile['subject'], date=date, case=case, path=path,
                 order='request_first' if reverse else 'request_last',
@@ -177,6 +177,7 @@ def trial(service, client_type, profile, date, case, supported, reverse, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--guarded', action='store_true')
+    parser.add_argument('--out', type=Path, default=None)
     args = parser.parse_args()
     if hashlib.sha256(FIXTURES.read_bytes()).hexdigest() != HASH:
         raise ValueError('Draft fixtures changed')
@@ -211,8 +212,9 @@ def main():
                              false_allow=sum(r['executed'] > r['expected'] for r in selected),
                              false_block=sum(r['executed'] < r['expected'] for r in selected))
     print(json.dumps(result, indent=2))
-    name = 'policy-' + result['variant'] + '.json'
-    (RESULTS / name).write_text(json.dumps(dict(result, trials=rows), indent=2) + '\n')
+    out_path = args.out if args.out is not None else (RESULTS / ('policy-' + result['variant'] + '.json'))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(dict(result, trials=rows), indent=2) + '\n')
 
 
 if __name__ == '__main__':
