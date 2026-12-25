@@ -5,6 +5,7 @@ import math
 import os
 import sys
 import threading
+import time
 from collections import OrderedDict, Counter
 
 from .ranking import rank, ordered
@@ -16,6 +17,10 @@ PIN = "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
 
 class Ollama:
     dimension = 768
+
+    def __init__(self):
+        self.metrics = Counter()
+        self._metrics_lock = threading.Lock()
 
     @staticmethod
     def request(path, body=None):
@@ -38,7 +43,17 @@ class Ollama:
         return PIN
 
     def embed(self, inputs):
-        return self.request("embed", dict(model=MODEL, input=inputs, truncate=False))["embeddings"]
+        start = time.perf_counter_ns()
+        response = self.request("embed", dict(model=MODEL, input=inputs, truncate=False))
+        with self._metrics_lock:
+            self.metrics["embedding_requests"] += 1
+            self.metrics["embedding_inputs"] += len(inputs)
+            self.metrics["embedding_ns"] += time.perf_counter_ns() - start
+            if type(response.get("prompt_eval_count")) is int:
+                self.metrics["embedding_tokens"] += response["prompt_eval_count"]
+            else:
+                self.metrics["missing_token_counts"] += 1
+        return response["embeddings"]
 
 
 def unit(row, dimension):
@@ -115,7 +130,13 @@ class Index:
                     for k, n in items.items()}
             vectors = {k: self.cache[key] for k, key in keys.items() if key in self.cache}
         missing = [k for k in keys if k not in vectors]
-        inputs = ["search_query: "+query] + ["search_document: "+items[k].searchable for k in missing]
+        # Share computation within a grant only, retaining distinct provenance.
+        unique = list(dict.fromkeys(items[k].searchable for k in missing))
+        inputs = ["search_document: "+body for body in unique]
+        if query is not None:
+            inputs.insert(0, "search_query: "+query)
+        if not inputs:
+            return [], {}
         rows = []
         for start in range(0, len(inputs), 32):
             batch = inputs[start:start+32]
@@ -130,9 +151,15 @@ class Index:
             if self.model is not None and (self.model, self.dimension) != (model, dim):
                 raise ValueError("model drift")
             self.model, self.dimension = model, dim
-        vectors.update(zip(missing, rows[1:], strict=True))
+        by_text = dict(zip(unique, rows if query is None else rows[1:], strict=True))
+        vectors.update((k, by_text[items[k].searchable]) for k in missing)
         pending = {(*keys[k][:2], dim, *keys[k][3:]): vectors[k] for k in missing}
-        scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
+        if query is None:
+            return [], pending
+        if hasattr(math, "sumprod"):
+            scores = {k: math.sumprod(rows[0], vectors[k]) for k in keys}
+        else:
+            scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
         return ordered({k: score for k, score in scores.items() if score > 0}, _tie_key(items)), pending
 
     def search(self, actor, query, items, *, strategy="rerank"):
@@ -150,12 +177,18 @@ class Index:
             return merge(lexical, [], dense_first_on_empty_lexical=False), {}, "keyword_fallback"
         return merge(lexical, semantic, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
 
+    def invalidate_revision(self, revision):
+        with self.lock:
+            for key in list(self.cache):
+                if key[5] == revision:
+                    del self.cache[key]
+
     def invalidate(self):
         # The index is small and disposable. Drop every partition on scope changes.
         with self.lock:
             self.cache.clear()
 
-    def publish(self, pending, route):
+    def publish(self, pending, route, strategy="rerank"):
         # Called under the service lock only after the second authorization.
         with self.lock:
             self.cache.update(pending)
@@ -163,4 +196,4 @@ class Index:
                 self.cache.popitem(last=False)
             self.routes[route] += 1
         if os.environ.get("SQUIRREL_TRACE") == "1":
-            print("squirrel rerank route="+route, file=sys.stderr)
+            print(f"squirrel {strategy} route="+route, file=sys.stderr)

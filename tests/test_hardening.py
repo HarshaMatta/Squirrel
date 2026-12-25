@@ -95,3 +95,37 @@ class Scoring(unittest.TestCase):
             stats = dev.collections.Counter()
             dev.score_case(bench, c, "A0", True, stats)
             self.assertEqual(stats["completed"], 0)
+
+
+class WarmIndex(unittest.TestCase):
+    setUp = test_sprint.Sprint.setUp
+    enable = test_sprint.Sprint.enable
+    note = test_sprint.Sprint.note
+
+    def test_delta_indexing_preserves_independent_sources(self):
+        self.enable()
+        _, rev = self.note("first", "CSV export")
+        self.note("second", "CSV export")
+        self.assertEqual(self.s.prepare_index(self.b), 2)
+        self.assertEqual(len(self.provider.docs), 1)
+        self.assertEqual(self.s.prepare_index(self.b), 0)
+        self.call("submit", key="edit", source="first", parent=rev,
+                  kind="document", content="CSV updated")
+        self.s.run_one()
+        self.assertEqual(self.s.prepare_index(self.b), 1)
+        self.assertEqual(len(self.provider.docs), 2)
+        delivered = self.search(query="spreadsheet", strategy="union", budget=1600)
+        self.assertEqual({i["source"] for i in delivered["items"]}, {"first", "second"})
+        self.assertEqual(len(self.provider.docs), 2)
+
+    def test_revocation_prevents_publish(self):
+        self.enable()
+        self.note("doc", "CSV export")
+        embed = self.provider.embed
+        def revoke(inputs):
+            self.s.revoke(self.b)
+            return embed(inputs)
+        self.provider.embed = revoke
+        with self.assertRaises(PermissionError):
+            self.s.prepare_index(self.b)
+        self.assertFalse(self.s.hybrid.cache)

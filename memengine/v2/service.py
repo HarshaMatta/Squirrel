@@ -140,7 +140,7 @@ class Service(catalog.Catalog, context.Context):
         return self.db.execute(sql, params).fetchone()
 
     def _audit(self, actor, action, decision):
-        if (decision == "allow" and action in {"rights", "revoke", "restrict", "delete", "submit"}
+        if (decision == "allow" and action in {"rights", "revoke", "restrict", "delete"}
                 and hasattr(self, "hybrid")):
             self.hybrid.invalidate()
         self.db.execute("INSERT INTO audit VALUES(?,?,?,?,?)", (
@@ -234,6 +234,8 @@ class Service(catalog.Catalog, context.Context):
         elif kind in ("conversation", "activity"):
             self.db.execute("INSERT INTO private_sources VALUES(?,?)", (sid, actor["id"]))
         self.db.execute("DELETE FROM dependencies WHERE target=?", (sid,))
+        if parent and hasattr(self, "hybrid"):
+            self.hybrid.invalidate_revision(parent)
         scope.remove(self.db, sid)
         approvals.remove(self.db, sid)
         rev, job = identity(), identity()

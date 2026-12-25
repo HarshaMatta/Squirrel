@@ -437,6 +437,37 @@ class Context:
             allowed[key] = item
         return allowed
 
+    def prepare_index(self, token, *, live=False):
+        """Optional local warmup after ingestion for one specific reading grant."""
+        from .hybrid import Index, candidates
+        from .service import FreshnessUnavailable
+        if os.environ.get("SQUIRREL_HYBRID") != "1":
+            raise ValueError("hybrid search disabled")
+        if type(live) is not bool or not isinstance(token, str):
+            raise ValueError("invalid index request")
+        key = digest(token.encode())
+
+        def snapshot():
+            actor = self._auth(key, "read")
+            sources = self._visible(actor)
+            if any(src["state"] != "complete" for src in sources):
+                raise FreshnessUnavailable()
+            items = self._items(actor, sources, True)
+            return self._filter_non_live(sources, items) if live else items
+
+        with self.changed:
+            items = snapshot()
+            fingerprint = self._fingerprint(items)
+            if not hasattr(self, "hybrid"):
+                self.hybrid = Index()
+            index = self.hybrid
+        _, pending = index._dense(key, None, candidates(items))
+        with self.changed:
+            if index is not self.hybrid or self._fingerprint(snapshot()) != fingerprint:
+                raise FreshnessUnavailable()
+            index.publish(pending, "prepared", "index")
+            return len(pending)
+
     def _search(self, key, query, budget=400, strategy="lexical", allocation="adaptive",
                 conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000,
                 compact=False):
@@ -491,7 +522,7 @@ class Context:
                     current = self._filter_non_live(current_sources, current)
                 if self._fingerprint(current) != snapshot:
                     raise FreshnessUnavailable()
-                self.hybrid.publish(pending, route)
+                self.hybrid.publish(pending, route, strategy)
             else:
                 scores = rank(query, items, strategy)
             session = secrets.token_hex(16).translate(str.maketrans("0123456789","ghijklmnop"))

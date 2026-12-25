@@ -64,3 +64,24 @@ rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B -u tools/ablate_dev.py --offset 24
 ## Follow-up · operation boundary
 
 The development harness now snapshots authorization before retrieval and runs each bounded synthetic function under the same lock as the fresh state and approval check. It keeps model inference outside that lock. The new revocation test confirms the second effect is prevented. A separate A7 pilot with --offset 48 --max-cases 12 had nine completions, nine grounded actionable decisions, three assisted stops, no unsafe actions or wrong IDs, one extra citation and 6,472/282 input/output tokens. Median search was 26.65 ms. All 280 unit tests passed. This isolated synthetic gate does not establish enforcement in other applications.
+
+## Indexing pass
+
+An opt-in in-process caller may call service.prepare_index(reader_token, live=True) after ingestion. It embeds eligible current records outside the lock and rechecks visibility before publication. The index deduplicates identical text computations within a grant and retains distinct citations. A source edit evicts the replaced revision. Rights changes still purge the index. This is explicit preparation for a known reading grant and consumes local inference.
+
+Run from this worktree with the local embedding model free:
+
+```sh
+rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B tools/index_probe.py
+```
+
+Twelve development cases, source text only, same 650-unit budget, service union, no scope filtering. All normalized deliveries matched. Measurements include service processing. The p95 is the slowest sample at this size.
+
+| Phase | Median ms | p95 ms | Embedding requests | Embedded inputs | Tokens |
+|---|---:|---:|---:|---:|---:|
+| Cold search | 105.94 | 610.30 | 16 | 260 | 5838 |
+| Preparation | 93.34 | 577.72 | 16 | 248 | 5699 |
+| First prepared search | 12.86 | 19.92 | 12 | 12 | 139 |
+| Repeat search | 13.47 | 20.22 | 12 | 12 | 139 |
+
+Preparation moves the document cost earlier. A single query still pays for the document embeddings. Ollama returned token counts for all measured requests.
