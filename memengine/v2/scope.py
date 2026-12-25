@@ -32,18 +32,21 @@ _LIVE = re.compile(
 
 
 def classify_scope(content):
-    """Classify text into 'non_live', 'live', or 'unknown'.
-
-    When both non-live and live cues appear (e.g., 'training copy of production plan'),
-    non_live wins so practice/sandbox copies are never treated as live instructions.
-    """
+    """Keep mixed passages available for clarification, including live exceptions."""
     if not isinstance(content, str) or not content.strip():
         return "unknown"
-    if _NON_LIVE.search(content):
-        return "non_live"
-    if _LIVE.search(content):
-        return "live"
-    return "unknown"
+    flags = set()
+    for clause in re.split(r"[.!?;\n]+", content):
+        if _NON_LIVE.search(clause):
+            flags.add("non_live")
+            if _LIVE.search(clause) and not re.search(
+                    r"\b(?:training|practice|demo|sandbox)(?: only)? copy of\b", clause, re.I):
+                flags.add("live")
+        elif _LIVE.search(clause):
+            flags.add("live")
+    if len(flags) > 1:
+        return "mixed"
+    return next(iter(flags), "unknown")
 
 
 def index_job(db, job, result):
@@ -57,7 +60,7 @@ def index_job(db, job, result):
         tag = classify_scope(body)
         db.execute(
             "INSERT OR REPLACE INTO source_scopes VALUES(?,?,?,?,?)",
-            (sid, rev, part.locator, tag, "extracted"),
+            (sid, rev, part.locator, tag, "scope-v2"),
         )
 
 
@@ -66,15 +69,15 @@ def remove(db, sid):
 
 
 def load_scopes(db, visible_sources):
-    """Return (by_locator, all_non_live) for readable current sources only."""
+    """Return (by_locator, whole_document_exceptions) for readable current sources only."""
     if not visible_sources:
-        return {}, set()
+        return {}, {}
     by_id = {s["id"]: s["name"] for s in visible_sources}
     placeholders = ",".join("?" for _ in by_id)
     by_locator = {}
     grouped = {}
     for row in db.execute(
-        f"SELECT source, revision, span, scope FROM source_scopes WHERE source IN ({placeholders})",
+        f"SELECT source, revision, span, scope FROM source_scopes WHERE origin='scope-v2' AND source IN ({placeholders})",
         tuple(by_id),
     ):
         name = by_id[row["source"]]
@@ -87,11 +90,17 @@ def load_scopes(db, visible_sources):
         if key in grouped:
             continue
         raw = src["content"].encode()
-        for start, end, locator in db.execute(
-                "SELECT start,end,locator FROM spans WHERE revision=?", (src["head"],)):
+        parts = db.execute("SELECT start,end,locator FROM spans WHERE revision=?",
+                           (src["head"],)).fetchall()
+        for start, end, locator in parts or [(0, len(raw), "whole")]:
             tag = classify_scope(raw[start:end].decode())
             by_locator[(*key, locator)] = tag
             grouped.setdefault(key, []).append(tag)
-    # Whole-document attributed claims lack a span locator; mark non_live when every span is non_live.
-    all_non_live = {key for key, tags in grouped.items() if tags and all(t == "non_live" for t in tags)}
-    return by_locator, all_non_live
+    # Claims about an entire mixed document need an explicit scope decision.
+    whole = {}
+    for key, tags in grouped.items():
+        if all(t == "non_live" for t in tags):
+            whole[key] = "non_live"
+        elif "mixed" in tags or "non_live" in tags:
+            whole[key] = "mixed"
+    return by_locator, whole

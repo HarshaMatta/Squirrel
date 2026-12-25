@@ -124,6 +124,8 @@ def assess_claim(key, items, conditions=None):
             warnings.add("conflict")
         if conditions is not None and not set(node.card.get("conditions", ())) <= conditions:
             warnings.add("check_conditions")
+        if node.card.get("scope") == "mixed":
+            warnings.add("check_conditions")
         if node.alternatives:
             warnings.add("compare_drafts")
         if node.card["freshness"] != "current":
@@ -417,7 +419,7 @@ class Context:
 
     def _filter_non_live(self, sources, items):
         """Exclude save-time tagged non_live records before ranking/packing. Keep unknown."""
-        by_locator, all_non_live = scope.load_scopes(self.db, sources)
+        by_locator, whole = scope.load_scopes(self.db, sources)
         if not by_locator:
             return items
         allowed = {}
@@ -431,7 +433,9 @@ class Context:
             if locator is not None:
                 tag = by_locator.get((src, rev, locator))
             else:
-                tag = "non_live" if (src, rev) in all_non_live else by_locator.get((src, rev, "whole"))
+                tag = whole.get((src, rev), by_locator.get((src, rev, "whole")))
+            if tag == "mixed":
+                card["scope"] = "mixed"
             if tag == "non_live":
                 continue
             allowed[key] = item

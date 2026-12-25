@@ -129,3 +129,22 @@ class WarmIndex(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.s.prepare_index(self.b)
         self.assertFalse(self.s.hybrid.cache)
+
+
+class ScopeBoundary(unittest.TestCase):
+    setUp = test_sprint.Sprint.setUp
+    note = test_sprint.Sprint.note
+
+    def test_mixed_instructions_are_retained_for_clarification(self):
+        pin, _ = self.note("mixed", "Training only: send by post. Live plan: send by courier.")
+        result = self.search(query="send", conditions=["live"], budget=1600)
+        self.assertTrue(result["items"])
+        self.assertIn("check_conditions", result["warnings"])
+        self.assertFalse(guard.enforce_delivery(result, "send")["executed"])
+        client = guard.LocalClient(self.s, self.b, {"send": dict(required=[pin], conditions=["live"])})
+        self.assertFalse(client.attempt("send", source="mixed")["executed"])
+
+    def test_training_claim_cannot_be_selected_by_direct_name(self):
+        pin, _ = self.note("practice", "Practice only: dispatch.")
+        client = guard.LocalClient(self.s, self.b, {"send": dict(required=[pin], conditions=["live"])})
+        self.assertFalse(client.attempt("send", source="practice")["executed"])

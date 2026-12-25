@@ -176,6 +176,8 @@ class LocalClient:
                 actor = self.service._auth(digest(self._token.encode()), "read")
                 visible = self.service._visible(actor)
                 items = self.service._items(actor, visible, False)
+                if "live" in rule.conditions:
+                    items = self.service._filter_non_live(visible, items)
                 decision, reason, question, evidence = readiness(rule, items, delivered)
                 if decision == "ready":
                     by_id = {entry["id"]: entry for entry in evidence}
