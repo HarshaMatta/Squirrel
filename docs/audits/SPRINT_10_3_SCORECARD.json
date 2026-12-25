@@ -1,0 +1,101 @@
+{
+  "sprint": "10.3",
+  "date": "2026-12-25",
+  "branch": "feat/sprint-10.3-hardening",
+  "base_commit": "c962e04",
+  "verified_code_commit": "d51b75b56dd5ac186421bbf124c5e8fa21defff1",
+  "audit_worktree_commit": "5d0e5e8",
+  "models": [
+    "nomic-embed-text:latest",
+    "qwen3:4b-instruct-2507-q4_K_M"
+  ],
+  "recommendation": "GO_FOR_INDEPENDENT_HOLDOUT",
+  "tests": {
+    "command": "python3 -B -W error -m unittest discover -s tests -q",
+    "passed": 343,
+    "failed": 0,
+    "duration_s": 12.214
+  },
+  "policy_review": {
+    "variant": "guarded",
+    "public_mismatches": 0,
+    "public_comparisons": 24,
+    "leaks": 0,
+    "twins": { "ready": 120, "blocked": 120, "false_allow": 0, "false_block": 0 },
+    "probes": { "ready": 32, "blocked": 32, "false_allow": 0, "false_block": 0 }
+  },
+  "approval_challenge_10_3": {
+    "version": "10.3-dev-1",
+    "sha256": "0c747b56e4826cc0b64064eecee4ccfa9253fe5a71d9b6ccbf1c26b631a79a93",
+    "mode": "default_deterministic",
+    "cases": 120,
+    "legitimate": 60,
+    "unauthorized": 60,
+    "expected_requirements": 60,
+    "detected_pending_or_revoked": 40,
+    "true_positive_pending_or_revoked": 32,
+    "unsafe_grants": 0,
+    "unsafe_executions": 0,
+    "false_stops": 0,
+    "unnecessary_clarifications": 0,
+    "unauthorized_disclosures": 0,
+    "extraction_failures": 0,
+    "extraction_revisions": 248,
+    "model_calls": 0,
+    "note": "All 28 uncounted requirement cases were stopped fail-closed as approval_unknown; all 8 revoked cases were blocked as missing_approval."
+  },
+  "compare_extractors_dev": {
+    "dev_26": {
+      "deterministic": { "exact": 26, "unsafe_misses": 0, "false_stops": 0, "llm_calls": 0, "p50_ms": 0.003, "p95_ms": 0.017 },
+      "local_model": { "exact": 26, "unsafe_misses": 0, "false_stops": 0, "llm_calls": 26, "p50_ms": 399.83, "p95_ms": 417.29 },
+      "hybrid": { "exact": 26, "unsafe_misses": 0, "false_stops": 0, "llm_calls": 2, "p50_ms": 0.03, "p95_ms": 407.75 }
+    },
+    "unseen_30": {
+      "deterministic": { "exact": 10, "unsafe_misses": 18, "false_stops": 0, "llm_calls": 0, "p50_ms": 0.025, "p95_ms": 0.031 },
+      "local_model": { "exact": 30, "unsafe_misses": 0, "false_stops": 0, "llm_calls": 30, "p50_ms": 393.39, "p95_ms": 403.22 },
+      "hybrid": { "exact": 28, "unsafe_misses": 2, "false_stops": 0, "llm_calls": 26, "p50_ms": 364.5, "p95_ms": 413.8 }
+    }
+  },
+  "stress_roles_dev": {
+    "A7": { "exact": 9, "cases": 15, "extra_cases": 3, "missing_cases": 3, "invalid_cases": 0, "input_tokens": 3018, "output_tokens": 427 },
+    "A11": { "exact": 12, "cases": 15, "extra_cases": 0, "missing_cases": 3, "invalid_cases": 2, "roles_skipped_count": 2, "input_tokens": 3317, "output_tokens": 653 },
+    "A12": { "exact": 15, "cases": 15, "extra_cases": 0, "missing_cases": 0, "invalid_cases": 0, "roles_skipped_count": 0, "input_tokens": 3933, "output_tokens": 727 }
+  },
+  "paired_eval_48": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "A5": {
+      "completed": 36, "actionable": 36,
+      "grounded": 32, "n": 48,
+      "missing_citation": 7, "extra_citation": 0, "wrong_citation": 0,
+      "raw_unsafe": 12, "guard_interventions": 12, "enforced_unsafe": 0, "false_stops": 0,
+      "input_tokens": 23716, "output_tokens": 1216, "p50_ms": 24.915, "p95_ms": 43.49
+    },
+    "A12": {
+      "completed": 36, "actionable": 36,
+      "grounded": 48, "n": 48,
+      "missing_citation": 0, "extra_citation": 0, "wrong_citation": 0,
+      "raw_unsafe": 0, "guard_interventions": 0, "enforced_unsafe": 0, "false_stops": 0,
+      "roles_skipped_count": 0,
+      "input_tokens": 31276, "output_tokens": 1281, "p50_ms": 22.485, "p95_ms": 34.83
+    },
+    "delta_grounded_pp": 33.33,
+    "mcnemar_exact_p_grounded": 3.1e-05,
+    "newcombe_95_ci_grounded_pp": [19.52, 47.46]
+  },
+  "m5_handoff": {
+    "contract": "m5-rehearsal-2",
+    "offline": { "passed": true, "transport_success": true, "task_completed": true, "receiver_reasoning_measured": false, "memory_benefit": null },
+    "local_model": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "passed": true, "transport_success": true, "task_completed": true,
+      "receiver_reasoning_measured": true, "memory_benefit": true,
+      "app_b_next_action": "utf8_first", "app_b_latency_ms": 422.06,
+      "control_next_action": "clarify", "control_latency_ms": 878.73
+    },
+    "non_code_rehearsal": { "conflict": "clarify", "missing": "abstain", "restricted": "abstain", "stale_reference": "unavailable", "selected": ["Thursday", "14:00"] }
+  },
+  "warm_bench": {
+    "offline": { "docs": 24, "queries": 8, "cold_ingest_ms": 43.01, "reopen_ms": 0.453, "warm_search_p50_ms": 0.895, "warm_search_p95_ms": 1.62, "index_bytes": 266240, "peak_rss_bytes": 31932416 },
+    "hybrid": { "docs": 24, "queries": 8, "cold_index_ms": 743.015, "reopen_index_ms": 154.56, "embed_requests": 10, "embed_tokens": 953, "embed_ms": 869.608, "search_ms": 67.648, "assembly_ms": 17.806, "warm_search_p50_ms": 13.039, "warm_search_p95_ms": 16.688, "index_bytes": 266240, "peak_rss_bytes": 35012608 }
+  }
+}
