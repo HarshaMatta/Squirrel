@@ -548,7 +548,10 @@ class Service(catalog.Catalog, context.Context):
                 return res
 
         try:
-            delivery = self._search(key, query, budget=budget, strategy=strategy, conditions=conditions, mode=mode)
+            # First identify the relevant support. An unrelated queued job must
+            # not prevent this readiness decision. Current evidence is validated below.
+            delivery = self._search(key, query, budget=budget, strategy=strategy,
+                                    conditions=conditions, mode="progressive")
         except FreshnessUnavailable:
             with self.changed:
                 actor = self._auth(key, "read")

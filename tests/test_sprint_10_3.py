@@ -38,6 +38,12 @@ class ApprovalContract(unittest.TestCase):
                     self.s.db.execute("SELECT metadata FROM approval_extractions")]
         self.assertEqual({entry["failure"] for entry in metadata}, {None, "TimeoutError"})
 
+    def test_readiness_ignores_unrelated_queued_ingestion(self):
+        self.note("ready", "Review Tuesday routing")
+        self.call("submit", source="pending", key="another", parent=None, content="Quarterly billing")
+        ready = self.s.call(self.b, "readiness", query="Tuesday routing", strategy="bm25")
+        self.assertEqual(ready["decision"], "ready")
+
     def test_model_cannot_report_an_authorizing_state(self):
         def fake_chat(*args):
             return {"message": {"content": json.dumps({"rules": [
