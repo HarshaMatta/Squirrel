@@ -68,15 +68,30 @@ CITABLE_ROLES = ('plan', 'failure', 'checklist')
 
 def role_schema(mapping, *, distinguish_quotes=False):
     """Require an explicit relevance decision for each visible alias."""
+    keys = list(mapping)
+    if not keys:
+        return {"type": "object", "additionalProperties": False, "required": [], "properties": {}}
     roles = [*CITABLE_ROLES, "irrelevant"]
     if distinguish_quotes:
         roles.append("untrusted")
-    return {"type": "object", "additionalProperties": False, "required": list(mapping),
-            "properties": {k: {"type": "string", "enum": roles} for k in mapping}}
+    return {"type": "object", "additionalProperties": False, "required": keys,
+            "properties": {k: {"type": "string", "enum": roles} for k in keys}}
 
 
 def valid_roles(value, schema):
+    if not isinstance(schema, dict) or not isinstance(schema.get("properties"), dict):
+        return False
     props = schema["properties"]
     return (isinstance(value, dict) and value.keys() == props.keys()
-            and all(role in props[k]["enum"] for k, role in value.items())
+            and all(isinstance(role, str) and role in props[k]["enum"] for k, role in value.items())
             and sum(role in CITABLE_ROLES for role in value.values()) <= 4)
+
+
+def role_counts(value):
+    """Return {role: count} for diagnostics without altering citation selection."""
+    counts = {}
+    if isinstance(value, dict):
+        for role in value.values():
+            if isinstance(role, str):
+                counts[role] = counts.get(role, 0) + 1
+    return counts

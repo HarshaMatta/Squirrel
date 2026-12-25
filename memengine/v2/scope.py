@@ -40,7 +40,7 @@ def classify_scope(content):
         if _NON_LIVE.search(clause):
             flags.add("non_live")
             if _LIVE.search(clause) and not re.search(
-                    r"\b(?:training|practice|demo|sandbox)(?: only)? copy of\b", clause, re.I):
+                    r"\b(?:training|practice|demo|sandbox|rehearsal|dry[- ]run|archive[ds]?|historical)(?: only)? copy of\b", clause, re.I):
                 flags.add("live")
         elif _LIVE.search(clause):
             flags.add("live")

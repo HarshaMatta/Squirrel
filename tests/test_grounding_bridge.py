@@ -63,6 +63,34 @@ class GroundingBridge(unittest.TestCase):
         self.s.run_one()
         reply = self.call_tool("expand", **ref)
         self.assertEqual(set(reply), {"error"})
+        # Fresh search after edit recovers the replacement revision cleanly.
+        fresh = self.call_tool("search", query="Replacement", conditions=["live"],
+                               compact=True, strategy="union", budget=1800)["result"]
+        self.assertEqual([r["source"] for r in fresh["items"]], ["plan"])
+        self.assertIn("Replacement instructions", fresh["items"][0]["text"])
+
+    def test_cross_grant_cannot_redeem_session(self):
+        from tests.test_m2 import grant
+        ref = self.reference()
+        other = grant(self.s, "ben", "other_reader", {"read"})
+        other_bridge = mcp.Bridge(self.bridge.path, other)
+        other_bridge.handle(dict(jsonrpc="2.0", id=1, method="initialize",
+                                 params=dict(protocolVersion=mcp.VERSIONS[0])))
+        other_bridge.handle(dict(jsonrpc="2.0", method="notifications/initialized"))
+        reply = other_bridge.handle(dict(jsonrpc="2.0", id=2, method="tools/call",
+                                         params=dict(name="squirrel_expand", arguments=ref)))
+        self.assertEqual(set(json.loads(reply["result"]["content"][0]["text"])), {"error"})
+
+    def test_long_excerpt_tail_recovered_via_mcp_expand(self):
+        body = "CSV export setup. " + ("detail line " * 110) + "FINAL_TAIL_RULE"
+        self.call("submit", key="long_doc", kind="document", source="manual", parent=None, content=body)
+        self.s.run_one()
+        result = self.call_tool("search", query="spreadsheet", conditions=["live"],
+                                compact=True, strategy="union", budget=1800)["result"]
+        long_item = next(r for r in result["items"] if r["source"] == "manual")
+        self.assertEqual(long_item["detail"], "expand_for_full_excerpt")
+        ev = self.call_tool("expand", session=result["session"], ref=long_item["ref"])["result"]["evidence"]
+        self.assertTrue(ev["content"].endswith("FINAL_TAIL_RULE"))
 
 
 class SourceRoles(unittest.TestCase):
@@ -100,3 +128,24 @@ class SourceRoles(unittest.TestCase):
             result = dev.ask_step("fake", "", ["max"], mapping, 1, Counter(), roles="A11")
             self.assertEqual(result, ("max", {"current"}, False))
             self.assertTrue(dev.ask_step("fake", "", ["max"], mapping, 1, Counter(), roles="A10")[2])
+
+    def test_role_overflow_and_unknown_mode_and_empty_schema(self):
+        from collections import Counter
+        from unittest.mock import patch
+        from memengine.v2 import scope
+        from tools import ablate_dev as dev
+
+        self.assertEqual(citations.role_schema({})["required"], [])
+        self.assertEqual(citations.role_counts({"1": "plan", "2": "untrusted", "3": "plan"}),
+                         {"plan": 2, "untrusted": 1})
+        self.assertEqual(scope.classify_scope("rehearsal copy of production plan"), "non_live")
+        self.assertEqual(scope.classify_scope("dry-run copy of live instructions"), "non_live")
+        with self.assertRaises(ValueError):
+            dev.ask_step("fake", "", ["max"], {"1": "a"}, 1, Counter(), roles="A99")
+        five = {str(i): f"s{i}" for i in range(1, 6)}
+        answer = {"choice": "sum", "sources": {k: "plan" for k in five}}
+        stats = Counter()
+        with patch.object(dev, "_ask_chat", side_effect=lambda m, p, s, sd: (answer, dev.valid_answer(answer, s, {}), {})):
+            choice, cited, invalid = dev.ask_step("fake", "", ["sum"], five, 1, stats, roles="A11")
+        self.assertTrue(invalid)
+        self.assertEqual(stats["invalid_role_overflow"], 1)

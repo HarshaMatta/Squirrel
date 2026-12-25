@@ -177,6 +177,8 @@ def pilot(bench, limit, offset=0):
 
 
 def ask_step(model, prompt, options, mapping, seed, stats, *, roles=False):
+    if roles not in (False, True, "A10", "A11"):
+        raise ValueError(f"unknown roles mode: {roles!r}")
     schema = citations.citation_schema(options, mapping or {})
     if mapping is None:
         schema["properties"]["sources"]["maxItems"] = 4
@@ -191,9 +193,15 @@ def ask_step(model, prompt, options, mapping, seed, stats, *, roles=False):
     stats["input_tokens"] += rep.get("prompt_eval_count") or 0
     stats["output_tokens"] += rep.get("eval_count") or 0
     if not valid:
+        # Distinguish >4 citable-role overflow from generic malformed responses.
+        if (roles and isinstance(ans, dict) and isinstance(ans.get("sources"), dict)
+                and sum(r in citations.CITABLE_ROLES for r in ans["sources"].values()) > 4):
+            stats["invalid_role_overflow"] += 1
         return "invalid", set(), True
     ids = ans["sources"]
     if roles:
+        for role, count in citations.role_counts(ids).items():
+            stats[f"role_{role}"] += count
         ids = [k for k, role in ids.items() if role in citations.CITABLE_ROLES]
     if mapping is not None:
         ids, invalid = citations.resolve_aliases(ids, mapping)
