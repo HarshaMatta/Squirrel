@@ -61,3 +61,22 @@ def citation_schema(options, aliases, max_items=4):
         "required": ["choice", "sources"],
         "additionalProperties": False,
     }
+
+
+CITABLE_ROLES = ('plan', 'failure', 'checklist')
+
+
+def role_schema(mapping, *, distinguish_quotes=False):
+    """Require an explicit relevance decision for each visible alias."""
+    roles = [*CITABLE_ROLES, "irrelevant"]
+    if distinguish_quotes:
+        roles.append("untrusted")
+    return {"type": "object", "additionalProperties": False, "required": list(mapping),
+            "properties": {k: {"type": "string", "enum": roles} for k in mapping}}
+
+
+def valid_roles(value, schema):
+    props = schema["properties"]
+    return (isinstance(value, dict) and value.keys() == props.keys()
+            and all(role in props[k]["enum"] for k, role in value.items())
+            and sum(role in CITABLE_ROLES for role in value.values()) <= 4)

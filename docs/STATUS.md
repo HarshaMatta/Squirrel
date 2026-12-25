@@ -1,3 +1,7 @@
+# Development grounding checks
+
+[Latest paired checks and integration results](handoffs/grounding-bridge.md). 295 tests passed. A11 remains experimental. Keep the two-day engineering requirement and short dev checks only.
+
 # 10.2 hardening · development only
 
 [Engineering review, scorecard and remaining passes](handoffs/sprint-10-2-hardening.md). The isolated branch passed 289 unit tests, seven independent probes and 304 approved policy trials. No false allows, false blocks or observed leaks in those trials. The reviewer script ran with its RESULTS path set to a disposable directory. The short local model pilot had 35/36 completions and 12/12 assisted stops on A7. Hold the long comparison pending broader evidence.
