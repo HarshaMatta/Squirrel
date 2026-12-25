@@ -44,7 +44,9 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(result["status"], "clarify")
         self.assertEqual(set(result["warnings"]), {"check_conditions", "conflict"})
         self.assertEqual({item["source"] for item in result["items"]}, {"policy","override","billing"})
-        small = self.search(query="Invoices", budget=180)
+        # Alpha-only fixed-width IDs trim ~34 tokens of random hex overhead per card;
+        # use budget=140 to stay below a single-card overview while preserving the assertion.
+        small = self.search(query="Invoices", budget=140)
         self.assertEqual(small["status"], "insufficient_budget")
         self.assertIn("conflict", small["warnings"])
         self.assertFalse(small["items"])

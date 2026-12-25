@@ -51,6 +51,15 @@ def unit(row, dimension):
     return tuple(v/norm for v in row)
 
 
+def _tie_key(items):
+    def key(k):
+        item = items[k]
+        c = item.card
+        body = item.evidence["content"] if c.get("detail") == "expand_for_full_excerpt" and item.evidence else c["text"]
+        return (c.get("source", ""), c.get("locator", ""), c.get("status", ""), digest(body.encode()))
+    return key
+
+
 def candidates(items):
     # An identical source excerpt must not bypass the attributed claim's links.
     def signature(node):
@@ -64,15 +73,22 @@ def candidates(items):
             not (n.card["status"] == "source" and signature(n) in claims)}
 
 
-def merge(lexical, semantic):
+def merge(lexical, semantic, *, limit=8, dense_first_on_empty_lexical=False):
+    # When lexical has no hits and dense_first_on_empty_lexical is enabled, take top dense hits directly.
+    if dense_first_on_empty_lexical and not lexical:
+        result = {}
+        for key in semantic:
+            if key not in result and len(result) < limit:
+                result[key] = 1 / (1 + len(result))
+        return result
     # Fill duplicate vacancies from the same list while both lists have hits.
     result = {}
     streams = (iter(lexical), iter(semantic))
-    while len(result) < 8:
+    while len(result) < limit:
         size = len(result)
         for stream in streams:
             key = next((k for k in stream if k not in result), None)
-            if key is not None and len(result) < 8:
+            if key is not None and len(result) < limit:
                 result[key] = 1 / (1 + len(result))
         if len(result) == size:
             break
@@ -117,20 +133,22 @@ class Index:
         vectors.update(zip(missing, rows[1:], strict=True))
         pending = {(*keys[k][:2], dim, *keys[k][3:]): vectors[k] for k in missing}
         scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
-        return ordered({k: score for k, score in scores.items() if score > 0}), pending
+        return ordered({k: score for k, score in scores.items() if score > 0}, _tie_key(items)), pending
 
-    def search(self, actor, query, items):
+    def search(self, actor, query, items, *, strategy="rerank"):
         try:
             pool = candidates(items)
         except (KeyError, TypeError, AttributeError) as exc:
             # Corrupt source metadata cannot safely be used for keyword retrieval.
             raise ValueError("invalid evidence snapshot") from exc
-        lexical = ordered(rank(query, pool, "bm25"))
+        tie = _tie_key(pool)
+        lexical = ordered(rank(query, pool, "bm25"), tie)
+        dense_on_empty = strategy == "union"
         try:
             semantic, pending = self._dense(actor, query, pool)
         except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
-            return merge(lexical, []), {}, "keyword_fallback"
-        return merge(lexical, semantic), pending, "hybrid"
+            return merge(lexical, [], dense_first_on_empty_lexical=False), {}, "keyword_fallback"
+        return merge(lexical, semantic, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
 
     def invalidate(self):
         # The index is small and disposable. Drop every partition on scope changes.

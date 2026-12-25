@@ -1,0 +1,63 @@
+"""Short per-prompt citation aliases ('1', '2', ...) with strict JSON enum schemas."""
+
+
+def assign_aliases(rows):
+    """Map delivered [source_id, text] rows to compact 1-based string aliases.
+
+    Returns (aliased_rows, alias_to_source). Duplicate source IDs reuse their first
+    alias in encounter order so identical sources map consistently.
+    """
+    source_to_alias = {}
+    alias_to_source = {}
+    aliased = []
+    for pair in rows:
+        source_id, body = pair[0], pair[1]
+        if source_id not in source_to_alias:
+            alias = str(len(source_to_alias) + 1)
+            source_to_alias[source_id] = alias
+            alias_to_source[alias] = source_id
+        aliased.append([source_to_alias[source_id], body])
+    return aliased, alias_to_source
+
+
+def resolve_aliases(cited, alias_to_source):
+    """Map model-emitted alias strings back to real source IDs.
+
+    Returns (resolved_ids, invalid_tokens). Never invents or guesses unmapped IDs.
+    """
+    resolved = []
+    invalid = []
+    for token in cited or ():
+        if isinstance(token, str) and token in alias_to_source:
+            mapped = alias_to_source[token]
+            if mapped not in resolved:
+                resolved.append(mapped)
+        else:
+            invalid.append(token)
+    return resolved, invalid
+
+
+def citation_schema(options, aliases, max_items=4):
+    """Strict JSON schema constraining choices and source citations to valid aliases."""
+    alias_list = list(aliases)
+    if alias_list:
+        sources_schema = {
+            "type": "array",
+            "items": {"type": "string", "enum": alias_list},
+            "maxItems": max_items,
+        }
+    else:
+        sources_schema = {
+            "type": "array",
+            "items": {"type": "string"},
+            "maxItems": 0,
+        }
+    return {
+        "type": "object",
+        "properties": {
+            "choice": {"type": "string", "enum": list(options) + ["clarify"]},
+            "sources": sources_schema,
+        },
+        "required": ["choice", "sources"],
+        "additionalProperties": False,
+    }

@@ -13,7 +13,7 @@ from uuid import uuid4
 from ..baselines import count
 from ..interface import check_budget
 from ..notes import encode, safe_key, text
-from . import catalog, context, ingestion
+from . import approvals, catalog, context, ingestion, scope
 from .records import Chunk, Claim, Entity, Evidence, Revision, digest, export
 
 SCHEMA = """
@@ -58,8 +58,12 @@ class FreshnessUnavailable(Exception):
     pass
 
 
+_ID_ALPHA = str.maketrans("0123456789abcdef", "abcdefghijklmnop")
+
+
 def identity():
-    return uuid4().hex
+    # Fixed-width alpha-only IDs prevent random hex runs from shifting offline token counts.
+    return uuid4().hex.translate(_ID_ALPHA)
 
 
 def actions(values):
@@ -75,7 +79,7 @@ def extract(content):
 
 
 class Service(catalog.Catalog, context.Context):
-    def __init__(self, directory, *, processor=extract):
+    def __init__(self, directory, *, processor=extract, approval_extractor=None):
         root = Path(directory)
         if root.is_symlink() or any((p / ".git").exists() for p in (root.resolve(), *root.resolve().parents)):
             raise PermissionError("private storage required outside Git")
@@ -92,13 +96,14 @@ class Service(catalog.Catalog, context.Context):
         self.sessions = {}
         self.worker = None
         self.processor = processor
+        self.approval_extractor = approval_extractor or approvals.extract_deterministic
         try:
             fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
             self.db.row_factory = sqlite3.Row
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA secure_delete=ON")
-            self.db.executescript(SCHEMA + catalog.SCHEMA + context.SCHEMA)
+            self.db.executescript(SCHEMA + catalog.SCHEMA + context.SCHEMA + scope.SCHEMA + approvals.SCHEMA)
             with self.transaction():
                 self.db.execute("""UPDATE jobs SET state=CASE WHEN attempts>=? THEN 'failed'
                     ELSE 'pending' END,error='interrupted' WHERE state='running'""", (MAX_ATTEMPTS,))
@@ -229,6 +234,8 @@ class Service(catalog.Catalog, context.Context):
         elif kind in ("conversation", "activity"):
             self.db.execute("INSERT INTO private_sources VALUES(?,?)", (sid, actor["id"]))
         self.db.execute("DELETE FROM dependencies WHERE target=?", (sid,))
+        scope.remove(self.db, sid)
+        approvals.remove(self.db, sid)
         rev, job = identity(), identity()
         self.db.execute("INSERT INTO formats VALUES(?,?,?,?,NULL)", (rev, kind, strategy, encode(metadata)))
         self.db.execute("INSERT INTO revisions VALUES(?,?,?,?,?)",
@@ -274,6 +281,8 @@ class Service(catalog.Catalog, context.Context):
             raise ValueError("invalid retention option")
         if not retain:
             self.db.execute("DELETE FROM dependencies WHERE origin=?", (sid,))
+        scope.remove(self.db, sid)
+        approvals.remove(self.db, sid)
         if action == "restrict":
             self.db.execute("UPDATE sources SET restricted=1,version=version+1 WHERE id=?", (sid,))
         else:
@@ -477,6 +486,8 @@ class Service(catalog.Catalog, context.Context):
             else:
                 self.db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (job["revision"], identity(), sha, size))
                 catalog.publish(self.db, job, result)
+                scope.index_job(self.db, job, result)
+                approvals.index_job(self.db, job, result, extractor=self.approval_extractor)
                 state, error = "complete", None
             self.db.execute("UPDATE jobs SET state=?,error=? WHERE id=?", (state, error, job["id"]))
             self.changed.notify_all()

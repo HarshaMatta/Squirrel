@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from ..baselines import count, terms
 from ..interface import check_budget
 from ..notes import encode, safe_key, text
+from . import approvals, scope
 from .ranking import ordered, rank
 from .records import digest
 
@@ -160,14 +161,47 @@ def closure(key, items):
     return assess_claim(key, items)["group"]
 
 
-def assemble(items, scores, conditions, allocation, budget, limit, session, *, fallback=False):
+_EPHEMERAL_KEYS = ("id", "revision", "latest", "chunk")
+_EPHEMERAL_LISTS = ("requires", "conflicts")
+_PLACEHOLDER_ID = "a" * 32
+
+
+def content_key(item):
+    """Stable tie-break key independent of random internal revision/claim IDs."""
+    card = item.card
+    body = item.evidence["content"] if card.get("detail") == "expand_for_full_excerpt" and item.evidence else card["text"]
+    return (card.get("source", ""), card.get("locator", ""), card.get("status", ""), digest(body.encode()))
+
+
+def _compact_card(card):
+    out = dict(card)
+    out.pop("agent", None)
+    out.pop("user", None)
+    if out.get("processing") == "complete" and out.get("freshness") == "current":
+        out.pop("processing", None)
+    return out
+
+
+def _stable_card_cost(item, compact=False):
+    card = _compact_card(item.card) if compact else dict(item.card)
+    for field in _EPHEMERAL_KEYS:
+        if field in card:
+            card[field] = _PLACEHOLDER_ID
+    for field in _EPHEMERAL_LISTS:
+        if field in card:
+            card[field] = [_PLACEHOLDER_ID for _ in card[field]]
+    return count(encode(card))
+
+
+def assemble(items, scores, conditions, allocation, budget, limit, session, *, fallback=False, compact=False):
     """Reserve caveats before evidence. Never emit a partial mandatory group."""
     if allocation not in ALLOCATIONS:
         raise ValueError("unknown allocation")
     warnings = {"keyword_fallback"} if fallback else set()
 
+    tie = lambda k: content_key(items[k]) if k in items else (str(k), "", "", "")
     groups = []
-    for key in ordered(scores):
+    for key in ordered(scores, tie_key=tie):
         info = assess_claim(key, items, conditions)
         warnings.update(info["warnings"])
         if not info["valid"]:
@@ -176,9 +210,9 @@ def assemble(items, scores, conditions, allocation, budget, limit, session, *, f
     if allocation in ("adaptive", "greedy"):
         def utility(pair):
             key, group = pair
-            units = sum(count(encode(items[k].card)) for k in group)
+            units = sum(_stable_card_cost(items[k], compact=compact) for k in group)
             return scores[key] / units ** (0.5 if allocation == "adaptive" else 1)
-        groups.sort(key=utility, reverse=True)
+        groups.sort(key=lambda pair: (-utility(pair), content_key(items[pair[0]])))
 
     refs = {}
     cards = []
@@ -193,7 +227,7 @@ def assemble(items, scores, conditions, allocation, budget, limit, session, *, f
         batch = []
         for k in pending:
             item = items[k]
-            card = dict(item.card)
+            card = _compact_card(item.card) if compact else dict(item.card)
             if item.requires:
                 card["requires"] = list(item.requires)
             if item.conflicts:
@@ -377,8 +411,31 @@ class Context:
         return digest(encode([[key, item.card, item.requires, item.conflicts, item.evidence]
                               for key, item in items.items()]).encode())
 
+    def _filter_non_live(self, sources, items):
+        """Exclude save-time tagged non_live records before ranking/packing. Keep unknown."""
+        by_locator, all_non_live = scope.load_scopes(self.db, sources)
+        if not by_locator:
+            return items
+        allowed = {}
+        for key, item in items.items():
+            card = item.card
+            src = card.get("source")
+            rev = card.get("revision")
+            locator = card.get("locator")
+            if locator is None and item.evidence:
+                locator = item.evidence.get("locator")
+            if locator is not None:
+                tag = by_locator.get((src, rev, locator))
+            else:
+                tag = "non_live" if (src, rev) in all_non_live else by_locator.get((src, rev, "whole"))
+            if tag == "non_live":
+                continue
+            allowed[key] = item
+        return allowed
+
     def _search(self, key, query, budget=400, strategy="lexical", allocation="adaptive",
-                conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000):
+                conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000,
+                compact=False):
         from .service import FreshnessUnavailable
         check_budget(budget)
         limit = budget if overview_budget is None else overview_budget
@@ -389,6 +446,8 @@ class Context:
             raise ValueError("invalid timeout")
         if conditions is not None and type(conditions) is not list:
             raise ValueError("invalid conditions")
+        if type(compact) is not bool:
+            raise ValueError("invalid compact option")
         tags = {text(t) for t in conditions or []}
         text(query)
         strong = mode == "strong"
@@ -408,7 +467,9 @@ class Context:
                 waited = True
                 self.changed.wait(remaining)
             items = self._items(actor, sources, strong)
-            use_hybrid = strategy == "rerank" and os.environ.get("SQUIRREL_HYBRID") == "1"
+            if "live" in tags:
+                items = self._filter_non_live(sources, items)
+            use_hybrid = strategy in ("rerank", "union") and os.environ.get("SQUIRREL_HYBRID") == "1"
             if use_hybrid:
                 from .hybrid import Index
                 if not hasattr(self, "hybrid"):
@@ -416,11 +477,14 @@ class Context:
                 snapshot = self._fingerprint(items)
                 self.changed.release()
                 try:
-                    scores, pending, route = self.hybrid.search(key, query, items)
+                    scores, pending, route = self.hybrid.search(key, query, items, strategy=strategy)
                 finally:
                     self.changed.acquire()
                 actor = self._auth(key, "read")
-                current = self._items(actor, self._visible(actor), strong)
+                current_sources = self._visible(actor)
+                current = self._items(actor, current_sources, strong)
+                if "live" in {text(t) for t in conditions or []}:
+                    current = self._filter_non_live(current_sources, current)
                 if self._fingerprint(current) != snapshot:
                     raise FreshnessUnavailable()
                 self.hybrid.publish(pending, route)
@@ -428,7 +492,8 @@ class Context:
                 scores = rank(query, items, strategy)
             session = secrets.token_hex(16).translate(str.maketrans("0123456789","ghijklmnop"))
             result, refs = assemble(items, scores, tags, allocation, budget, limit, session,
-                                    fallback=use_hybrid and route == "keyword_fallback")
+                                    fallback=use_hybrid and route == "keyword_fallback",
+                                    compact=compact)
             if refs:
                 now = time.monotonic()
                 while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):

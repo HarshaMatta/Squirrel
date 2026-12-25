@@ -206,5 +206,8 @@ def plan(content, kind, strategy=None, metadata=None, previous=None):
     return result
 
 
+_ID_ALPHA = str.maketrans("0123456789abcdef", "abcdefghijklmnop")
+
+
 def chunk_id(revision, strategy, part):
-    return digest(encode([revision, strategy, part.start, part.end, part.locator]).encode())
+    return digest(encode([revision, strategy, part.start, part.end, part.locator]).encode()).translate(_ID_ALPHA)

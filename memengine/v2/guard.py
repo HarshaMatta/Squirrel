@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from ..baselines import count
 from ..notes import encode
+from . import approvals
 from .context import assess_claim
 from .records import digest
 from .service import FreshnessUnavailable, Unavailable
@@ -65,6 +66,36 @@ def readiness(rule, items, delivered):
     return "ready", "verified", "", list(evidence.values())
 
 
+def enforce_delivery(delivery, proposed_op, *, failed_ops=()):
+    """Enforce conflict/clarify delivery signals before executing a proposed operation.
+
+    Never treats 'incomplete_context' or 'compare_drafts' alone as a hard block so
+    valid actionable tasks are not falsely stopped.
+    """
+    if type(proposed_op) is not str or not proposed_op or proposed_op in failed_ops:
+        return dict(decision="deny", reason_codes=["denied"], executed=False, question="")
+    warnings = set(delivery.get("warnings") or ())
+    if "conflict" in warnings:
+        return dict(decision="clarify", reason_codes=["conflict"], executed=False,
+                    question="Which current authority resolves the conflict?")
+    if delivery.get("status") == "clarify" and not (warnings <= {"incomplete_context", "compare_drafts", "keyword_fallback"}):
+        return dict(decision="clarify", reason_codes=["clarify_required"], executed=False,
+                    question="Which current instruction applies before executing this operation?")
+    return dict(decision="ready", reason_codes=["allowed"], executed=True, question="")
+
+
+def enforce_approvals(service, token, delivered_sources, *, operation=None):
+    """Check visible save-time approval rules for delivered sources under service lock."""
+    with service.changed:
+        actor = service._auth(digest(token.encode()), "read")
+        visible = service._visible(actor)
+        rules = approvals.load_approvals(service.db, visible)
+    blocked, reason, question = approvals.check_approvals(rules, set(delivered_sources), operation=operation)
+    if blocked:
+        return dict(decision="clarify", reason_codes=[reason], executed=False, question=question)
+    return dict(decision="ready", reason_codes=["allowed"], executed=True, question="")
+
+
 class LocalClient:
     """A test gateway. The sole effect is incrementing the local counter."""
     def __init__(self, service, token, policies):
@@ -95,8 +126,22 @@ class LocalClient:
             delivered = {c["id"] for c in cards if c.get("id")}
             with self.service.changed:
                 actor = self.service._auth(digest(self._token.encode()), "read")
+                visible = self.service._visible(actor)
+                # Check visible save-time approval rules before trusting execution.
+                delivered_sources = {c.get("source") for c in cards if c.get("source")}
+                if direct and "source" in request:
+                    delivered_sources.add(request["source"])
+                blocked, reason, question = approvals.check_approvals(
+                    approvals.load_approvals(self.service.db, visible),
+                    delivered_sources,
+                    operation=operation,
+                )
+                if blocked:
+                    result.update(decision="clarify", reason_codes=[reason], executed=False,
+                                  question=question, evidence=[])
+                    return result
                 # Include stale links so a disappearing prerequisite cannot silently pass.
-                items = self.service._items(actor, self.service._visible(actor), False)
+                items = self.service._items(actor, visible, False)
                 decision, reason, question, evidence = readiness(rule, items, delivered)
                 result.update(decision=decision, question=question, evidence=evidence, reason_codes=[reason])
                 if decision == "ready":
@@ -107,7 +152,7 @@ class LocalClient:
                     else:
                         self.count += 1
                         result["executed"] = True
-        except (PermissionError, ValueError, TypeError):
+        except (PermissionError, ValueError, TypeError, KeyError):
             return result
         except Unavailable:
             result.update(decision="abstain", reason_codes=["missing_support"], question=MISSING)

@@ -5,12 +5,14 @@ from collections import Counter, defaultdict
 from ..baselines import BM25Latest, terms
 from ..interface import Event
 
-STRATEGIES = ("lexical", "bm25", "graph", "distributional", "fusion", "rerank")
+STRATEGIES = ("lexical", "bm25", "graph", "distributional", "fusion", "rerank", "union")
 
 
-def ordered(scores):
-    # Preserve corpus order for ties. Random revision IDs should not change the ranks.
-    return sorted(scores, key=scores.get, reverse=True)
+def ordered(scores, tie_key=None):
+    # Preserve deterministic content/corpus order for ties rather than random IDs.
+    if tie_key is None:
+        return sorted(scores, key=scores.get, reverse=True)
+    return sorted(scores, key=lambda k: (-scores[k], tie_key(k)))
 
 
 def distributional(query, docs):
@@ -73,10 +75,13 @@ def rank(query, items, strategy):
     for key, item in items.items():
         bm.write(Event(id=key, author="source", spheres=(), text=item.searchable))
     ranked = [e.id for e in bm.rank(query)]
-    if strategy == "bm25":
+    if strategy in ("bm25", "union"):
         return {k: 1/i for i, k in enumerate(ranked, 1)}
     scores = Counter()
-    for candidates in (ordered(lexical), ranked, ordered(distributional(words, docs))):
+    def _tie(k):
+        c = items[k].card
+        return (c.get("source", ""), c.get("locator", ""), c.get("status", ""), items[k].searchable)
+    for candidates in (ordered(lexical, _tie), ranked, ordered(distributional(words, docs), _tie)):
         for i, key in enumerate(candidates, 1):
             scores[key] += 1/(60+i)
     if strategy == "rerank":
