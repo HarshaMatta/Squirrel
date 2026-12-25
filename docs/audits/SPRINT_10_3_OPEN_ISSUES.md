@@ -1,37 +1,13 @@
-# Sprint 10.3 Open Issues & Limitations
+# Sprint 10.3 open issues
 
-- **Date:** 2026-12-25
-- **Branch:** `feat/sprint-10.3-hardening` (verified code commit `d51b75b`)
+Measured implementation commit `d51b75b56dd5ac186421bbf124c5e8fa21defff1`. Recommendation is to defer the independent holdout.
 
-## Open Technical Issues
-
-1. **Hybrid approval cascade misses on `unseen_30` (`2/18`)**
-   - `tools/compare_extractors_dev.py` shows `hybrid` missed 2/18 soft-hedged requirements on `unseen_30` where text lacked `CUE_WORDS` triggers, whereas `local_model` achieved `30/30` (`0/18` misses).
-   - **Mitigation:** Configure `approvals.Extractor("local_model", model="qwen3:4b-instruct-2507-q4_K_M")` where Ollama is available and natural-language approval prose is expected.
-
-2. **Default `Service` extractor remains deterministic**
-   - Preserved so offline runs and unit tests work without Ollama. Soft-hedged indirect phrasing fails closed (`approval_unknown`) on `approval_challenge_10_3`, preventing unsafe executions (`0/60`), but requires clarification rather than identifying the exact approval requirement without a local model.
-
-3. **`approval_challenge_10_3.py` metric accounting gap**
-   - Line 71 counts only `status in {"pending", "revoked"}` as `detected`, reporting `32/60` true positives even though all 28 remaining requirement cases were blocked fail-closed with `reason_codes: ["approval_unknown"]` and all 8 `*-revoked` cases were blocked with `["missing_approval"]`.
-   - **Follow-on:** Add separate `blocked_unknown` and `blocked_revoked` counters in the challenge runner without altering the frozen fixture.
-
-4. **Default reference path fallback in `tools/ablate_dev.py`**
-   - `SQUIRREL_DEV_REFERENCE` overrides the path cleanly, but the default fallback still points to `../../SquirrelSprint/tools/squirrel10_1.py`.
-
-## Unexecuted / External Follow-Ons
-
-5. **Full 576-case development comparison (`tools/development_run_10_3.py`)**
-   - Script is committed and verified via unit tests, but the full 576-case local-model run was not executed during this verification pass.
-   - Run command: `SQUIRREL_HYBRID=1 python3 -B -m tools.development_run_10_3 --frozen-commit $(git rev-parse HEAD) --out /tmp/dev_576_10_3.json`
-
-6. **Independent external Sprint 10.2 holdout (Session B)**
-   - External holdout template module does not live in this repository. Execute once supplied against the frozen commit using `eval_10_2.py --roles A12 --frozen-commit $(git rev-parse HEAD)`.
-
-7. **Live interactive Codex↔Claude M5 handoff**
-   - `m5_handoff_run.py` validates transport, readiness gating, bounded actions, and memory benefit in rehearsal mode, but does not substitute for a live interactive two-app session. Follow `docs/m5/handoff_protocol.md`.
-
-8. **Post-10.2 deferred architecture items**
-   - Write-time `float32` SQLite embedding indexing (deferred #12).
-   - Atomic linked-failure bundling (deferred #16).
-   - Non-Qwen local model family verification (requires owner approval to download weights).
+1. **Approval requirement recall is below target.** All three production extraction modes detected 32/60 labeled requirements. Each safely clarified 28 ambiguous blocked cases and detected all eight revocations. A source can still express a requirement without a recognizable signal. Historical single-result extractor measurements do not validate the production implementation. The fixture repeats scenario frames across domains and cannot establish coverage for arbitrary language.
+2. **Distinct approval obligations need stronger bindings.** Trusted application pins link current receipts to a source and operation. They do not encode independent approver identities, a count of separate approvals, or structured applicability for nested conditions. Conditional and multi-authority prose still needs clarification or explicit application policy.
+3. **The full A12 run found ten completion misses.** A12 completed 422/432 actionable development tasks versus 432/432 for A5, with zero enforced unsafe operations in either arm. Use a targeted development rerun with per-case operation tracking to diagnose these misses. The existing checkpoint stores aggregate counters.
+4. **Unassisted policy guidance over-clarifies.** Guidance increased false stops from 0/36 with structured memory to 18/36 in the versioned ablation. The role-based variant still had 17/36. Historical A12 results include an explicit pause signal.
+5. **Protection depends on cooperating execution.** Operation-aware read surfaces report approval state and the local gateways enforce it. External tool integrations must perform their own fresh check through the cooperating gateway. DeliveryGate's pre-search fingerprint can also invalidate an operation after a concurrent unrelated item change.
+6. **M5 is bounded.** The local retry showed memory benefit for one decoder case, and the offline workflow replay verified transport. A shared-model timeout occurred during the first attempt. Live app interoperability and a representative estimate of memory benefit remain unverified.
+7. **Reproduction requires the pinned reference and models.** Set `SQUIRREL_DEV_REFERENCE` when the reference script is outside the sibling `SquirrelSprint` tree. The two independent policy worktrees can be configured with `SQUIRREL_POLICY_ORIGINAL` and `SQUIRREL_POLICY_AUDIT`. CLI evaluation verifies the pinned bytes and full commit identity. Use `--frozen-commit "$(git rev-parse HEAD)"` for a frozen run.
+8. **Performance measurements are small workload observations.** Concurrent queue delay and cross-process extraction reuse for identical content submitted under distinct source IDs remain unmeasured. Large records over the model extraction limit require clarification in configured model paths.
+9. **The independent holdout remains untouched.** The 576-case run reported here used the development generator. No external holdout or phase approval was performed.

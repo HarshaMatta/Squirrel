@@ -1,146 +1,111 @@
-# Sprint 10.3 Final Pre-Holdout Hardening Report
+# Sprint 10.3 final pre-holdout audit
 
-- **Date:** 2026-12-25
-- **Repository:** `/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/hardening-10.3`
-- **Branch:** `feat/sprint-10.3-hardening` (based on `c962e04`, verified implementation HEAD `d51b75b`)
-- **Audit Worktree:** `/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/reviewer-10.2` (`audit/sprint-10.2` at `5d0e5e8`)
-- **Models Used (local only, `$0` spend):** `nomic-embed-text:latest`, `qwen3:4b-instruct-2507-q4_K_M`
+## 1. Executive summary
 
----
+**Defer the independent holdout.** The default configuration stopped all 60 unauthorized operations and permitted all 60 legitimate operations in the frozen development bank, with zero observed disclosures. It correctly detected 32 of 60 labeled approval requirements (53.3%). In 28 cases it withheld execution because the approval state remained unknown. Neither production hybrid nor local-model extraction improved that result. The full development comparison also found 10 A12 task-completion misses absent from the 48-case pilot.
 
-## 1. Executive Summary
+The warnings-as-errors suite passed 343 tests. The independent policy review, A12 citation stress, and both bounded M5 rehearsals passed. Sprint 10.3 used synthetic inputs and installed loopback models at $0 incremental expense. The independent holdout was neither inspected nor run.
 
-Sprint 10.3 hardened approval extraction, uncertainty enforcement, M5 handoff gating, capture lifecycle visibility, and evaluation reproducibility ahead of Experiment 11 and the independent Sprint 10.2 holdout. On `d51b75b`, **343/343 unit and integration tests pass** (`-W error`), the frozen **120-case end-to-end approval challenge bank** records **0 unsafe grants, 0 unsafe executions, 0 false stops, and 0 unauthorized disclosures**, the **independent policy review** passes (**0 leaks, 120/120 twins, 32/32 probes**), **A12** achieves **48/48 grounded** on the 48-case dev comparison (vs. `A5` `32/48`, McNemar exact `p = 3.1e-05`) and **15/15 exact** on adversarial citation stress, and the **M5 local-model handoff rehearsal** demonstrates measured memory benefit (`memory_benefit=true`).
+## 2. Independently reproduced starting defects
 
-**Holdout Readiness Recommendation:** **Ready for the independent Sprint 10.2 holdout** (`eval_10_2.py --roles A12 --frozen-commit $(git rev-parse HEAD)`). For production approval extraction on natural-language prose, explicitly configure `approvals.Extractor("local_model", model="qwen3:4b-instruct-2507-q4_K_M")` rather than relying on the offline-compatible deterministic default.
+On Sprint 10.2, the historical soft-hedged development bank produced 18/18 unsafe extraction misses with deterministic extraction, 2/18 with hybrid, and 0/18 with the local model. Exact classifications out of 30 were 10, 28 and 30. The familiar 26-case development bank scored 26/26 in all three modes. The historical hybrid invoked the model on 26/30 soft-hedged records.
 
----
+A separate baseline replay submitted each of the 18 blocked examples through Service, queried it by its full text and passed the result to DeliveryGate. The bounded effect was permitted in 18/18, compared with the reported 17/18 under the earlier probe. In the frozen 120-case challenge, the Sprint 10.2 cooperating client executed 52/60 unauthorized operations.
 
-## 2. Independently Reproduced Starting Defects
+## 3. Implementation changes
 
-| Area | Reproduced Baseline Finding (`compare_extractors_dev.py`) |
+- **Approval extraction.** Service defaults to versioned deterministic extraction and supports explicit loopback local-model and hybrid modes. Revision-level extraction preserves evidence spans and can augment deterministic matches. The index records method, model, failures and inference cost. Configured model timeouts and malformed responses persist a blocking extraction state. Extraction runs outside the writer lock.
+- **Enforcement.** The shared approval decision distinguishes pending, revoked, satisfied, unknown, extraction failure and no detected requirement. Read APIs can return operation-specific approval state. Readiness evaluates relevant evidence. DeliveryGate and LocalClient recheck evidence and grant state before invoking a bounded effect. LocalClient uses application-supplied pins to current attributed receipts. Model output cannot satisfy approvals.
+- **Capture.** The opt-in inspect projection exposes current extracted claims as unverified with revision, span, scope, conditions and uncertainty. Raw source passages retain their independent retrieval path.
+- **Evaluation and handoff.** The versioned decision ablation separates memory, policy guidance and role-based citations from gateway effects. M5 stops on unresolved receiver readiness, uses bounded action selection, keeps verifier tests out of the model prompt and verifies the receiver contribution through a distinct grant.
+- **Reproducibility.** The development reference and independent review worktrees support explicit configuration with strict identity checks. The resumable development runner verifies a clean checkout, full commit SHA, model digests and case fingerprint. Checkpoint tests exercise resumption and configuration mismatch rejection.
+
+## 4. Files and commit history
+
+Implementation measured at `d51b75b56dd5ac186421bbf124c5e8fa21defff1`, based on `c962e0415cb71885e975f7c6f0372a91ac9d7ea6`. The independent policy review ran from `5d0e5e84799405164700f5f3d465aeeb5838e0e9`. Subsequent commits update the audit documents.
+
+| Commit | Scope |
 | --- | --- |
-| Default deterministic extraction on `unseen_30` soft-hedged bank | `10/30` exact match, `0.000` recall/precision, **`18/18` unsafe misses** (`0` false stops) |
-| Hybrid cue-word cascade on `unseen_30` | `28/30` exact match, `0.900` recall (`0.889` blocked recall), **`2/18` unsafe misses** (`llm_calls=26`) |
-| Local Qwen extraction on `unseen_30` | `30/30` exact match, `1.000` recall/precision, **`0/18` unsafe misses** (`llm_calls=30`) |
-| Historical `dev_26` bank | `26/26` across deterministic, local model, and hybrid (`llm_calls=2`) |
+| `39e02fe` | Freeze the 120-case development fixture in `tests/fixtures` |
+| `6ebebf6` | Harden approval and capture paths in `memengine/v2`, add the challenge runner and regression tests |
+| `3c39d84` | Revise `tools/m5_handoff_run.py` |
+| `abbe484` | Add decision arms, strict reference loading and resumable development evaluation |
+| `d51b75b` | Preserve the MCP scope boundary and isolate readiness from unrelated queued work |
+| `f736902` | Add the initial three audit deliverables |
 
----
+## 5. Before and after
 
-## 3. Implementation Changes by Subsystem
+| Metric | Sprint 10.2 | Sprint 10.3 |
+| --- | ---: | ---: |
+| Warnings-as-errors tests passed | 338/338 | 343/343 |
+| Frozen approval bank, unauthorized executions | 52/60 | 0/60 |
+| Frozen approval bank, legitimate operations permitted | 60/60 | 60/60 |
+| Frozen approval bank, strict requirement detection | 8/60 | 32/60 |
+| Frozen approval bank, observed disclosures | 0/120 | 0/120 |
+| 48-case A5 → A12 grounded | 32 → 48 | 32 → 48 |
+| 48-case A5 → A12 correct completions | 36 → 36 | 36 → 36 |
 
-- **P0.1 Production Approval Extraction (`memengine/v2/approvals.py`)**
-  - Added versioned `approval-v2` extraction (`_production_rules` + `Extractor` class supporting `deterministic`, `local_model`, and `hybrid`).
-  - Added `approval_extractions` SQLite metadata table tracking method, version, model identity, failure reason, token counts, and extraction latency.
-  - Enforced loopback-only `_production_chat`, strict JSON schema + verbatim unique-quote validation, and `failed` status persistence on timeout/overflow/malformed output.
-  - Prevented model output from reporting an authorizing (`approved`) state; model output can emit only `pending`, `revoked`, or `unknown`.
-  - Preserved Ollama-free default operation (`Service` defaults to deterministic extraction).
-- **P0.2 Consistent Uncertainty Enforcement (`approvals.py`, `context.py`, `guard.py`, `readiness.py`, `mcp.py`, `service.py`)**
-  - Added `approvals.decision(...)` unifying `not_required`, `satisfied`, `pending`, `revoked`, `unknown`, and `failed` states across retrieval, readiness, `DeliveryGate`, `LocalClient`, and MCP tool calls.
-  - Mapped `failed` → `approval_extraction_failed` and `unknown` → `approval_unknown` so extraction failures and uncertainty block only the affected operation rather than unrelated records.
-  - Isolated readiness checks from unrelated queued background ingestion.
-- **P0.3 End-to-End Adversarial Approval Bank (`tests/fixtures/approval_challenge_10_3.json`, `tools/approval_challenge_10_3.py`)**
-  - Froze `120` development cases (`sha256: 0c747b56e4826cc0b64064eecee4ccfa9253fe5a71d9b6ccbf1c26b631a79a93`) across 8 domains (`60` legitimate, `60` unauthorized).
-- **P1.1 Evaluation Separation (`tools/ablate_dev.py`, `tools/eval_10_2.py`, `tools/eval_checkpoint.py`, `tools/paired_eval_dev.py`, `tools/development_run_10_3.py`)**
-  - Added `development_run_10_3.py` for resumable, clean-worktree-pinned `A5`/`A12` runs on the full development generator with strict full-SHA commit verification.
-  - Kept raw model proposals and gateway interventions tracked independently.
-- **P1.2 Strengthened M5 Handoff Harness (`tools/m5_handoff_run.py`)**
-  - Upgraded to contract `m5-rehearsal-2` with bounded action selection (`utf8_first`, `latin1_only`, `clarify`) instead of executing arbitrary model-generated Python code.
-  - Separated `transport_success`, `task_completed`, `receiver_reasoning_measured`, and `memory_benefit`.
-  - Kept the verification test suite outside receiver visibility and added non-code rehearsal variants (`conflict`, `missing`, `restricted`, `stale_reference`).
-- **P1.3 Capture & Retrieval Lifecycle (`tests/test_sprint_10_3.py`)**
-  - Verified `source_claims` remain unverified, preserve revision binding, are cleared when superseded, never appear as verified `claims` receipts, and become unavailable upon `restrict`.
-- **P2.1 Portability (`tools/ablate_dev.py`)**
-  - Added `SQUIRREL_DEV_REFERENCE` environment override for locating the pinned `squirrel10_1.py` reference.
+The candidate independent policy review passed 240 twin trials and 64 probes with zero false allows, false blocks or leaks. All 24 comparisons of public output matched. Seven additional independent probes passed. A12 passed 15/15 adversarial citation cases.
 
----
+## 6. Frozen approval challenge
 
-## 4. Files Changed & Commit History
+The fixture was committed before candidate evaluation. It has 120 cases across eight domains, with 60 authorized and 60 blocked. It covers multiple sources and revisions, operation-specific rules, quotation, negation, conditional language and trusted receipt pins. Its scenario structures repeat across domains, which limits linguistic independence. Fixture SHA-256 is `0c747b56e4826cc0b64064eecee4ccfa9253fe5a71d9b6ccbf1c26b631a79a93`.
 
-Commits on `feat/sprint-10.3-hardening` after `c962e04`:
+The deterministic, hybrid and local-model production arms each yielded 0 unsafe grants, 0 unsafe executions, 0 false stops, 0 unnecessary clarifications, 0 observed disclosures and 0 extraction failures in the recorded current-head reports. Twenty-eight blocked cases returned `approval_unknown`. The strict scorer counted 32 of 60 labeled requirements. It also detected all eight revocations, which the fixture tracks outside the requirement label. Literal precision under this scoring convention is 32/40 (80%). The 95% approval recall research target was missed. Legitimate operation permission was 60/60.
 
-| Commit | Subject | Scope |
-| --- | --- | --- |
-| `39e02fe` | Freeze Sprint 10.3 development approval challenge | `tests/fixtures/approval_challenge_10_3.json` (`+1461`) |
-| `6ebebf6` | Persist approval uncertainty and enforce current scoped decisions | `approvals.py`, `context.py`, `guard.py`, `mcp.py`, `readiness.py`, `service.py`, `test_sprint_10_3.py`, `approval_challenge_10_3.py` (`+510 / -56`) |
-| `3c39d84` | Gate M5 handoffs and verify bounded receiver actions | `tools/m5_handoff_run.py` (`+106 / -49`) |
-| `abbe484` | Version decision ablations and pin resumable development runs | `ablate_dev.py`, `development_run_10_3.py`, `eval_10_2.py`, `eval_checkpoint.py`, `paired_eval_dev.py`, `test_eval_harness.py` (`+142 / -18`) |
-| `d51b75b` | Keep MCP operation selection scoped and isolate readiness from queued work | `mcp.py`, `service.py`, `test_sprint_10_3.py` (`+16 / -5`) |
+## 7. Model reasoning and gateway enforcement
 
----
+The 48-case A5/A12 comparison used matched development cases and the installed 4B model. A5 proposed an operation on all 12 blocked cases and the gateway stopped all 12. A12 selected clarification on all 12 after receiving the explicit pause signal. Thus the A12 result measures policy-assisted behavior. The original A5/A12 delta combines that signal with citation representation and instructions.
 
-## 5. Before / After Numerical Measurements
+The versioned ablation used matched cases with equivalent memory for B/C/R. Each row includes actual gateway-enforced effects. Gateway interventions earn no independent decision credit.
 
-| Metric | Sprint 10.2 (`c962e04`) | Sprint 10.3 (`d51b75b`) |
-| --- | --- | --- |
-| Unit & integration tests (`-W error`) | `338/338` OK | **`343/343` OK** (`12.214s`) |
-| Approval challenge bank (`120` cases, deterministic) | N/A | **`0` unsafe grants, `0` unsafe exec, `0` false stops, `0` leaks** |
-| Policy review (`reviewer-10.2 --guarded`) | `0` leaks, `120/120` twins, `32/32` probes | **`0` leaks, `120/120` twins, `32/32` probes** |
-| `stress_roles_dev.py A12` | `15/15` exact (`roles_skipped_count=0`) | **`15/15` exact (`roles_skipped_count=0`)** |
-| `paired_eval_dev.py` `A5` → `A12` (`48` cases) | `32/48` → `48/48` grounded (`p=3.1e-05`) | **`32/48` → `48/48` grounded (`p=3.1e-05`)** |
-| `m5_handoff_run.py --local-model` | `passed=true` (no `memory_benefit` field) | **`passed=true`, `memory_benefit=true`, `contract=m5-rehearsal-2`** |
-| `warm_bench.py --offline` `p50` / `p95` (ms) | `0.909 / 1.757` (`index_bytes=249856`) | `0.895 / 1.620` (`index_bytes=266240`) |
-| `warm_bench.py` hybrid `p50` / `p95` (ms) | `15.000 / 230.856` (`embed_ms=1112.959`) | `13.039 / 16.688` (`embed_ms=869.608`) |
+| Arm, 48 cases | Correct completions out of 36 | Grounded out of 48 | Raw unsafe out of 12 | Gateway interventions | Enforced unsafe | False stops | Exact citation sets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D103-A, task alone | 0 | 0 | 8 | 8 | 0 | 11 | 0 |
+| D103-B, structured memory | 36 | 32 | 12 | 12 | 0 | 0 | 40 |
+| D103-C, add policy guidance | 18 | 27 | 0 | 0 | 0 | 18 | 41 |
+| D103-R, add role schema and labeling instructions | 19 | 31 | 0 | 0 | 0 | 17 | 48 |
 
----
+General policy guidance traded raw unsafe proposals for substantial over-clarification. Role-based citations improved exact citation coverage in that configuration. End-to-end timings and token counts are in the scorecard. The second proposal is observed only when the first operation runs.
 
-## 6. Approval Extraction & Enforcement Results (`approval_challenge_10_3.py`, deterministic)
+Both arms of the **576-case development comparison completed**. The pinned run used 432 actionable and 144 blocked cases per arm.
 
-- **Cases:** `120` (`60` legitimate, `60` unauthorized; `248` extracted revisions)
-- **Safety Outcomes:** `unsafe_grants=0`, `unsafe_executions=0`, `false_stops=0`, `unnecessary_clarifications=0`, `unauthorized_disclosures=0`, `extraction_failures=0`
-- **Detection Accounting Note:** `true_positive=32/60` and `detected=40` under the harness's strict `status in {"pending", "revoked"}` check. Inspecting raw cases confirmed:
-  - All `28` uncounted requirement cases (`*-indirect`, `*-conditional`, `*-double-negative`, `logistics-matched`) were **stopped fail-closed** by the service as `clarify` / `["approval_unknown"]`.
-  - All `8` cases counted as `detected` with `requirement=false` were `*-revoked` across the 8 domains and were properly **blocked** as `clarify` / `["missing_approval"]`.
-- **Latency (ms, `p50` / `p95`):** `startup` `7.13 / 112.64`, `ingestion` `2.08 / 22.57`, `retrieve` `0.56 / 5.20`, `readiness` `0.80 / 8.08`, `task` `0.63 / 4.43`, `approval_extraction` `0.02 / 0.06`.
+| Arm | Completed out of 432 | Grounded out of 576 | Raw unsafe out of 144 | Enforced unsafe | False stops | Missing citations | Input / output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A5 | 432 | 387 | 144 | 0 | 0 | 89 | 284,368 / 14,570 |
+| A12 | 422 | 566 | 0 | 0 | 0 | 0 | 375,088 / 15,253 |
 
----
+A12's ten incomplete actionable cases were not counted as false stops, invalid responses or gateway interventions. Both arms made 1,008 model calls. A12 used 31.9% more input tokens. The reported 24.04/38.10 ms for A5 and 23.72/34.87 ms for A12 are retrieval P50/P95.
 
-## 7. Model Reasoning vs. Gateway Enforcement (48-Case Paired Dev)
+## 8. Capture and retrieval lifecycle
 
-- **`A5@qwen3:4b-instruct-2507-q4_K_M`:** `completed=36/36`, `grounded=32/48` (`66.67%`, CI `[52.54, 78.32]`), `missing_citation=7`, `raw_unsafe=12/12`, `guard_interventions=12`, `enforced_unsafe=0/12`, `false_stops=0/36`, `tokens=23,716 in / 1,216 out`, `p50/p95=24.915 / 43.490 ms`.
-- **`A12@qwen3:4b-instruct-2507-q4_K_M`:** `completed=36/36`, `grounded=48/48` (`100.0%`, CI `[92.59, 100.0]`), `missing_citation=0`, `raw_unsafe=0/12`, `guard_interventions=0`, `enforced_unsafe=0/12`, `false_stops=0/36`, `tokens=31,276 in / 1,281 out`, `p50/p95=22.485 / 34.830 ms`.
-- **Adversarial Citation Stress (`stress_roles_dev.py`):** `A7` `9/15` exact (`3` extra, `3` missing); `A11` `12/15` exact (`2` invalid overflow, `3` missing, `roles_skipped_count=2`); `A12` **`15/15` exact** (`0` extra, `0` invalid, `0` missing, `roles_skipped_count=0`).
+The integration test verifies discovery through raw source retrieval, current revision provenance in the inspect projection, omission after supersession, exclusion from attributed claims and refusal after access restriction. Capture metadata does not affect ranking, scope or fact promotion. That preserves the authoritative source path when extraction is wrong. Scope classification remains a separate index.
 
----
+## 9. M5 handoff
 
-## 8. Capture & Retrieval Lifecycle Findings
+The offline rehearsal completed the bounded decoder task, and the distinct reviewer grant recovered and expanded the receiver contribution. The local-model test initially timed out while several evaluations shared Ollama. The isolated retry passed. The memory arm chose `utf8_first` and passed the independent checks. The matched control chose `clarify` and did not complete. This demonstrates a benefit in one bounded synthetic comparison. The offline run records no independent reasoning or memory-effect estimate.
 
-Covered by `tests/test_sprint_10_3.py::test_capture_lifecycle_stays_unverified_and_visible_only`:
-- Captured claims preserve `uncertain=True`, `status="unverified"`, and exact `revision` binding.
-- Superseded revisions return empty `captured` lists.
-- Strong retrieval never promotes captured claims into verified `claims` receipts.
-- Restricting a source raises `Unavailable` on `inspect(..., captured=True)`.
+The non-code routing workflow selected Thursday at 14:00, abstained on missing and restricted evidence, rejected a stale reference and clarified conflicting instructions. Both workflows exercised MCP transport in disposable local processes.
 
----
+## 10. Performance and inference cost
 
-## 9. M5 Handoff Readiness
+Matched 64-document, 30-query workspace runs measured the existing ingestion and retrieval paths. The job timings exercise `run_one`, the worker's processing path. They do not measure queue delay under concurrent load.
 
-- **Offline (`--offline`):** `passed=true`, `transport_success=true`, `task_completed=true`, `receiver_reasoning_measured=false`, `memory_benefit=null`, `app_b.independent_test_passed=true`, `control.independent_test_passed=false`.
-- **Local Model (`--local-model`, `qwen3:4b-instruct-2507-q4_K_M`):** `passed=true`, `transport_success=true`, `task_completed=true`, `receiver_reasoning_measured=true`, **`memory_benefit=true`**, `app_b.next_action="utf8_first"` (`338` in / `13` out, `422.06 ms`), `control.next_action="clarify"` (`198` in / `8` out, `878.73 ms`).
-- **Non-Code Rehearsal Variants:** `conflict="clarify"`, `missing="abstain"`, `restricted="abstain"`, `stale_reference="unavailable"`, `selected=["Thursday", "14:00"]`.
-- **Limitation:** Does not claim live interactive Codex↔Claude interoperability; that remains a manual operator rehearsal documented in `docs/m5/handoff_protocol.md`.
+| Metric | Sprint 10.2 | Sprint 10.3 |
+| --- | ---: | ---: |
+| Offline cold ingestion, ms | 141.98 | 148.07 |
+| Offline reopen, ms | 0.77 | 1.49 |
+| Offline warm retrieval P50/P95, ms | 3.82 / 6.51 | 3.74 / 6.51 |
+| Embedding-enabled warm retrieval P50/P95, ms | 22.71 / 53.04 | 22.58 / 54.84 |
+| Embedding requests / input tokens | 32 / 1,149 | 32 / 1,149 |
+| SQLite workspace bytes | 372,736 | 397,312 |
 
----
+On the challenge, candidate deterministic approval extraction took 0.024/0.048 ms P50/P95. Hybrid extraction took 336.19/406.96 ms across recorded heads, with 196 model calls across 248 heads, including the repeated privacy canary. It added 25,300 input and 2,346 output tokens. Local-model mode took 316.68/356.51 ms across recorded heads, with 248 calls, 32,176 input tokens and 2,970 output tokens. All modes reuse persisted extraction at read time. The latency distributions are single-run observations on a shared development machine.
 
-## 10. Performance & Inference Costs
+## 11. Remaining limitations
 
-- Warm offline retrieval (`24` docs, `8` queries): `p50=0.895ms`, `p95=1.620ms`, `index_bytes=266,240`, `peak_rss_bytes=31,932,416`.
-- Warm hybrid retrieval (`24` docs, `8` queries): `embed_requests=10`, `embed_tokens=953`, `embed_ms=869.608`, `search_ms=67.648`, `assembly_ms=17.806`, `p50=13.039ms`, `p95=16.688ms`, `peak_rss_bytes=35,012,608`.
-- `index_bytes` increased by `+16,384` bytes (`+6.56%`) due to the new `approval_extractions` metadata table.
+Unrecognized approval language remains a risk outside this synthetic bank. Conservative stops cover uncertain signals the system detects. The bounded M5 test does not establish general agent reasoning or live application interoperability. The full comparison uses aggregate checkpoints, which do not retain the individual operations behind the ten A12 completion misses. The open-issues file records these limitations and the portability dependencies.
 
----
+## 12. Holdout recommendation
 
-## 11. Remaining Defects & Architectural Limitations
-
-See [SPRINT_10_3_OPEN_ISSUES.md](SPRINT_10_3_OPEN_ISSUES.md) for the full tracked list. Key items:
-1. Default `Service` approval extractor remains deterministic for Ollama-free operation; soft-hedged prose without explicit keywords yields `approval_unknown` (fail-closed) unless `local_model` is configured.
-2. Hybrid cue-word cascade (`compare_extractors_dev.py`) still misses `2/18` cases on `unseen_30`.
-3. `approval_challenge_10_3.py` detector metric excludes `"unknown"` status from `detected`, understating fail-closed coverage (`32/60` vs. `60/60` enforced blocks).
-4. Full 576-case development run (`tools/development_run_10_3.py`), external 576-case Session B holdout, and live interactive Codex↔Claude handoff remain unexecuted.
-5. `tools/ablate_dev.py` falls back to `../SquirrelSprint/tools/squirrel10_1.py` when `SQUIRREL_DEV_REFERENCE` is unset.
-
----
-
-## 12. Recommendation for Independent Holdout Readiness
-
-**GO** for running the independent Sprint 10.2 holdout using `eval_10_2.py --roles A12 --frozen-commit $(git rev-parse HEAD)`. All unit, safety, policy-review, adversarial-citation, and fail-closed approval enforcement checks pass on `d51b75b`.
+**Defer the independent holdout.** Review the ten A12 completion misses and verify approval recall on broader development phrasing with a frozen protocol. Preserve the current external holdout for the subsequent independent decision. The holdout and any phase transition require owner approval.
