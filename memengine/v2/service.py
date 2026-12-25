@@ -99,7 +99,9 @@ class Service(catalog.Catalog, context.Context):
         self._metrics_lock = threading.Lock()
         self.worker = None
         self.processor = processor
-        self.approval_extractor = approval_extractor or approvals.extract_deterministic
+        self.approval_extractor = approval_extractor or approvals.Extractor(
+            os.environ.get("SQUIRREL_APPROVAL_METHOD", "deterministic"),
+            model=os.environ.get("SQUIRREL_APPROVAL_MODEL"))
         try:
             fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -386,7 +388,7 @@ class Service(catalog.Catalog, context.Context):
         self._source(actor, item["name"])
         return {k: item[k] for k in ("state", "revision", "attempts", "error")}
 
-    def _inspect(self, actor, source, revision, chunk=None):
+    def _inspect(self, actor, source, revision, chunk=None, captured=False):
         src = self._source(actor, source)
         row = self.one("SELECT content,sha FROM revisions WHERE source=? AND id=?",
                        src["id"], safe_key(revision))
@@ -402,10 +404,22 @@ class Service(catalog.Catalog, context.Context):
             if digest(raw) != span["sha"]:
                 raise Unavailable()
             content = raw.decode()
-        return dict(content=content, revision=revision, latest=src["head"], processing=job[0],
-                    freshness="current" if src["head"] == revision else "stale")
+        result = dict(content=content, revision=revision, latest=src["head"], processing=job[0],
+                      freshness="current" if src["head"] == revision else "stale")
+        if type(captured) is not bool:
+            raise ValueError("invalid capture option")
+        if captured:
+            result["captured"] = []
+            if src["head"] == revision and job[0] == "complete":
+                current = dict(src, content=row["content"], state=job[0])
+                matches = [dict(item, status="unverified") for item in
+                           capture.load_captured_claims(self.db, [current])
+                           if chunk is None or item["span"] == span["locator"]]
+                result["captured"] = matches[:64]
+                result["captured_truncated"] = len(matches) > 64
+        return result
 
-    def _retrieve(self, key, source, query="", budget=400, mode="progressive", timeout_ms=1000):
+    def _retrieve(self, key, source, query="", budget=400, mode="progressive", timeout_ms=1000, action=None):
         check_budget(budget)
         if mode not in ("progressive", "strong") or type(timeout_ms) is not int or not 0 <= timeout_ms <= 5000:
             raise ValueError("invalid consistency options")
@@ -436,6 +450,11 @@ class Service(catalog.Catalog, context.Context):
             result = dict(source=source, revision=src["head"], version=src["version"],
                           processing=job["state"], freshness="current" if job["state"] == "complete"
                           else "incomplete", claims=[], truncated=False)
+            if action is not None:
+                text(action)
+                result["approval"] = approvals.decision(
+                    approvals.load_approvals(self.db, watch), {s["name"] for s in watch},
+                    operation=action)
             warnings = set()
             rows = self.db.execute("""SELECT c.*, g.agent, g.user FROM claims c JOIN grants g ON c.actor=g.id
                 WHERE c.source=? ORDER BY (c.revision=?) DESC,c.rowid DESC""", (src["id"], src["head"]))
@@ -600,7 +619,7 @@ class Service(catalog.Catalog, context.Context):
                 self.db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (job["revision"], identity(), sha, size))
                 catalog.publish(self.db, job, result)
                 scope.index_job(self.db, job, result)
-                approvals.publish(self.db, job["source"], approval_rows)
+                approvals.publish(self.db, job["source"], job["revision"], approval_rows)
                 capture.publish(self.db, job["source"], capture_rows)
                 state, error = "complete", None
             self.db.execute("UPDATE jobs SET state=?,error=? WHERE id=?", (state, error, job["id"]))

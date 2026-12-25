@@ -121,19 +121,6 @@ def evaluate_readiness(
             f"Conflicting records found in {', '.join(cited)}; which current authority resolves the conflict?",
         )
 
-    blocked, _, _ = approvals.check_approvals(approval_rules, valid_sources, operation=operation)
-    if blocked:
-        blocking = [
-            src for src in sorted(valid_sources)
-            if approvals.check_approvals(approval_rules, {src}, operation=operation)[0]
-        ]
-        cited = blocking or sorted(valid_sources)
-        return clarify_response(
-            "missing_approval",
-            cited,
-            f"Approval is required or revoked for {', '.join(cited)}; can you provide current approval?",
-        )
-
     if "check_conditions" in warnings:
         cited = sorted(scope_sources or valid_sources) or ["supporting_evidence"]
         return clarify_response(
@@ -149,6 +136,15 @@ def evaluate_readiness(
             cited,
             f"Support in {', '.join(cited)} is stale or incomplete; can you confirm or refresh the current revision?",
         )
+
+    approval = approvals.decision(approval_rules, valid_sources, operation=operation)
+    if approval["reason"] != "ok":
+        cited = [src for src in sorted(valid_sources)
+                 if approvals.decision(approval_rules, {src}, operation=operation)["reason"] != "ok"]
+        response = clarify_response(approval["reason"], cited,
+                                    f"{', '.join(cited)}. {approval['question']}")
+        response["approval_state"] = approval["state"]
+        return response
 
     if not valid_sources:
         return abstain_response()

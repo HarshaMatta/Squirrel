@@ -50,6 +50,7 @@ class Session:
     strong: bool
     live: bool = False
     compact: bool = False
+    action: str | None = None
 
 
 def cost(response):
@@ -482,7 +483,7 @@ class Context:
 
     def _search(self, key, query, budget=400, strategy="lexical", allocation="adaptive",
                 conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000,
-                compact=False, hybrid_limit=8):
+                compact=False, hybrid_limit=8, action=None):
         from .service import FreshnessUnavailable
         check_budget(budget)
         limit = budget if overview_budget is None else overview_budget
@@ -498,24 +499,36 @@ class Context:
         if type(hybrid_limit) is not int or not 1 <= hybrid_limit <= 64:
             raise ValueError("invalid hybrid_limit")
         tags = {text(t) for t in conditions or []}
+        if action is not None:
+            text(action)
         text(query)
         strong = mode == "strong"
         deadline = time.monotonic()+timeout_ms/1000
         if getattr(self.changed, "_is_owned", lambda: False)():
             raise RuntimeError("cannot run hybrid search while holding service lock")
 
-        def finalize(actor, active_items, scores, fallback, search_ns):
+        def finalize(actor, active_items, scores, fallback, search_ns, visible):
             session = secrets.token_hex(16).translate(str.maketrans("0123456789", "ghijklmnop"))
             t_asm = time.perf_counter_ns()
             result, refs = assemble(active_items, scores, tags, allocation, budget, limit, session,
                                     fallback=fallback, compact=compact)
+            if action is not None and result.get("items"):
+                selected = {item["source"] for item in result["items"]}
+                scoped = [src for src in visible if src["name"] in selected]
+                result["approval"] = approvals.decision(
+                    approvals.load_approvals(self.db, scoped), selected, operation=action)
+                # Keep the approval signal inside the caller's serialized budget.
+                if cost(result) > budget:
+                    result = dict(status="insufficient_budget", approval=result["approval"], items=[])
+                    refs = {}
+                result = budgeted(result, budget)
             asm_ns = time.perf_counter_ns() - t_asm
             if refs:
                 now = time.monotonic()
                 while self.sessions and (len(self.sessions) >= 256 or next(iter(self.sessions.values())).expires <= now):
                     self.sessions.pop(next(iter(self.sessions)))
                 self.sessions[session] = Session(key, now + SESSION_TTL, int(result["remaining"]),
-                                                 self._fingerprint(active_items), refs, strong, "live" in tags, compact)
+                                                 self._fingerprint(active_items), refs, strong, "live" in tags, compact, action)
             self._audit(actor, "search", "allow")
             if hasattr(self, "_metrics_lock") and hasattr(self, "metrics"):
                 with self._metrics_lock:
@@ -547,7 +560,7 @@ class Context:
                 t_search = time.perf_counter_ns()
                 scores = rank(query, items, strategy)
                 search_ns = time.perf_counter_ns() - t_search
-                return finalize(actor, items, scores, False, search_ns)
+                return finalize(actor, items, scores, False, search_ns, sources)
             from .hybrid import Index
             if not hasattr(self, "hybrid"):
                 self.hybrid = Index()
@@ -566,9 +579,9 @@ class Context:
             if hybrid_index is not getattr(self, "hybrid", None) or self._fingerprint(current) != snapshot:
                 raise FreshnessUnavailable()
             hybrid_index.publish(pending, route, strategy)
-            return finalize(actor, current, scores, route == "keyword_fallback", search_ns)
+            return finalize(actor, current, scores, route == "keyword_fallback", search_ns, current_sources)
 
-    def _expand(self, actor, session, ref):
+    def _expand(self, actor, session, ref, action=None):
         from .service import Unavailable
         state = self.sessions.get(safe_key(session))
         if (not state or state.actor!=actor["id"] or state.expires<=time.monotonic()
@@ -584,6 +597,13 @@ class Context:
         item = items[state.refs[ref]]
         response = dict(status="evidence", ref=ref, source=item.card["source"],
                         evidence=_with_attribution(item) if state.compact else item.evidence)
+        action = state.action if action is None else action
+        if action is not None:
+            text(action)
+            name = item.card["source"]
+            scoped = [src for src in sources if src["name"] == name]
+            response["approval"] = approvals.decision(
+                approvals.load_approvals(self.db, scoped), {name}, operation=action)
         if cost(dict(response, remaining="000000"))>state.remaining:
             response = dict(status="insufficient_budget")
         result = budgeted(response, state.remaining)

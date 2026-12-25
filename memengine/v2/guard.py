@@ -115,10 +115,16 @@ def enforce_approvals(service, token, delivered_sources, *, operation=None):
     with service.changed:
         actor = service._auth(digest(token.encode()), "read")
         visible = service._visible(actor)
-        rules = approvals.load_approvals(service.db, visible)
-    blocked, reason, question = approvals.check_approvals(rules, set(delivered_sources), operation=operation)
-    if blocked:
-        return dict(decision="clarify", reason_codes=[reason], executed=False, question=question)
+        sources = set(delivered_sources)
+        scoped = [src for src in visible if src["name"] in sources]
+        if not sources or len(scoped) != len(sources):
+            return dict(decision="abstain", reason_codes=["missing_support"], executed=False,
+                        question=MISSING)
+        decision = approvals.decision(approvals.load_approvals(service.db, scoped), sources,
+                                      operation=operation)
+    if decision["reason"] != "ok":
+        return dict(decision="clarify", reason_codes=[decision["reason"]], executed=False,
+                    question=decision["question"])
     return dict(decision="ready", reason_codes=["allowed"], executed=True, question="")
 
 
@@ -146,6 +152,8 @@ class DeliveryGate:
                 current, visible = self._snapshot()
             except (PermissionError, Unavailable):
                 return "denied", None
+            except (ValueError, KeyError):
+                return "invalid_evidence", None
             if current != self.fingerprint:
                 return "stale_snapshot", None
             if conflicts:
@@ -154,10 +162,15 @@ class DeliveryGate:
                     return decision["reason_codes"][0], None
             if approval:
                 sources = {item["source"] for item in delivery.get("items", [])}
-                rules = approvals.load_approvals(self.service.db, visible)
-                blocked, reason, _ = approvals.check_approvals(rules, sources, operation=operation)
-                if blocked:
-                    return reason, None
+                heads = {src["name"]: src["head"] for src in visible}
+                if not sources or any(heads.get(item["source"]) != item.get("revision")
+                                      for item in delivery.get("items", [])):
+                    return "missing_support", None
+                rules = approvals.load_approvals(self.service.db,
+                                                 [src for src in visible if src["name"] in sources])
+                decision = approvals.decision(rules, sources, operation=operation)
+                if decision["reason"] != "ok":
+                    return decision["reason"], None
             return None, effect() if effect is not None else None
 
 
@@ -211,11 +224,15 @@ class LocalClient:
                         if (receipt in rule.required and receipt in by_id
                                 and by_id[receipt]["source"] != source):
                             authorized.add((source, action.casefold()))
-                    blocked, why, ask = approvals.check_approvals(
-                        approvals.load_approvals(self.service.db, visible), sources,
+                    approval = approvals.decision(
+                        approvals.load_approvals(self.service.db,
+                                                 [src for src in visible if src["name"] in sources]), sources,
                         operation=operation, authorized_sources=authorized)
-                    if blocked:
-                        return dict(result, decision="clarify", reason_codes=[why], question=ask)
+                    if approval["reason"] != "ok":
+                        return dict(result, decision="clarify", reason_codes=[approval["reason"]],
+                                    question=approval["question"], approval_state=approval["state"])
+                    if approval["state"] == "satisfied":
+                        result["approval_state"] = "satisfied"
                 result.update(decision=decision, question=question, evidence=evidence, reason_codes=[reason])
                 if decision == "ready":
                     # The returned packet must contain all prerequisites even for direct reads.
