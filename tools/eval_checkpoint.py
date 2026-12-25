@@ -39,7 +39,15 @@ def measure(path, protocol, cases, bench, *, progress=None):
             times.append(ms)
         for i in range(len(times), len(cases)):
             partial = Counter()
-            ms = ablate_dev.score_case(bench, cases[i], protocol["config"], protocol["model_enabled"], partial)
+            if "model" in protocol:
+                ms = ablate_dev.score_case(
+                    bench, cases[i], protocol["config"], protocol["model_enabled"],
+                    partial, model=protocol["model"],
+                )
+            else:
+                ms = ablate_dev.score_case(
+                    bench, cases[i], protocol["config"], protocol["model_enabled"], partial
+                )
             db.execute("INSERT INTO completed VALUES(?,?,?)", (i, json.dumps(partial), ms))
             stats.update(partial)
             times.append(ms)
@@ -47,6 +55,8 @@ def measure(path, protocol, cases, bench, *, progress=None):
                 progress(len(times), len(cases))
         if stats["n"] != len(cases):
             raise ValueError("incomplete checkpoint")
+        ablate_dev._zero_init_stats(stats, protocol["config"], protocol["model_enabled"])
+        p50 = round(statistics.median(times), 3) if times else 0.0
+        p95 = sorted(times)[math.ceil(.95*len(times))-1] if times else 0.0
         return dict(config=protocol["config"], model_enabled=protocol["model_enabled"], **stats,
-                    p50_ms=round(statistics.median(times), 3),
-                    p95_ms=sorted(times)[math.ceil(.95*len(times))-1])
+                    p50_ms=p50, p95_ms=p95)

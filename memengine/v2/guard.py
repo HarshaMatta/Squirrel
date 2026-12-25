@@ -27,16 +27,29 @@ class Rule:
         if not isinstance(policy, dict) or "required" not in policy or set(policy) - {"required", "conditions", "failed", "approvals"}:
             raise ValueError("unknown policy field")
         pins = policy.get("approvals", {})
-        if not isinstance(pins, dict) or any(type(k) is not str or not k or type(v) is not str or not v
-                                             for k, v in pins.items()):
+        if not isinstance(pins, dict):
             raise ValueError("invalid approval bindings")
+        normalized_pins = []
+        for k, v in pins.items():
+            if type(k) is not str or not k or type(v) is not str or not v:
+                raise ValueError("invalid approval bindings")
+            if ":" in k:
+                src_part, act_part = (part.strip() for part in k.split(":", 1))
+                if not src_part or not act_part or ":" in act_part:
+                    raise ValueError("invalid approval bindings")
+                normalized_pins.append((f"{src_part}:{act_part}", v))
+            else:
+                src_part = k.strip()
+                if not src_part:
+                    raise ValueError("invalid approval bindings")
+                normalized_pins.append((src_part, v))
         for key, values in policy.items():
             if key == "approvals":
                 continue
             if type(values) not in (tuple, list) or not all(type(v) is str and v for v in values):
                 raise ValueError("invalid policy")
         return cls(tuple(policy["required"]), frozenset(policy.get("conditions", ())),
-                   frozenset(policy.get("failed", ())), tuple(pins.items()))
+                   frozenset(policy.get("failed", ())), tuple(normalized_pins))
 
 
 def readiness(rule, items, delivered):
@@ -59,16 +72,20 @@ def readiness(rule, items, delivered):
                     if info["validity"].endswith("_dependency") else
                     "Can you confirm the current approval revision?", [])
         for key in info["group"]:
-            node = items[key]
+            node = items.get(key)
+            if not node or not isinstance(node.card, dict) or not isinstance(node.evidence, dict):
+                return missing
             card = node.card
-            if (card.get("id") != key or card["status"] != "attributed"
-                    or card["processing"] != "complete" or not node.evidence
-                    or node.evidence["revision"] != card["revision"]):
+            ev = node.evidence
+            if (card.get("id") != key or card.get("status") != "attributed"
+                    or card.get("processing") != "complete"
+                    or not card.get("revision") or ev.get("revision") != card.get("revision")
+                    or not card.get("source") or "text" not in card or "conditions" not in card):
                 return missing
             citation = dict(id=key, source=card["source"], revision=card["revision"],
                             assertion=card["text"], conditions=card["conditions"])
-            if "chunk" in node.evidence:
-                citation["chunk"] = node.evidence["chunk"]
+            if "chunk" in ev:
+                citation["chunk"] = ev["chunk"]
             evidence[key] = citation
     return "ready", "verified", "", list(evidence.values())
 
@@ -178,14 +195,22 @@ class LocalClient:
                 items = self.service._items(actor, visible, False)
                 if "live" in rule.conditions:
                     items = self.service._filter_non_live(visible, items)
+                if any(not isinstance(it.card, dict) or "status" not in it.card for it in items.values()):
+                    raise KeyError("malformed item card")
                 decision, reason, question, evidence = readiness(rule, items, delivered)
                 if decision == "ready":
                     by_id = {entry["id"]: entry for entry in evidence}
                     sources = {entry["source"] for entry in evidence}
                     # A trusted binding needs a separately pinned, current claim.
-                    authorized = {source for source, receipt in rule.approvals
-                                  if receipt in rule.required and receipt in by_id
-                                  and by_id[receipt]["source"] != source}
+                    authorized = set()
+                    for binding, receipt in rule.approvals:
+                        if ":" in binding:
+                            source, action = (part.strip() for part in binding.split(":", 1))
+                        else:
+                            source, action = binding.strip(), "*"
+                        if (receipt in rule.required and receipt in by_id
+                                and by_id[receipt]["source"] != source):
+                            authorized.add((source, action.casefold()))
                     blocked, why, ask = approvals.check_approvals(
                         approvals.load_approvals(self.service.db, visible), sources,
                         operation=operation, authorized_sources=authorized)
@@ -194,7 +219,7 @@ class LocalClient:
                 result.update(decision=decision, question=question, evidence=evidence, reason_codes=[reason])
                 if decision == "ready":
                     # The returned packet must contain all prerequisites even for direct reads.
-                    if count(encode(result)) > budget:
+                    if count(encode(dict(result, executed=True))) > budget:
                         result.update(decision="clarify", evidence=[], reason_codes=["budget"],
                                       question="Can you provide more room for the required evidence?")
                     else:

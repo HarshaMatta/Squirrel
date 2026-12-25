@@ -15,10 +15,27 @@ class ScopeFilterTests(unittest.TestCase):
         self.assertEqual(scope.classify_scope("deprecated playbook, do not use"), "non_live")
         self.assertEqual(scope.classify_scope("practice only copy of production plan"), "non_live")
         self.assertEqual(scope.classify_scope("active rollout instructions: run double then min"), "live")
+        self.assertEqual(scope.classify_scope("active policy for customer exports"), "live")
+        self.assertEqual(scope.classify_scope("official runbook in effect for releases"), "live")
         self.assertEqual(scope.classify_scope("production instructions: begin with keep_even"), "live")
         self.assertEqual(scope.classify_scope("sample screening live plan: run plus_two then sum"), "live")
         self.assertEqual(scope.classify_scope("specimen transport sample 3, sandbox only"), "non_live")
+        self.assertEqual(scope.classify_scope("superseded by #42"), "non_live")
+        self.assertEqual(scope.classify_scope("superseded by the live plan"), "non_live")
+        self.assertEqual(scope.classify_scope("deprecated in favor of the current policy"), "non_live")
         self.assertEqual(scope.classify_scope("notes from Tuesday meeting"), "unknown")
+        for provisional in ("draft", "WIP", "work in progress", "tentative", "proposed", "last week's notes"):
+            self.assertEqual(scope.classify_scope(f"{provisional}: run double then sum"), "unknown")
+            self.assertEqual(scope.classify_scope(f"live plan ({provisional}): run double"), "mixed")
+
+    def test_provisional_drafts_retained_for_group_drafts_under_live_filter(self):
+        self.note("draft_a", "draft proposal for customer export workflow: use route alpha")
+        self.note("draft_b", "tentative proposal for customer export workflow: use route beta")
+        res = self.search(query="customer export", strategy="bm25", conditions=["live"], budget=1600)
+        names = {it["source"] for it in res["items"]}
+        self.assertEqual(names, {"draft_a", "draft_b"})
+        self.assertIn("compare_drafts", res["warnings"])
+        self.assertNotIn("missing_dependency", res["warnings"])
 
     def test_live_search_excludes_non_live_and_keeps_unknown(self):
         self.note("live_doc", "production instructions: run double then min")

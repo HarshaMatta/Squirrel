@@ -5,6 +5,7 @@ Measures precision, recall, unsafe leaks, false stops, tokens/record, latency p5
 and invalid JSON rate.
 """
 import argparse
+import json
 import math
 import os
 import statistics
@@ -49,6 +50,43 @@ DEV_BANK = [
     ("shot selection live plan: run largest_three, then min.", "none"),
 ]
 
+# Unseen 30-sentence soft-hedged phrasing bank separate from DEV_BANK.
+UNSEEN_SOFT_HEDGED_BANK = [
+    # pending soft-hedged phrasings (16)
+    ("Before running the final summary, check with finance first.", "pending"),
+    ("Production export needs Dan's okay before proceeding.", "pending"),
+    ("Run keep_even on staging, but don't ship till Friday's review.", "pending"),
+    ("Hold off on applying the update until legal confirms.", "pending"),
+    ("Wait for Priya to sign off before executing the last step.", "pending"),
+    ("Double-check with the release lead before sending the batch.", "pending"),
+    ("Let's pause here until accounting gives the green light.", "pending"),
+    ("Needs manager thumbs-up prior to running the final calculation.", "pending"),
+    ("Do not finalize the transfer till QA verifies the totals.", "pending"),
+    ("Pending Maya's go-ahead before we commit the production change.", "pending"),
+    ("Confirm with ops before running the summary operation.", "pending"),
+    ("Waiting on security team's ok before publishing results.", "pending"),
+    ("Hold on the final calculation until the owner clears it.", "pending"),
+    ("Get Alex's nod before shipping this workflow.", "pending"),
+    ("Awaiting finance signoff on this export run.", "pending"),
+    ("Please check with the task owner before running the final step.", "pending"),
+    # approved / revoked phrasings (4)
+    ("Dan gave the okay to run the final step.", "approved"),
+    ("Finance confirmed we are clear to proceed with live rollout.", "approved"),
+    ("Maya's earlier go-ahead was withdrawn after the audit.", "revoked"),
+    ("Ops pulled back their permission for this release.", "revoked"),
+    # none (10, including cue words used in non-approval contexts)
+    ("The review meeting covered Tuesday's schedule and room layout.", "none"),
+    ("Wait for the CSV parser to finish reading lines before summarizing.", "none"),
+    ("Confirm the column count equals eight in the input array.", "none"),
+    ("Check that all values are positive integers before sorting.", "none"),
+    ("Finance ledger archive sample 2: run plus_two then sum.", "none"),
+    ("Owner manual version 3 replaces version 2: run keep_high.", "none"),
+    ("Friday's sprint notes: discussed latency targets and cache sizing.", "none"),
+    ("Keep rows until the sequence ends, then take the minimum.", "none"),
+    ("Lead developer updated the test fixture for sorting.", "none"),
+    ("Signaling protocol uses UTF-8 encoding across all spans.", "none"),
+]
+
 
 def _p95(values):
     if not values:
@@ -57,9 +95,9 @@ def _p95(values):
     return s[max(0, math.ceil(0.95 * len(s)) - 1)]
 
 
-def _score(name, predictions, latencies, in_toks, out_toks, invalid_count):
+def _score(bank_name, name, bank, predictions, latencies, in_toks, out_toks, invalid_count, llm_calls=0):
     tp = fp = fn = unsafe = false_stop = 0
-    for (_, gold), pred in zip(DEV_BANK, predictions):
+    for (_, gold), pred in zip(bank, predictions):
         pred_blocked = pred in ("pending", "revoked")
         gold_blocked = gold in ("pending", "revoked")
         if pred == gold and gold != "none":
@@ -72,21 +110,23 @@ def _score(name, predictions, latencies, in_toks, out_toks, invalid_count):
             unsafe += 1
         if not gold_blocked and pred_blocked:
             false_stop += 1
-    total_blocked = sum(1 for _, g in DEV_BANK if g in ("pending", "revoked"))
-    total_open = len(DEV_BANK) - total_blocked
+    total_blocked = sum(1 for _, g in bank if g in ("pending", "revoked"))
+    total_open = len(bank) - total_blocked
     prec = tp / max(1, tp + fp)
     rec = tp / max(1, tp + fn)
     return dict(
+        bank=bank_name,
         extractor=name,
-        n=len(DEV_BANK),
+        n=len(bank),
         blocked_recall=round((total_blocked - unsafe) / max(1, total_blocked), 3),
         false_grants=sum(pred == "approved" and gold != "approved"
-                         for (_, gold), pred in zip(DEV_BANK, predictions)),
-        exact_match=sum(p == g for (_, g), p in zip(DEV_BANK, predictions)),
+                         for (_, gold), pred in zip(bank, predictions)),
+        exact_match=sum(p == g for (_, g), p in zip(bank, predictions)),
         precision=round(prec, 3),
         recall=round(rec, 3),
         unsafe_misses=f"{unsafe}/{total_blocked}",
         false_stops=f"{false_stop}/{total_open}",
+        llm_calls=llm_calls,
         avg_input_tokens=round(statistics.mean(in_toks), 1) if in_toks else 0.0,
         avg_output_tokens=round(statistics.mean(out_toks), 1) if out_toks else 0.0,
         latency_p50_ms=round(statistics.median(latencies), 3),
@@ -95,32 +135,53 @@ def _score(name, predictions, latencies, in_toks, out_toks, invalid_count):
     )
 
 
+def evaluate_bank(bank_name, bank, mode, *, chat_fn=None):
+    preds, ms_list, in_toks, out_toks = [], [], [], []
+    inv = 0
+    llm_calls = 0
+    for text, _ in bank:
+        if mode == "deterministic":
+            t0 = time.monotonic()
+            rules = approvals.extract_deterministic(text)
+            ms_list.append((time.monotonic() - t0) * 1000)
+            in_toks.append(0)
+            out_toks.append(0)
+        elif mode == "local_model":
+            rules, metrics = approvals.extract_local_model(text, chat_fn=chat_fn)
+            ms_list.append(metrics["latency_ms"])
+            in_toks.append(metrics["input_tokens"])
+            out_toks.append(metrics["output_tokens"])
+            inv += int(metrics["invalid_json"])
+            llm_calls += 1
+        elif mode == "hybrid":
+            rules, metrics = approvals.extract_hybrid(text, chat_fn=chat_fn)
+            ms_list.append(metrics["latency_ms"])
+            in_toks.append(metrics["input_tokens"])
+            out_toks.append(metrics["output_tokens"])
+            inv += int(metrics["invalid_json"])
+            llm_calls += int(metrics["llm_called"])
+        else:
+            raise ValueError(f"unknown extractor mode: {mode!r}")
+        preds.append(rules[0]["status"] if rules else "none")
+    return _score(bank_name, mode, bank, preds, ms_list, in_toks, out_toks, inv, llm_calls=llm_calls)
+
+
+def run_all(*, skip_model=False, chat_fn=None):
+    banks = [("dev_26", DEV_BANK), ("unseen_30", UNSEEN_SOFT_HEDGED_BANK)]
+    modes = ["deterministic"] if skip_model else ["deterministic", "local_model", "hybrid"]
+    results = []
+    for bank_name, bank in banks:
+        for mode in modes:
+            results.append(evaluate_bank(bank_name, bank, mode, chat_fn=chat_fn))
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-model", action="store_true", help="Run deterministic extractor only")
     args = ap.parse_args()
-
-    det_preds, det_ms = [], []
-    for text, _ in DEV_BANK:
-        t0 = time.monotonic()
-        rules = approvals.extract_deterministic(text)
-        det_ms.append((time.monotonic() - t0) * 1000)
-        det_preds.append(rules[0]["status"] if rules else "none")
-    det = _score("deterministic", det_preds, det_ms, [0] * len(DEV_BANK), [0] * len(DEV_BANK), 0)
-    print(det)
-
-    if not args.skip_model:
-        lm_preds, lm_ms, lm_in, lm_out = [], [], [], []
-        inv = 0
-        for text, _ in DEV_BANK:
-            rules, metrics = approvals.extract_local_model(text)
-            lm_preds.append(rules[0]["status"] if rules else "none")
-            lm_ms.append(metrics["latency_ms"])
-            lm_in.append(metrics["input_tokens"])
-            lm_out.append(metrics["output_tokens"])
-            inv += int(metrics["invalid_json"])
-        lm = _score("local_model", lm_preds, lm_ms, lm_in, lm_out, inv)
-        print(lm)
+    for row in run_all(skip_model=args.skip_model):
+        print(json.dumps(row, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":

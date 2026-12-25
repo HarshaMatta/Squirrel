@@ -53,7 +53,7 @@ def client(socket, root, token):
                         clientInfo={"name":"rehearsal", "version":"1"})
             check(init["protocolVersion"]=="2025-06-18")
             send("notifications/initialized", notify=True)
-            check(len(send("tools/list")["tools"])==10)
+            check(len(send("tools/list")["tools"])==11)
             yield call
         finally:
             proc.stdin.close()
@@ -119,6 +119,8 @@ def run(owner, connect, rubric, events):
         check(json.loads(evidence["content"])==rubric["expected"])
         claims = c("retrieve", source="experiment", mode="strong", budget=rubric["budget"])["claims"]
         check(len(claims)==1)
+        check(c("readiness", source="nonexistent")["decision"]=="abstain")
+        check(c("readiness", source="experiment", conditions=rubric["conditions"])["decision"]=="ready")
         c("submit", "denied", source="forbidden", key="test", parent=None, content="test")
     with connect(second) as b:
         missing = b("search", **query)
@@ -148,6 +150,9 @@ def run(owner, connect, rubric, events):
         check("Friday" not in str(b("search", **dict(query, query="Friday pilot"))))
         check(owner(operation="revoke", token=second)=={"result":None})
         b("search", "denied", **query)
+        denied = b("readiness", query=task)
+        check(denied == {"version": "1.0", "decision": "deny", "reason_codes": ["denied"],
+                         "missing": [], "question": ""})
     signals = set(missing["warnings"]+conflict["warnings"]+progressive["warnings"]+[shared["evidence"]])
     check(set(rubric["adverse"])<=signals)
     return dict(scripted=True, critical_sources=len(sources), empty_scope_sources=len(empty),

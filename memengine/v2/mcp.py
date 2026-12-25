@@ -5,6 +5,7 @@ import os
 import sys
 
 from ..notes import encode, unique
+from . import readiness
 from .server import LIMIT, request
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -31,6 +32,9 @@ TOOLS = {
     "contribute": ("Record a finding with applicable conditions and evidence. Use a unique lowercase "
                    "key per write and reuse on retry.", "source key revision assertion conditions",
                    "chunk requires conflicts"),
+    "readiness": ("Check whether permitted evidence is ready, needs clarification, must abstain, "
+                  "or is denied. Supply at least one of query or source.",
+                  "", "query source operation conditions budget mode strategy"),
 }
 
 
@@ -111,11 +115,19 @@ class Bridge:
             if (not set(spec["required"]) <= args.keys() <= props.keys()
                     or not all(valid(v, props[k]) for k, v in args.items())):
                 return error(-32602, "Invalid tool arguments")
+            if name == "squirrel_readiness" and "query" not in args and "source" not in args:
+                return error(-32602, "Invalid tool arguments")
+            forward = dict(args)
+            if name == "squirrel_readiness" and "operation" in forward:
+                forward["action"] = forward.pop("operation")
             try:
-                reply = request(self.path, self.token, name.removeprefix("squirrel_"), **args)
+                reply = request(self.path, self.token, name.removeprefix("squirrel_"), **forward)
             except (OSError, ValueError):
                 reply = {"error": "transport_unavailable"}
-            result = dict(content=[dict(type="text", text=encode(reply))], isError="error" in reply)
+            if name == "squirrel_readiness" and isinstance(reply, dict) and reply.get("error") == "denied":
+                reply = {"result": readiness.deny_response()}
+            result = dict(content=[dict(type="text", text=encode(reply))],
+                          isError=not (isinstance(reply, dict) and "error" not in reply))
         else:
             return error(-32601, "Method not found")
         return dict(jsonrpc="2.0", id=ident, result=result)

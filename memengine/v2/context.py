@@ -482,7 +482,7 @@ class Context:
 
     def _search(self, key, query, budget=400, strategy="lexical", allocation="adaptive",
                 conditions=None, overview_budget=None, mode="progressive", timeout_ms=1000,
-                compact=False):
+                compact=False, hybrid_limit=8):
         from .service import FreshnessUnavailable
         check_budget(budget)
         limit = budget if overview_budget is None else overview_budget
@@ -495,10 +495,37 @@ class Context:
             raise ValueError("invalid conditions")
         if type(compact) is not bool:
             raise ValueError("invalid compact option")
+        if type(hybrid_limit) is not int or not 1 <= hybrid_limit <= 64:
+            raise ValueError("invalid hybrid_limit")
         tags = {text(t) for t in conditions or []}
         text(query)
         strong = mode == "strong"
         deadline = time.monotonic()+timeout_ms/1000
+        if getattr(self.changed, "_is_owned", lambda: False)():
+            raise RuntimeError("cannot run hybrid search while holding service lock")
+
+        def finalize(actor, active_items, scores, fallback, search_ns):
+            session = secrets.token_hex(16).translate(str.maketrans("0123456789", "ghijklmnop"))
+            t_asm = time.perf_counter_ns()
+            result, refs = assemble(active_items, scores, tags, allocation, budget, limit, session,
+                                    fallback=fallback, compact=compact)
+            asm_ns = time.perf_counter_ns() - t_asm
+            if refs:
+                now = time.monotonic()
+                while self.sessions and (len(self.sessions) >= 256 or next(iter(self.sessions.values())).expires <= now):
+                    self.sessions.pop(next(iter(self.sessions)))
+                self.sessions[session] = Session(key, now + SESSION_TTL, int(result["remaining"]),
+                                                 self._fingerprint(active_items), refs, strong, "live" in tags, compact)
+            self._audit(actor, "search", "allow")
+            if hasattr(self, "_metrics_lock") and hasattr(self, "metrics"):
+                with self._metrics_lock:
+                    self.metrics["search_calls"] += 1
+                    self.metrics["search_ns"] += search_ns
+                    self.metrics["assembly_calls"] += 1
+                    self.metrics["assembly_ns"] += asm_ns
+            return result
+
+        use_hybrid = strategy in ("rerank", "union") and os.environ.get("SQUIRREL_HYBRID") == "1"
         with self.changed:
             waited = False
             while True:
@@ -506,49 +533,40 @@ class Context:
                 sources = self._visible(actor)
                 if waited and time.monotonic() >= deadline:
                     raise FreshnessUnavailable()
-                if not strong or all(s["state"]=="complete" for s in sources):
+                if not strong or all(s["state"] == "complete" for s in sources):
                     break
-                remaining = deadline-time.monotonic()
-                if remaining<=0 or self.stop.is_set() or any(s["state"]=="failed" for s in sources):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or self.stop.is_set() or any(s["state"] == "failed" for s in sources):
                     raise FreshnessUnavailable()
                 waited = True
                 self.changed.wait(remaining)
             items = self._items(actor, sources, strong)
             if "live" in tags:
                 items = self._filter_non_live(sources, items)
-            use_hybrid = strategy in ("rerank", "union") and os.environ.get("SQUIRREL_HYBRID") == "1"
-            if use_hybrid:
-                from .hybrid import Index
-                if not hasattr(self, "hybrid"):
-                    self.hybrid = Index()
-                snapshot = self._fingerprint(items)
-                self.changed.release()
-                try:
-                    scores, pending, route = self.hybrid.search(key, query, items, strategy=strategy)
-                finally:
-                    self.changed.acquire()
-                actor = self._auth(key, "read")
-                current_sources = self._visible(actor)
-                current = self._items(actor, current_sources, strong)
-                if "live" in {text(t) for t in conditions or []}:
-                    current = self._filter_non_live(current_sources, current)
-                if self._fingerprint(current) != snapshot:
-                    raise FreshnessUnavailable()
-                self.hybrid.publish(pending, route, strategy)
-            else:
+            if not use_hybrid:
+                t_search = time.perf_counter_ns()
                 scores = rank(query, items, strategy)
-            session = secrets.token_hex(16).translate(str.maketrans("0123456789","ghijklmnop"))
-            result, refs = assemble(items, scores, tags, allocation, budget, limit, session,
-                                    fallback=use_hybrid and route == "keyword_fallback",
-                                    compact=compact)
-            if refs:
-                now = time.monotonic()
-                while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):
-                    self.sessions.pop(next(iter(self.sessions)))
-                self.sessions[session] = Session(key, now+SESSION_TTL, int(result["remaining"]),
-                                                 self._fingerprint(items), refs, strong, "live" in tags, compact)
-            self._audit(actor, "search", "allow")
-            return result
+                search_ns = time.perf_counter_ns() - t_search
+                return finalize(actor, items, scores, False, search_ns)
+            from .hybrid import Index
+            if not hasattr(self, "hybrid"):
+                self.hybrid = Index()
+            hybrid_index = self.hybrid
+            snapshot = self._fingerprint(items)
+
+        t_search = time.perf_counter_ns()
+        scores, pending, route = hybrid_index.search(key, query, items, strategy=strategy, limit=hybrid_limit)
+        search_ns = time.perf_counter_ns() - t_search
+        with self.changed:
+            actor = self._auth(key, "read")
+            current_sources = self._visible(actor)
+            current = self._items(actor, current_sources, strong)
+            if "live" in tags:
+                current = self._filter_non_live(current_sources, current)
+            if hybrid_index is not getattr(self, "hybrid", None) or self._fingerprint(current) != snapshot:
+                raise FreshnessUnavailable()
+            hybrid_index.publish(pending, route, strategy)
+            return finalize(actor, current, scores, route == "keyword_fallback", search_ns)
 
     def _expand(self, actor, session, ref):
         from .service import Unavailable

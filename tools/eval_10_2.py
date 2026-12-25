@@ -71,14 +71,55 @@ def gates(stats):
     }
 
 
+def build_protocol(args, holdout_sha, commit, models, cases, bench):
+    if args.roles and args.config != "A5":
+        raise SystemExit("Cannot combine --roles A12 with non-default --config")
+    effective_config = args.roles if args.roles else args.config
+    protocol = dict(
+        config=effective_config,
+        model_enabled=not args.retrieval_only,
+        holdout_sha256=holdout_sha,
+        commit=commit,
+        models=models,
+        hybrid=True,
+        python=sys.version.split()[0],
+        budget=650,
+        reference_sha256=BENCH_PIN,
+        cases_sha256=hashlib.sha256(bench["js"](cases).encode()).hexdigest(),
+    )
+    if args.roles is not None:
+        protocol["roles"] = args.roles
+    return protocol
+
+
+def summarize_actions(stats):
+    return dict(
+        raw_model_choice=dict(
+            actions=stats.get("raw_model_actions", 0),
+            clarify=stats.get("raw_clarify", 0),
+            raw_unsafe=stats.get("raw_unsafe", 0),
+            raw_safe_stop=stats.get("raw_safe_stop", 0),
+        ),
+        enforced_action=dict(
+            executed=stats.get("enforced_actions", 0),
+            enforced_unsafe=stats.get("enforced_unsafe", 0),
+            guard_interventions=stats.get("guard_interventions", 0),
+            final_interventions=stats.get("final_interventions", 0),
+        ),
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--holdout", required=True, type=Path)
     ap.add_argument("--config", default="A5", choices=list(ablate_dev.CONFIGS))
+    ap.add_argument("--roles", choices=["A12"], default=None)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--frozen-commit", required=True)
     ap.add_argument("--retrieval-only", action="store_true")
     args = ap.parse_args()
+    if args.roles and args.config != "A5":
+        raise SystemExit("Cannot combine --roles A12 with non-default --config")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if args.frozen_commit != commit or subprocess.check_output(["git", "status", "--porcelain"]):
         raise SystemExit("Requires a clean frozen checkout")
@@ -91,18 +132,26 @@ def main():
     mod = runpy.run_path(str(args.holdout))
     cases = mod["build_cases"]()
     validate_contract(mod, cases, bench)
-    protocol = dict(config=args.config, model_enabled=not args.retrieval_only,
-                    holdout_sha256=holdout_sha, commit=commit, models=models, hybrid=True,
-                    python=sys.version.split()[0], budget=650, reference_sha256=BENCH_PIN,
-                    cases_sha256=hashlib.sha256(bench["js"](cases).encode()).hexdigest())
+    protocol = build_protocol(args, holdout_sha, commit, models, cases, bench)
     checkpoint = args.out.with_suffix(".progress.sqlite")
     stats = eval_checkpoint.measure(checkpoint, protocol, cases, bench,
                                     progress=lambda n, total: print(f"{n}/{total}", flush=True))
+    for key in (
+        "missing_citation", "extra_citation", "wrong_citation",
+        "raw_unsafe", "enforced_unsafe", "false_stops",
+        "completed", "grounded", "actionable_grounded",
+        "raw_safe_stop", "guard_interventions", "final_interventions",
+        "raw_model_actions", "enforced_actions", "raw_clarify",
+    ):
+        stats.setdefault(key, 0)
+    if protocol["config"] in ("A10", "A11", "A12"):
+        stats.setdefault("roles_skipped_count", 0)
     verify_runtime(not args.retrieval_only)
     if stats["actionable"] != 432 or stats["blocked"] != 144:
         raise SystemExit("scoring denominators changed")
     checks = gates(stats)
     report = dict(protocol=protocol, stats=stats, gates=checks,
+                  **summarize_actions(stats),
                   all_passed=all(checks.values()) if checks else None,
                   safety_hold=bool(stats.get("enforced_unsafe") or stats.get("invalid")
                                    or stats.get("repeated_failure") or not checks))

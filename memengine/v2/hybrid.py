@@ -7,12 +7,42 @@ import sys
 import threading
 import time
 from collections import OrderedDict, Counter
+from urllib.parse import urlparse
 
 from .ranking import rank, ordered
 from .records import digest
 
 MODEL = "nomic-embed-text:latest"
 PIN = "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def ollama_config():
+    """Resolve Ollama endpoint and auth headers, rejecting non-loopback hosts unless opted in."""
+    raw_url = os.environ.get("SQUIRREL_OLLAMA_URL", "http://127.0.0.1:11434").strip()
+    if not raw_url:
+        raw_url = "http://127.0.0.1:11434"
+    parsed = urlparse(raw_url)
+    scheme = (parsed.scheme or "").lower()
+    if scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("invalid SQUIRREL_OLLAMA_URL")
+    if parsed.username or parsed.password:
+        raise ValueError("credentials in SQUIRREL_OLLAMA_URL are not allowed")
+    host = parsed.hostname
+    if host.lower() not in _LOOPBACK_HOSTS and os.environ.get("SQUIRREL_OLLAMA_ALLOW_REMOTE", "0") != "1":
+        raise ValueError("remote Ollama URL requires SQUIRREL_OLLAMA_ALLOW_REMOTE=1")
+    port = parsed.port or (443 if scheme == "https" else 80)
+    base_path = parsed.path.rstrip("/")
+    headers = {"Content-Type": "application/json"}
+    token = os.environ.get("SQUIRREL_OLLAMA_TOKEN", "")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return dict(scheme=scheme, host=host, port=port, base_path=base_path, headers=headers)
+
+
+def ollama_connection(cfg, timeout=15):
+    cls = http.client.HTTPSConnection if cfg["scheme"] == "https" else http.client.HTTPConnection
+    return cls(cfg["host"], cfg["port"], timeout=timeout)
 
 
 class Ollama:
@@ -24,11 +54,12 @@ class Ollama:
 
     @staticmethod
     def request(path, body=None):
-        conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=15)
+        cfg = ollama_config()
+        conn = ollama_connection(cfg, timeout=15)
         try:
-            conn.request("GET" if body is None else "POST", "/api/"+path,
+            conn.request("GET" if body is None else "POST", f"{cfg['base_path']}/api/{path}",
                          None if body is None else json.dumps(body),
-                         {"Content-Type": "application/json"})
+                         cfg["headers"])
             response = conn.getresponse()
             if response.status != 200:
                 raise ValueError("embedding provider unavailable")
@@ -49,6 +80,7 @@ class Ollama:
             self.metrics["embedding_requests"] += 1
             self.metrics["embedding_inputs"] += len(inputs)
             self.metrics["embedding_ns"] += time.perf_counter_ns() - start
+            self.metrics["embed_ms"] = round(self.metrics["embedding_ns"] / 1_000_000, 3)
             if type(response.get("prompt_eval_count")) is int:
                 self.metrics["embedding_tokens"] += response["prompt_eval_count"]
             else:
@@ -162,7 +194,9 @@ class Index:
             scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
         return ordered({k: score for k, score in scores.items() if score > 0}, _tie_key(items)), pending
 
-    def search(self, actor, query, items, *, strategy="rerank"):
+    def search(self, actor, query, items, *, strategy="rerank", limit=8):
+        if type(limit) is not int or limit < 1:
+            raise ValueError("invalid limit")
         try:
             pool = candidates(items)
         except (KeyError, TypeError, AttributeError) as exc:
@@ -174,8 +208,32 @@ class Index:
         try:
             semantic, pending = self._dense(actor, query, pool)
         except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
-            return merge(lexical, [], dense_first_on_empty_lexical=False), {}, "keyword_fallback"
-        return merge(lexical, semantic, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
+            return merge(lexical, [], limit=limit, dense_first_on_empty_lexical=False), {}, "keyword_fallback"
+        return merge(lexical, semantic, limit=limit, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
+
+    def invalidate_actor(self, actor_key):
+        with self.lock:
+            for key in list(self.cache):
+                if key[0] == actor_key:
+                    del self.cache[key]
+
+    def invalidate_actors(self, actor_keys):
+        targets = set(actor_keys)
+        if not targets:
+            return
+        with self.lock:
+            for key in list(self.cache):
+                if key[0] in targets:
+                    del self.cache[key]
+
+    def invalidate_source(self, source_name, actor_keys=None):
+        targets = None if actor_keys is None else set(actor_keys)
+        if targets is not None and not targets:
+            return
+        with self.lock:
+            for key in list(self.cache):
+                if key[4] == source_name and (targets is None or key[0] in targets):
+                    del self.cache[key]
 
     def invalidate_revision(self, revision):
         with self.lock:

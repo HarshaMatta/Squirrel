@@ -34,7 +34,7 @@ class AdapterTests(unittest.TestCase):
     def test_only_scoped_tools(self):
         self.start()
         tools = self.rpc("tools/list")["result"]["tools"]
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 11)
         self.assertTrue(all(t["inputSchema"]["additionalProperties"] is False for t in tools))
         for op in ("rights", "delete", "restrict", "delegate", "revoke", "snapshot", "disclosure_rule"):
             self.assertIn("error", self.call(op))

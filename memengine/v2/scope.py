@@ -14,19 +14,32 @@ _NON_LIVE = re.compile(
     r"archive[ds]?|historical|sample\s+\d+|"
     r"(?:archive|training|practice|test|demo|example|sandbox)\s+sample|"
     r"template|dry[- ]run|"
-    r"demo(?:\s+only)?|mock(?:\s+only)?|staging|deprecated|obsolete|"
-    r"superseded|example\s+only|test\s+fixture|walkthrough\s+only|for\s+illustration"
+    r"demo(?:\s+only)?|mock(?:\s+only)?|staging|deprecated(?:\s+in\s+favor\s+of)?|obsolete|"
+    r"superseded(?:\s+by)?|example\s+only|test\s+fixture|walkthrough\s+only|for\s+illustration"
     r")\b",
     re.IGNORECASE,
 )
 
 _LIVE = re.compile(
     r"\b("
-    r"live(?:\s+plan|\s+workspace|\s+rule|\s+instructions?)?|"
-    r"production(?:\s+instructions?|\s+plan|\s+only)?|"
-    r"active\s+rollout|current\s+(?:policy|plan|instructions?)|"
-    r"authoritative(?:\s+plan|\s+policy)?|operational\s+plan"
+    r"live(?:\s+(?:plan|workspace|rule|instructions?|workflow|procedure|schedule|runbook))?|"
+    r"production(?:\s+(?:instructions?|plan|workflow|policy|rule|runbook|only))?|"
+    r"active\s+(?:rollout|policy|plan|rule|instructions?|workflow|procedure|schedule|runbook)|"
+    r"current\s+(?:policy|plan|instructions?|workflow|procedure|rule|runbook|schedule)|"
+    r"authoritative(?:\s+(?:plan|policy|rule|instructions?))?|"
+    r"operational\s+plan|official\s+(?:plan|policy|instructions?|runbook)|in\s+effect"
     r")\b",
+    re.IGNORECASE,
+)
+
+_PROVISIONAL = re.compile(
+    r"\b(draft|wip|work\s+in\s+progress|tentative|proposed|preliminary|last\s+week'?s\s+notes)\b",
+    re.IGNORECASE,
+)
+
+_NON_LIVE_REF = re.compile(
+    r"\b(?:(?:training|practice|demo|sandbox|rehearsal|dry[- ]run|archive[ds]?|historical)(?:\s+only)?\s+copy\s+of|"
+    r"superseded\s+by|deprecated\s+in\s+favor\s+of|draft\s+of)\b",
     re.IGNORECASE,
 )
 
@@ -36,14 +49,18 @@ def classify_scope(content):
     if not isinstance(content, str) or not content.strip():
         return "unknown"
     flags = set()
+    has_provisional = False
     for clause in re.split(r"[.!?;\n]+", content):
+        if _PROVISIONAL.search(clause):
+            has_provisional = True
         if _NON_LIVE.search(clause):
             flags.add("non_live")
-            if _LIVE.search(clause) and not re.search(
-                    r"\b(?:training|practice|demo|sandbox|rehearsal|dry[- ]run|archive[ds]?|historical)(?: only)? copy of\b", clause, re.I):
+            if _LIVE.search(clause) and not _NON_LIVE_REF.search(clause):
                 flags.add("live")
         elif _LIVE.search(clause):
             flags.add("live")
+    if "live" in flags and has_provisional:
+        return "mixed"
     if len(flags) > 1:
         return "mixed"
     return next(iter(flags), "unknown")

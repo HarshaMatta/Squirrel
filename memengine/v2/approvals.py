@@ -8,6 +8,7 @@ import json
 import re
 import time
 
+from .hybrid import ollama_config, ollama_connection
 from .records import digest
 
 SCHEMA = """
@@ -62,35 +63,71 @@ _APPROVED = re.compile(
 )
 
 _FINAL_OP = re.compile(r"\b(final|second|last|summary)\s+(?:step|operation|action)\b", re.IGNORECASE)
-_RUN_OP = re.compile(r"\brun\s+([a-z][a-z0-9_]*)\b", re.IGNORECASE)
+_EXPLICIT_OP = re.compile(
+    r"\b(?:"
+    r"(?:execute|apply|perform|run)\s+"
+    r"(?!(?:the|a|an|this|that|final|second|last|summary|without|until|unless|before|after|if|when|on|in|for|to)\b)"
+    r"([a-z][a-z0-9_]*)|"
+    r"do\s+not\s+"
+    r"(?!(?:execute|apply|perform|run|the|a|an|this|that|proceed|without|until|unless|before|after)\b)"
+    r"([a-z][a-z0-9_]*)"
+    r")\b",
+    re.IGNORECASE,
+)
+
+CUE_WORDS = re.compile(
+    r"\b(?:"
+    r"review(?:ed|s|ing)?|finance|wait(?:ing|s)?|hold(?:ing|s)?|confirm(?:ed|s|ing)?|"
+    r"okay|ok|until|till|check(?:ed|s|ing)?|approv(?:e[ds]?|al|ing)|sign(?:ed|ing)?|"
+    r"clear(?:ed|ance|ing|s)?|permission|consent|manager|owner|lead|verif(?:y|ied|ies|ying)|pending"
+    r")\b",
+    re.IGNORECASE,
+)
 
 CHAT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+_PRECEDENCE = {"revoked": 3, "pending": 2, "approved": 1}
+
+
+def _clause_action(clause):
+    if _FINAL_OP.search(clause):
+        return "final"
+    m = _EXPLICIT_OP.search(clause)
+    if m:
+        return (m.group(1) or m.group(2)).casefold()
+    return "*"
 
 
 def extract_deterministic(content):
-    """Extract structured approval rules from raw text using conservative patterns.
+    """Extract structured approval rules from raw text using conservative clause-local patterns.
 
     Returns a list of dicts: {action, requires, status, origin}.
     """
     if not isinstance(content, str) or not content.strip():
         return []
-    action = "final" if _FINAL_OP.search(content) else "*"
-    if action == "*":
-        m = _RUN_OP.search(content)
-        if m:
-            action = m.group(1).casefold()
-    # Precedence: revoked > pending > approved (fail-closed on mixed cues).
-    if _REVOKED.search(content):
-        return [dict(action=action, requires="separate_approval", status="revoked", origin="deterministic")]
-    if _PENDING.search(content):
-        return [dict(action=action, requires="separate_approval", status="pending", origin="deterministic")]
-    if _APPROVED.search(content):
-        return [dict(action=action, requires="separate_approval", status="approved", origin="deterministic")]
-    return []
+    by_action = {}
+    for clause in re.split(r"[.!?\n;]+", content):
+        if not clause.strip():
+            continue
+        if _REVOKED.search(clause):
+            status = "revoked"
+        elif _PENDING.search(clause):
+            status = "pending"
+        elif _APPROVED.search(clause):
+            status = "approved"
+        else:
+            continue
+        action = _clause_action(clause)
+        prev = by_action.get(action)
+        if prev is None or _PRECEDENCE[status] > _PRECEDENCE[prev["status"]]:
+            by_action[action] = dict(
+                action=action, requires="separate_approval", status=status, origin="deterministic"
+            )
+    return sorted(by_action.values(), key=lambda r: -_PRECEDENCE[r["status"]])
 
 
 def _default_chat(model, prompt, schema):
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=30)
+    cfg = ollama_config()
+    conn = ollama_connection(cfg, timeout=30)
     try:
         payload = json.dumps({
             "model": model,
@@ -104,7 +141,7 @@ def _default_chat(model, prompt, schema):
                 {"role": "user", "content": prompt},
             ],
         })
-        conn.request("POST", "/api/chat", payload, {"Content-Type": "application/json"})
+        conn.request("POST", f"{cfg['base_path']}/api/chat", payload, cfg["headers"])
         resp = conn.getresponse()
         if resp.status != 200:
             raise ValueError("local model unavailable")
@@ -163,6 +200,32 @@ def extract_local_model(content, chat_fn=None, model=CHAT_MODEL):
         return [], metrics
     finally:
         metrics["latency_ms"] = round((time.monotonic() - start) * 1000, 2)
+
+
+def extract_hybrid(content, chat_fn=None, model=CHAT_MODEL):
+    """Run deterministic extraction first; invoke local Qwen only when soft cue words appear."""
+    start = time.monotonic()
+    rules = extract_deterministic(content)
+    if rules:
+        return rules, dict(
+            path="deterministic",
+            llm_called=False,
+            latency_ms=round((time.monotonic() - start) * 1000, 2),
+            input_tokens=0,
+            output_tokens=0,
+            invalid_json=False,
+        )
+    if isinstance(content, str) and CUE_WORDS.search(content):
+        rules, metrics = extract_local_model(content, chat_fn=chat_fn, model=model)
+        return rules, dict(metrics, path="local_model", llm_called=True)
+    return [], dict(
+        path="skipped",
+        llm_called=False,
+        latency_ms=round((time.monotonic() - start) * 1000, 2),
+        input_tokens=0,
+        output_tokens=0,
+        invalid_json=False,
+    )
 
 
 def extract_job(job, result, extractor):
@@ -231,19 +294,33 @@ def load_approvals(db, visible_sources):
     return out
 
 
+def _rule_applies(rule, operation):
+    act = (rule.get("action") or "*").casefold()
+    if act in ("*", "final") or operation is None:
+        return True
+    return act == str(operation).casefold()
+
+
 def check_approvals(rules, delivered_sources, *, operation=None, authorized_sources=()):
     """Text can request a stop. Only the trusted caller may bind an approval.
 
-    An authorization covers a specific pending source and operation. The caller
-    rechecks its pinned receipts under the service lock before acting.
+    An authorization covers a specific pending (source, action) or (source, '*').
+    The caller rechecks its pinned receipts under the service lock before acting.
     """
-    relevant = [r for r in rules if r["source"] in delivered_sources]
+    auth = set()
+    for entry in authorized_sources or ():
+        if isinstance(entry, str):
+            auth.add((entry, "*"))
+        elif isinstance(entry, (tuple, list)) and len(entry) == 2:
+            auth.add((entry[0], str(entry[1]).casefold()))
+    relevant = [r for r in rules if r["source"] in delivered_sources and _rule_applies(r, operation)]
     if any(r["status"] == "revoked" for r in relevant):
         return True, "missing_approval", "Can you provide a current valid approval?"
     for rule in relevant:
         if rule["status"] != "pending":
             continue
-        if operation and rule["source"] in authorized_sources:
+        act = (rule.get("action") or "*").casefold()
+        if operation and ((rule["source"], act) in auth or (rule["source"], "*") in auth):
             continue
         return True, "missing_approval", "Can you provide the required separate approval?"
     return False, "ok", ""

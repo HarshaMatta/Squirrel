@@ -1,7 +1,14 @@
 """Tests for short citation aliases and strict JSON enum schema."""
 import unittest
 
-from memengine.v2.citations import assign_aliases, citation_schema, resolve_aliases
+from memengine.v2.citations import (
+    assign_aliases,
+    citation_schema,
+    resolve_aliases,
+    role_schema,
+    truncate_citable,
+    valid_roles,
+)
 
 
 class ShortCitationTests(unittest.TestCase):
@@ -28,6 +35,19 @@ class ShortCitationTests(unittest.TestCase):
 
         empty = citation_schema(["sum"], [])
         self.assertEqual(empty["properties"]["sources"]["maxItems"], 0)
+
+    def test_valid_roles_default_and_truncate_citable(self):
+        six = {str(i): "plan" for i in range(1, 7)}
+        schema = role_schema(six)
+        self.assertTrue(valid_roles(six, schema))
+        self.assertFalse(valid_roles(six, schema, max_citable=4))
+        self.assertTrue(valid_roles(six, schema, max_citable=6))
+
+        kept, truncated = truncate_citable(["s1", "s2", "s3", "s4", "s5"], 3)
+        self.assertEqual(kept, ["s1", "s2", "s3"])
+        self.assertEqual(truncated, 2)
+        self.assertEqual(truncate_citable(["s1", "s2"], None), (["s1", "s2"], 0))
+        self.assertEqual(truncate_citable(["s1", "s2"], 4), (["s1", "s2"], 0))
 
 
 if __name__ == "__main__":

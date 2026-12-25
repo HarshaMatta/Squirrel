@@ -79,7 +79,7 @@ def role_schema(mapping, *, distinguish_quotes=False, include_evidence=False):
             "properties": {k: {"type": "string", "enum": roles} for k in keys}}
 
 
-def valid_roles(value, schema, *, max_citable=4, citable_roles=CITABLE_ROLES):
+def valid_roles(value, schema, *, max_citable=None, citable_roles=CITABLE_ROLES):
     if not isinstance(schema, dict) or not isinstance(schema.get("properties"), dict):
         return False
     props = schema["properties"]
@@ -89,6 +89,18 @@ def valid_roles(value, schema, *, max_citable=4, citable_roles=CITABLE_ROLES):
     if max_citable is not None and sum(role in citable_roles for role in value.values()) > max_citable:
         return False
     return True
+
+
+def truncate_citable(selected_ids, max_citable):
+    """Enforce a caller-side citation cap deterministically, returning (kept, truncated_count)."""
+    ids = list(selected_ids)
+    if max_citable is None:
+        return ids, 0
+    if type(max_citable) is not int or max_citable < 0:
+        raise ValueError("max_citable must be a non-negative integer or None")
+    if len(ids) > max_citable:
+        return ids[:max_citable], len(ids) - max_citable
+    return ids, 0
 
 
 def role_counts(value):

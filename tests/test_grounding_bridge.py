@@ -101,7 +101,8 @@ class SourceRoles(unittest.TestCase):
                     {"1": "plan", "2": "invented"}, {"1": True, "2": "checklist"}):
             self.assertFalse(citations.valid_roles(bad, schema))
         five = {str(i): "plan" for i in range(5)}
-        self.assertFalse(citations.valid_roles(five, citations.role_schema(five)))
+        self.assertTrue(citations.valid_roles(five, citations.role_schema(five)))
+        self.assertFalse(citations.valid_roles(five, citations.role_schema(five), max_citable=4))
 
     def test_only_selected_ids_resolve(self):
         from collections import Counter

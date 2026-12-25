@@ -6,6 +6,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -13,7 +14,7 @@ from uuid import uuid4
 from ..baselines import count
 from ..interface import check_budget
 from ..notes import encode, safe_key, text
-from . import approvals, catalog, context, ingestion, scope
+from . import approvals, capture, catalog, context, ingestion, readiness, scope
 from .records import Chunk, Claim, Entity, Evidence, Revision, digest, export
 
 SCHEMA = """
@@ -94,6 +95,8 @@ class Service(catalog.Catalog, context.Context):
         self.changed = threading.Condition()
         self.stop = threading.Event()
         self.sessions = {}
+        self.metrics = Counter()
+        self._metrics_lock = threading.Lock()
         self.worker = None
         self.processor = processor
         self.approval_extractor = approval_extractor or approvals.extract_deterministic
@@ -103,7 +106,7 @@ class Service(catalog.Catalog, context.Context):
             self.db.row_factory = sqlite3.Row
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA secure_delete=ON")
-            self.db.executescript(SCHEMA + catalog.SCHEMA + context.SCHEMA + scope.SCHEMA + approvals.SCHEMA)
+            self.db.executescript(SCHEMA + catalog.SCHEMA + context.SCHEMA + scope.SCHEMA + approvals.SCHEMA + capture.SCHEMA)
             with self.transaction():
                 self.db.execute("""UPDATE jobs SET state=CASE WHEN attempts>=? THEN 'failed'
                     ELSE 'pending' END,error='interrupted' WHERE state='running'""", (MAX_ATTEMPTS,))
@@ -140,9 +143,6 @@ class Service(catalog.Catalog, context.Context):
         return self.db.execute(sql, params).fetchone()
 
     def _audit(self, actor, action, decision):
-        if (decision == "allow" and action in {"rights", "revoke", "restrict", "delete"}
-                and hasattr(self, "hybrid")):
-            self.hybrid.invalidate()
         self.db.execute("INSERT INTO audit VALUES(?,?,?,?,?)", (
             time.time(), actor["user"] if actor else None, actor["agent"] if actor else None,
             action, decision))
@@ -153,6 +153,13 @@ class Service(catalog.Catalog, context.Context):
         with self.transaction():
             self.db.execute("INSERT OR REPLACE INTO rights VALUES(?,?,?,?,?)",
                             (*scope, actions(permissions)))
+            if hasattr(self, "hybrid"):
+                grant_ids = [r[0] for r in self.db.execute(
+                    "SELECT id FROM grants WHERE user=? AND space=? AND task=? AND policy=?", scope)]
+                self.hybrid.invalidate_actors(grant_ids)
+                scope_grant_ids = [r[0] for r in self.db.execute(
+                    "SELECT id FROM grants WHERE space=? AND task=? AND policy=?", scope[1:])]
+                self.hybrid.invalidate_source(None, scope_grant_ids)
             self._audit(dict(user=user, agent="owner"), "rights", "allow")
             self.changed.notify_all()
 
@@ -177,6 +184,11 @@ class Service(catalog.Catalog, context.Context):
             if not actor:
                 raise Unavailable()
             self.db.execute("UPDATE grants SET active=0 WHERE id=?", (key,))
+            if hasattr(self, "hybrid"):
+                self.hybrid.invalidate_actor(key)
+                scope_grant_ids = [r[0] for r in self.db.execute(
+                    "SELECT id FROM grants WHERE space=? AND task=? AND policy=?", self._scope(actor))]
+                self.hybrid.invalidate_source(None, scope_grant_ids)
             self._audit(actor, "revoke", "allow")
             self.changed.notify_all()
 
@@ -236,8 +248,13 @@ class Service(catalog.Catalog, context.Context):
         self.db.execute("DELETE FROM dependencies WHERE target=?", (sid,))
         if parent and hasattr(self, "hybrid"):
             self.hybrid.invalidate_revision(parent)
+            if self.one("SELECT 1 FROM private_sources WHERE source=?", sid):
+                grant_ids = [r[0] for r in self.db.execute(
+                    "SELECT id FROM grants WHERE space=? AND task=? AND policy=?", self._scope(actor))]
+                self.hybrid.invalidate_source(None, grant_ids)
         scope.remove(self.db, sid)
         approvals.remove(self.db, sid)
+        capture.remove(self.db, sid)
         rev, job = identity(), identity()
         self.db.execute("INSERT INTO formats VALUES(?,?,?,?,NULL)", (rev, kind, strategy, encode(metadata)))
         self.db.execute("INSERT INTO revisions VALUES(?,?,?,?,?)",
@@ -281,9 +298,11 @@ class Service(catalog.Catalog, context.Context):
         sid = src["id"]
         if type(retain) is not bool or (retain and action != "delete"):
             raise ValueError("invalid retention option")
+        is_private = bool(self.one("SELECT 1 FROM private_sources WHERE source=?", sid))
         if not retain:
             self.db.execute("DELETE FROM dependencies WHERE origin=?", (sid,))
         scope.remove(self.db, sid)
+        capture.remove(self.db, sid)
         if action == "restrict":
             self.db.execute("UPDATE sources SET restricted=1,version=version+1 WHERE id=?", (sid,))
         else:
@@ -295,10 +314,16 @@ class Service(catalog.Catalog, context.Context):
             self.db.execute("DELETE FROM revisions WHERE source=?", (sid,))
             self.db.execute("DELETE FROM claims WHERE source=?", (sid,))
             self.db.execute("UPDATE jobs SET state='superseded' WHERE source=?", (sid,))
+        if hasattr(self, "hybrid"):
+            grant_ids = [r[0] for r in self.db.execute(
+                "SELECT id FROM grants WHERE space=? AND task=? AND policy=?", self._scope(actor))]
+            self.hybrid.invalidate_source(source, grant_ids)
+            if is_private:
+                self.hybrid.invalidate_source(None, grant_ids)
         return dict(version=version+1)
 
     def call(self, token, operation, **args):
-        if operation not in {"submit", "contribute", "restrict", "delete", "job", "inspect", "retrieve", "parts", "shared", "dependencies", "search", "expand"}:
+        if operation not in {"submit", "contribute", "restrict", "delete", "job", "inspect", "retrieve", "parts", "shared", "dependencies", "search", "expand", "readiness"}:
             raise ValueError("unknown operation")
         if not isinstance(token, str):
             raise PermissionError()
@@ -310,6 +335,8 @@ class Service(catalog.Catalog, context.Context):
                 return self._search(key, **args)
             if operation == "retrieve":
                 return self._retrieve(key, **args)
+            if operation == "readiness":
+                return self._readiness(key, **args)
             with self.transaction():
                 actor = self._auth(key, action)
                 if operation == "expand":
@@ -447,6 +474,88 @@ class Service(catalog.Catalog, context.Context):
             self._audit(actor, "retrieve", "allow")
             return result
 
+    def _readiness(self, key, *, query=None, source=None, operation=None, action=None,
+                   conditions=None, budget=650, mode="strong", strategy="union"):
+        op = operation if operation is not None else action
+        if query is None and source is None:
+            raise ValueError("query or source required")
+        if query is not None and not isinstance(query, str):
+            raise ValueError("invalid query")
+        if query is not None:
+            text(query)
+        if source is not None:
+            safe_key(source)
+        if op is not None and (type(op) is not str or not op):
+            raise ValueError("invalid operation")
+        if conditions is not None and type(conditions) is not list:
+            raise ValueError("invalid conditions")
+        if mode not in ("progressive", "strong") or strategy not in ("lexical", "bm25", "graph", "rerank", "union"):
+            raise ValueError("invalid readiness options")
+        check_budget(budget)
+        tags = {text(t) for t in conditions or []}
+        if source is not None:
+            try:
+                retrieval = self._retrieve(key, source, query=query or "", budget=budget, mode=mode)
+            except Unavailable:
+                with self.changed:
+                    actor = self.one("SELECT * FROM grants WHERE id=?", key)
+                    self._audit(actor, "readiness", "allow")
+                return readiness.abstain_response()
+            except FreshnessUnavailable:
+                with self.changed:
+                    actor = self._auth(key, "read")
+                    visible = self._visible(actor)
+                    stale = sorted({s["name"] for s in visible if s["state"] != "complete"}
+                                   | ({source} if any(s["name"] == source for s in visible) else set()))
+                    self._audit(actor, "readiness", "allow")
+                cited = stale or ["supporting_evidence"]
+                return readiness.clarify_response(
+                    "refresh_support",
+                    cited,
+                    f"Support in {', '.join(cited)} is stale or incomplete; can you confirm or refresh the current revision?",
+                )
+            with self.changed:
+                actor = self._auth(key, "read")
+                visible = self._visible(actor)
+                items = self._items(actor, visible, mode == "strong")
+                if "live" in tags:
+                    items = self._filter_non_live(visible, items)
+                rules = approvals.load_approvals(self.db, visible)
+                res = readiness.evaluate_readiness(
+                    retrieval=retrieval, items=items, visible=visible, approval_rules=rules,
+                    source=source, operation=op, conditions=tags,
+                )
+                self._audit(actor, "readiness", "allow")
+                return res
+
+        try:
+            delivery = self._search(key, query, budget=budget, strategy=strategy, conditions=conditions, mode=mode)
+        except FreshnessUnavailable:
+            with self.changed:
+                actor = self._auth(key, "read")
+                visible = self._visible(actor)
+                stale = sorted({s["name"] for s in visible if s["state"] != "complete"})
+                self._audit(actor, "readiness", "allow")
+            cited = stale or ["supporting_evidence"]
+            return readiness.clarify_response(
+                "refresh_support",
+                cited,
+                f"Support in {', '.join(cited)} is stale or incomplete; can you confirm or refresh the current revision?",
+            )
+        with self.changed:
+            actor = self._auth(key, "read")
+            visible = self._visible(actor)
+            items = self._items(actor, visible, mode == "strong")
+            if "live" in tags:
+                items = self._filter_non_live(visible, items)
+            rules = approvals.load_approvals(self.db, visible)
+            res = readiness.evaluate_readiness(
+                delivery=delivery, items=items, visible=visible, approval_rules=rules,
+                operation=op, conditions=tags,
+            )
+            self._audit(actor, "readiness", "allow")
+            return res
+
     def _eligible(self, job):
         try:
             actor = self._auth(job["actor"], "submit")
@@ -475,6 +584,7 @@ class Service(catalog.Catalog, context.Context):
             result = ingestion.plan(job["content"], job["kind"] or "text", job["strategy"],
                                     json.loads(job["metadata"] or "{}"), job["previous"])
             approval_rows = approvals.extract_job(job, result, self.approval_extractor) if success else []
+            capture_rows = capture.extract_job(job, result) if success else []
         except Exception:
             success = False
         with self.transaction():
@@ -491,6 +601,7 @@ class Service(catalog.Catalog, context.Context):
                 catalog.publish(self.db, job, result)
                 scope.index_job(self.db, job, result)
                 approvals.publish(self.db, job["source"], approval_rows)
+                capture.publish(self.db, job["source"], capture_rows)
                 state, error = "complete", None
             self.db.execute("UPDATE jobs SET state=?,error=? WHERE id=?", (state, error, job["id"]))
             self.changed.notify_all()

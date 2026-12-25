@@ -97,6 +97,10 @@ class Catalog:
                 self.db.execute("DELETE FROM rules WHERE actor=? AND name=? AND code=?", key)
             else:
                 self.db.execute("INSERT OR REPLACE INTO rules VALUES(?,?,?,?)", (*key, text(assertion)))
+            if hasattr(self, "hybrid"):
+                grant_ids = [r[0] for r in self.db.execute(
+                    "SELECT id FROM grants WHERE space=? AND task=? AND policy=?", self._scope(actor))]
+                self.hybrid.invalidate_source(None, grant_ids)
             self._audit(actor, "disclosure_rule", "allow")
 
     def _shared(self, actor):

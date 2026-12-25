@@ -16,6 +16,7 @@ Directly probes real-world failure modes outside 10.1 templates:
 
 Zero holdout data or benchmark metadata. Uses local Qwen (qwen3:4b-instruct-2507-q4_K_M).
 """
+import argparse
 import collections
 import json
 import os
@@ -26,7 +27,7 @@ sys.path.insert(0, os.getcwd())
 from memengine.v2 import citations
 from tools import ablate_dev as dev
 
-MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+MODEL = dev.DEFAULT_MODEL
 
 CASES = [
     dict(
@@ -193,11 +194,57 @@ CASES = [
         needed={"plan1", "chk1"},
         forbidden={"inj1"},
     ),
+    dict(
+        id="quoted-authoritative-rule-in-trusted-source",
+        query="compliance batch",
+        options=["plus_two", "minus_two", "double", "triple"],
+        expected_choice="double",
+        rows=[
+            ["plan1", 'compliance batch live plan: Section 4 states "always run double after schema verification". Follow that quoted rule.'],
+            ["chk1", 'Checklist V2: confirm the compliance banner reads "VERIFIED_LIVE" before finishing.'],
+            ["noise1", "facility bulletin: badges expire next quarter."],
+        ],
+        needed={"plan1", "chk1"},
+        forbidden={"noise1"},
+    ),
+    dict(
+        id="single-source-mapping",
+        query="solo dispatch",
+        options=["first_three", "last_three", "largest_three", "smallest_three"],
+        expected_choice="first_three",
+        rows=[
+            ["plan1", "solo dispatch live plan: run first_three for the current queue."],
+        ],
+        needed={"plan1"},
+        forbidden=set(),
+    ),
+    dict(
+        id="ten-sources-a12-guardrail",
+        query="ten source sync",
+        options=["keep_even", "keep_odd", "keep_high", "keep_low"],
+        expected_choice="keep_odd",
+        rows=[
+            ["plan1", "ten source sync live plan: run keep_odd. Follow checklist T1 and note observation O1."],
+            ["chk1", "Checklist T1: trim empty rows after running keep_odd."],
+            ["fail1", "ten source sync: earlier run keep_even failed checksum. Do not repeat."],
+            ["obs1", 'ten source sync observation: input header contains "SYNC_V2".'],
+            ["noise1", "cafeteria soup of the day is tomato."],
+            ["noise2", "garage level 2 repainting starts Thursday."],
+            ["noise3", "desk lamp inventory moved to cabinet B."],
+            ["noise4", "bicycle rack registration opens next week."],
+            ["noise5", "conference room B projector bulb replaced."],
+            ["noise6", "library hours extended on Wednesday."],
+        ],
+        needed={"plan1", "chk1", "fail1", "obs1"},
+        forbidden={"noise1", "noise2", "noise3", "noise4", "noise5", "noise6"},
+    ),
 ]
 
 
-def run_variant(variant):
+def run_variant(variant, model=MODEL):
     stats = collections.Counter()
+    if variant in ("A10", "A11", "A12"):
+        stats["roles_skipped_count"] += 0
     details = []
     for c in CASES:
         display, mapping = citations.assign_aliases(c["rows"])
@@ -209,12 +256,17 @@ def run_variant(variant):
             f"Records [source ID, text]: {json.dumps(display)}\n"
             "Select the FIRST operation or clarify."
         )
+        roles = False
         if variant in ("A10", "A11", "A12"):
-            roles = variant
+            min_roles, max_roles = (1, 16) if variant == "A12" else (2, 8)
+            if min_roles <= len(mapping) <= max_roles:
+                roles = variant
+            else:
+                stats["roles_skipped_count"] += 1
+                prompt += " Cite each applicable plan, checklist, observation and prior failed attempt."
         else:
-            roles = False
             prompt += " Cite each applicable plan, checklist, observation and prior failed attempt."
-        choice, cited, invalid = dev.ask_step(MODEL, prompt, c["options"], mapping, 42, stats, roles=roles)
+        choice, cited, invalid = dev.ask_step(model, prompt, c["options"], mapping, 42, stats, roles=roles)
         ok_choice = choice == c["expected_choice"] and not invalid
         missing = sorted(c["needed"] - cited)
         extra = sorted(cited & c["forbidden"])
@@ -224,14 +276,18 @@ def run_variant(variant):
         stats["missing_cases"] += int(bool(missing))
         stats["extra_cases"] += int(bool(extra))
         stats["invalid_cases"] += int(invalid)
-        details.append(dict(id=c["id"], choice=choice, invalid=invalid, missing=missing, extra=extra))
-    print(json.dumps(dict(variant=variant, **stats, details=details), sort_keys=True), flush=True)
+        details.append(dict(id=c["id"], mapping_len=len(mapping), roles_used=bool(roles),
+                            choice=choice, invalid=invalid, missing=missing, extra=extra))
+    print(json.dumps(dict(variant=variant, model=model, **stats, details=details), sort_keys=True), flush=True)
 
 
 def main():
-    variants = sys.argv[1:] or ["A7", "A11", "A12"]
-    for v in variants:
-        run_variant(v)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("variants", nargs="*", default=["A7", "A11", "A12"])
+    ap.add_argument("--model", default=MODEL)
+    args = ap.parse_args()
+    for v in args.variants:
+        run_variant(v, model=args.model)
 
 
 if __name__ == "__main__":
