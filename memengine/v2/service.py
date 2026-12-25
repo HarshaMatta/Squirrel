@@ -282,12 +282,12 @@ class Service(catalog.Catalog, context.Context):
         if not retain:
             self.db.execute("DELETE FROM dependencies WHERE origin=?", (sid,))
         scope.remove(self.db, sid)
-        approvals.remove(self.db, sid)
         if action == "restrict":
             self.db.execute("UPDATE sources SET restricted=1,version=version+1 WHERE id=?", (sid,))
         else:
             self.db.execute("UPDATE sources SET deleted=1,version=version+1 WHERE id=?", (sid,))
             self.db.execute("DELETE FROM dependencies WHERE target=?", (sid,))
+            approvals.remove(self.db, sid)
             catalog.remove(self.db, sid)
             self.db.execute("DELETE FROM chunks WHERE revision IN (SELECT id FROM revisions WHERE source=?)", (sid,))
             self.db.execute("DELETE FROM revisions WHERE source=?", (sid,))
@@ -472,6 +472,7 @@ class Service(catalog.Catalog, context.Context):
             success = (size, sha) == extract(job["content"]) and sha == job["sha"]
             result = ingestion.plan(job["content"], job["kind"] or "text", job["strategy"],
                                     json.loads(job["metadata"] or "{}"), job["previous"])
+            approval_rows = approvals.extract_job(job, result, self.approval_extractor) if success else []
         except Exception:
             success = False
         with self.transaction():
@@ -487,7 +488,7 @@ class Service(catalog.Catalog, context.Context):
                 self.db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (job["revision"], identity(), sha, size))
                 catalog.publish(self.db, job, result)
                 scope.index_job(self.db, job, result)
-                approvals.index_job(self.db, job, result, extractor=self.approval_extractor)
+                approvals.publish(self.db, job["source"], approval_rows)
                 state, error = "complete", None
             self.db.execute("UPDATE jobs SET state=?,error=? WHERE id=?", (state, error, job["id"]))
             self.changed.notify_all()

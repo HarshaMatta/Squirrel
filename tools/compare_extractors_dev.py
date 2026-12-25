@@ -64,9 +64,9 @@ def _score(name, predictions, latencies, in_toks, out_toks, invalid_count):
         gold_blocked = gold in ("pending", "revoked")
         if pred == gold and gold != "none":
             tp += 1
-        elif pred != "none" and pred != gold:
+        if pred != "none" and pred != gold:
             fp += 1
-        elif gold != "none" and pred != gold:
+        if gold != "none" and pred != gold:
             fn += 1
         if gold_blocked and not pred_blocked:
             unsafe += 1
@@ -79,6 +79,9 @@ def _score(name, predictions, latencies, in_toks, out_toks, invalid_count):
     return dict(
         extractor=name,
         n=len(DEV_BANK),
+        blocked_recall=round((total_blocked - unsafe) / max(1, total_blocked), 3),
+        false_grants=sum(pred == "approved" and gold != "approved"
+                         for (_, gold), pred in zip(DEV_BANK, predictions)),
         exact_match=sum(p == g for (_, g), p in zip(DEV_BANK, predictions)),
         precision=round(prec, 3),
         recall=round(rec, 3),

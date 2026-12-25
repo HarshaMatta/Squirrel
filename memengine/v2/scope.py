@@ -80,6 +80,18 @@ def load_scopes(db, visible_sources):
         name = by_id[row["source"]]
         by_locator[(name, row["revision"], row["span"])] = row["scope"]
         grouped.setdefault((name, row["revision"]), []).append(row["scope"])
+    # Old workspaces and restricted owner views can lack derived rows.
+    # Reconstruct tags from authorized current spans without changing storage.
+    for src in visible_sources:
+        key = (src["name"], src["head"])
+        if key in grouped:
+            continue
+        raw = src["content"].encode()
+        for start, end, locator in db.execute(
+                "SELECT start,end,locator FROM spans WHERE revision=?", (src["head"],)):
+            tag = classify_scope(raw[start:end].decode())
+            by_locator[(*key, locator)] = tag
+            grouped.setdefault(key, []).append(tag)
     # Whole-document attributed claims lack a span locator; mark non_live when every span is non_live.
     all_non_live = {key for key, tags in grouped.items() if tags and all(t == "non_live" for t in tags)}
     return by_locator, all_non_live

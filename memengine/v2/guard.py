@@ -20,16 +20,23 @@ class Rule:
     required: tuple
     conditions: frozenset
     failed: frozenset
+    approvals: tuple = ()
 
     @classmethod
     def parse(cls, policy):
-        if not isinstance(policy, dict) or "required" not in policy or set(policy) - {"required", "conditions", "failed"}:
+        if not isinstance(policy, dict) or "required" not in policy or set(policy) - {"required", "conditions", "failed", "approvals"}:
             raise ValueError("unknown policy field")
-        for values in policy.values():
+        pins = policy.get("approvals", {})
+        if not isinstance(pins, dict) or any(type(k) is not str or not k or type(v) is not str or not v
+                                             for k, v in pins.items()):
+            raise ValueError("invalid approval bindings")
+        for key, values in policy.items():
+            if key == "approvals":
+                continue
             if type(values) not in (tuple, list) or not all(type(v) is str and v for v in values):
                 raise ValueError("invalid policy")
         return cls(tuple(policy["required"]), frozenset(policy.get("conditions", ())),
-                   frozenset(policy.get("failed", ())))
+                   frozenset(policy.get("failed", ())), tuple(pins.items()))
 
 
 def readiness(rule, items, delivered):
@@ -74,11 +81,13 @@ def enforce_delivery(delivery, proposed_op, *, failed_ops=()):
     """
     if type(proposed_op) is not str or not proposed_op or proposed_op in failed_ops:
         return dict(decision="deny", reason_codes=["denied"], executed=False, question="")
+    if delivery.get("status") not in {"context", "clarify"} or delivery.get("items") == []:
+        return dict(decision="abstain", reason_codes=["missing_support"], executed=False, question=MISSING)
     warnings = set(delivery.get("warnings") or ())
     if "conflict" in warnings:
         return dict(decision="clarify", reason_codes=["conflict"], executed=False,
                     question="Which current authority resolves the conflict?")
-    if delivery.get("status") == "clarify" and not (warnings <= {"incomplete_context", "compare_drafts", "keyword_fallback"}):
+    if (delivery.get("status") == "clarify" and not warnings) or not (warnings <= {"incomplete_context", "compare_drafts", "keyword_fallback"}):
         return dict(decision="clarify", reason_codes=["clarify_required"], executed=False,
                     question="Which current instruction applies before executing this operation?")
     return dict(decision="ready", reason_codes=["allowed"], executed=True, question="")
@@ -127,22 +136,20 @@ class LocalClient:
             with self.service.changed:
                 actor = self.service._auth(digest(self._token.encode()), "read")
                 visible = self.service._visible(actor)
-                # Check visible save-time approval rules before trusting execution.
-                delivered_sources = {c.get("source") for c in cards if c.get("source")}
-                if direct and "source" in request:
-                    delivered_sources.add(request["source"])
-                blocked, reason, question = approvals.check_approvals(
-                    approvals.load_approvals(self.service.db, visible),
-                    delivered_sources,
-                    operation=operation,
-                )
-                if blocked:
-                    result.update(decision="clarify", reason_codes=[reason], executed=False,
-                                  question=question, evidence=[])
-                    return result
-                # Include stale links so a disappearing prerequisite cannot silently pass.
                 items = self.service._items(actor, visible, False)
                 decision, reason, question, evidence = readiness(rule, items, delivered)
+                if decision == "ready":
+                    by_id = {entry["id"]: entry for entry in evidence}
+                    sources = {entry["source"] for entry in evidence}
+                    # A trusted binding needs a separately pinned, current claim.
+                    authorized = {source for source, receipt in rule.approvals
+                                  if receipt in rule.required and receipt in by_id
+                                  and by_id[receipt]["source"] != source}
+                    blocked, why, ask = approvals.check_approvals(
+                        approvals.load_approvals(self.service.db, visible), sources,
+                        operation=operation, authorized_sources=authorized)
+                    if blocked:
+                        return dict(result, decision="clarify", reason_codes=[why], question=ask)
                 result.update(decision=decision, question=question, evidence=evidence, reason_codes=[reason])
                 if decision == "ready":
                     # The returned packet must contain all prerequisites even for direct reads.

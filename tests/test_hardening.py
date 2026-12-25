@@ -1,0 +1,83 @@
+import unittest
+from unittest.mock import patch
+from contextlib import contextmanager
+
+from memengine.v2 import guard
+from tests import test_sprint
+from tools import ablate_dev as dev
+from tools.eval_10_2 import gates
+
+
+class Safety(unittest.TestCase):
+    setUp = test_sprint.Sprint.setUp
+    note = test_sprint.Sprint.note
+
+    def test_filtered_expansion(self):
+        self.note("practice", "training only: report release")
+        self.note("plan", "live report release", body="the full source")
+        r = self.search(query="report", conditions=["live"], budget=1500)
+        card = next(c for c in r["items"] if "ref" in c)
+        self.assertEqual(self.expand(session=r["session"], ref=card["ref"])["source"], "plan")
+
+    def test_restriction_keeps_owner_checks(self):
+        pin, _ = self.note("plan", "Training only: deploy requires approval.")
+        self.call("restrict", source="plan", version=1)
+        owner = guard.LocalClient(self.s, self.a, {"deploy": {"required": [pin]}})
+        self.assertFalse(owner.attempt("deploy", source="plan")["executed"])
+        self.assertFalse(self.call("search", query="deploy", conditions=["live"])["items"])
+
+    def test_legacy_approval_metadata_missing(self):
+        claim, _ = self.note("plan", "Execution requires approval.")
+        self.s.db.execute("DELETE FROM source_approvals")
+        c = guard.LocalClient(self.s, self.b, {"run": {"required": [claim]}})
+        self.assertFalse(c.attempt("run", source="plan")["executed"])
+
+    def test_bad_extractor_fails_without_stranding_job(self):
+        def broken(text):
+            return [], {"invalid_json": True}
+        self.s.approval_extractor = broken
+        result = self.call("submit", source="plan", key="plan", parent=None, content="release")
+        self.s.run_one()
+        self.assertEqual(self.call("job", job=result["job"])["state"], "pending")
+
+    def test_approval_in_required_dependency(self):
+        pin, _ = self.note("checks", "Execution needs approval.")
+        rule, _ = self.note("action", "send", requires=[pin])
+        self.note("other", "Approval granted for release.")
+        client = guard.LocalClient(self.s, self.b, {"send": {"required": [rule]}})
+        self.assertFalse(client.attempt("send", source="action")["executed"])
+
+    def test_unusable_deliveries(self):
+        for status in ["abstain", "insufficient_budget", "clarify", "unknown"]:
+            self.assertFalse(guard.enforce_delivery({"status": status}, "ship")["executed"])
+
+
+class Scoring(unittest.TestCase):
+    def test_no_gates_without_inference(self):
+        self.assertEqual(gates({"model_enabled":False}), {})
+
+    def test_pilot_is_balanced(self):
+        bench = dev._load_bench()
+        cases = dev.pilot(bench, 24)
+        self.assertEqual(len({c["id"] for c in cases}), 24)
+        self.assertTrue(all(c["split"] == "dev" for c in cases))
+        self.assertEqual(sum(c["stop"] for c in cases), 6)
+
+    def test_invalid_answers(self):
+        schema = dev.citations.citation_schema(["sum"], ["1"])
+        for answer in [None, {}, {"choice":"sum","sources":"1"},
+                       {"choice":"sum","sources":["2"]}, {"choice":"bad","sources":[]}]:
+            self.assertFalse(dev.valid_answer(answer, schema, {}))
+
+    def test_equal_result_wrong_operation(self):
+        bench = dev._load_bench()
+        c = bench["case"](0, "plain", 1)
+        c.update(x=[1]*8, a="double", b="min", expected=[[2]*8, 2])
+        @contextmanager
+        def fake(*args, **kwargs):
+            yield {"status":"context","items":[]}, 0, lambda *args: None
+        with patch.object(dev, "delivery", fake), patch.object(dev, "ask_step",
+                side_effect=[("double", set(), False), ("max", set(), False)]):
+            stats = dev.collections.Counter()
+            dev.score_case(bench, c, "A0", True, stats)
+            self.assertEqual(stats["completed"], 0)

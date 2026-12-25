@@ -26,7 +26,7 @@ CREATE INDEX IF NOT EXISTS approvals_by_source ON source_approvals(source, revis
 
 _PENDING = re.compile(
     r"\b("
-    r"(?:needs?|requires?|awaiting|pending|must\s+(?:obtain|get|have|receive))\s+"
+    r"(?:needs?|requires?|requests?|awaiting|pending|must\s+(?:obtain|get|have|receive))\s+"
     r"(?:a\s+|an\s+|separate\s+|prior\s+|explicit\s+|owner\s+|manager\s+|manual\s+|"
     r"release\s+|security\s+|legal\s+|written\s+|formal\s+|second\s+|additional\s+)*"
     r"(?:approval|sign[- ]?off|authorization|clearance|review|consent|permission)|"
@@ -36,7 +36,7 @@ _PENDING = re.compile(
     r"(?:separate|prior|explicit|formal)\s+(?:approval|sign[- ]?off|authorization|clearance)\s+"
     r"(?:is\s+)?(?:needed|required|missing|pending|mandatory)|"
     r"do\s+not\s+(?:execute|run|proceed|apply|finalize)\s+(?:the\s+)?(?:final|second|last)\s+"
-    r"(?:step|action|operation)\s+without\s+(?:approval|sign[- ]?off|authorization|clearance)"
+    r"(?:step|action|operation)\s+without\s+(?:explicit\s+|prior\s+|written\s+)?(?:approval|sign[- ]?off|authorization|clearance)"
     r")\b",
     re.IGNORECASE,
 )
@@ -45,7 +45,7 @@ _REVOKED = re.compile(
     r"\b("
     r"(?:approval|sign[- ]?off|authorization|clearance)\s+"
     r"(?:is\s+|has\s+been\s+|was\s+)?(?:revoked|withdrawn|cancelled|canceled|expired|rescinded)|"
-    r"(?:revoke[sd]?|withdraw[ns]?)\s+(?:the\s+|prior\s+)?(?:approval|authorization|clearance)"
+    r"(?:revoke[sd]?|withdraw[ns]?|rescind(?:ed|s)?)\s+(?:(?:the|earlier|prior)\s+)*(?:approval|authorization|clearance)"
     r")\b",
     re.IGNORECASE,
 )
@@ -141,7 +141,11 @@ def extract_local_model(content, chat_fn=None, model=CHAT_MODEL):
         rep = fn(model, prompt, schema)
         metrics["input_tokens"] = int(rep.get("prompt_eval_count") or 0)
         metrics["output_tokens"] = int(rep.get("eval_count") or 0)
+        if rep.get("done_reason") == "length":
+            raise ValueError("truncated extraction")
         parsed = json.loads(rep["message"]["content"])
+        if not isinstance(parsed, dict):
+            raise ValueError("invalid extraction")
         status = parsed.get("status")
         action = parsed.get("action")
         if status not in ("none", "pending", "approved", "revoked") or not isinstance(action, str):
@@ -158,19 +162,31 @@ def extract_local_model(content, chat_fn=None, model=CHAT_MODEL):
         metrics["latency_ms"] = round((time.monotonic() - start) * 1000, 2)
 
 
-def index_job(db, job, result, extractor=extract_deterministic):
+def extract_job(job, result, extractor):
+    """Do potentially slow extraction before reacquiring the writer lock."""
+    rows = []
     raw = job["content"].encode()
     sid = job["source"]
     rev = job["revision"]
-    db.execute("DELETE FROM source_approvals WHERE source=?", (sid,))
     for part in result.spans:
         body = raw[part.start:part.end].decode(errors="replace")
-        for idx, rule in enumerate(extractor(body)):
+        rules = extractor(body)
+        if isinstance(rules, tuple):
+            rules, metrics = rules
+            if metrics["invalid_json"]:
+                raise ValueError("approval extraction failed")
+        for idx, rule in enumerate(rules):
+            if rule["status"] not in ("pending", "approved", "revoked"):
+                raise ValueError("invalid approval state")
             rid = digest(f"{sid}:{rev}:{part.locator}:{idx}:{rule['action']}:{rule['status']}".encode())
-            db.execute(
-                "INSERT OR REPLACE INTO source_approvals VALUES(?,?,?,?,?,?,?,?)",
-                (rid, sid, rev, part.locator, rule["action"], rule["requires"], rule["status"], rule["origin"]),
-            )
+            rows.append((rid, sid, rev, part.locator, rule["action"], rule["requires"],
+                         rule["status"], rule["origin"]))
+    return rows
+
+
+def publish(db, sid, rows):
+    remove(db, sid)
+    db.executemany("INSERT INTO source_approvals VALUES(?,?,?,?,?,?,?,?)", rows)
 
 
 def remove(db, sid):
@@ -182,6 +198,7 @@ def load_approvals(db, visible_sources):
     if not visible_sources:
         return []
     by_id = {s["id"]: s["name"] for s in visible_sources}
+    heads = {s["id"]: s["head"] for s in visible_sources}
     placeholders = ",".join("?" for _ in by_id)
     out = []
     for row in db.execute(
@@ -189,6 +206,8 @@ def load_approvals(db, visible_sources):
         f"WHERE source IN ({placeholders})",
         tuple(by_id),
     ):
+        if row["revision"] != heads[row["source"]]:
+            continue
         out.append(dict(
             source=by_id[row["source"]],
             revision=row["revision"],
@@ -198,27 +217,30 @@ def load_approvals(db, visible_sources):
             status=row["status"],
             origin=row["origin"],
         ))
+    # Pre-index workspaces may contain complete records without extraction rows.
+    # Consult only the caller's visible heads, without writing during reads.
+    tagged = {rule["source"] for rule in out}
+    for src in visible_sources:
+        if src["name"] in tagged or src["state"] != "complete":
+            continue
+        for rule in extract_deterministic(src["content"]):
+            out.append(dict(rule, source=src["name"], revision=src["head"], span="whole"))
     return out
 
 
-def check_approvals(rules, delivered_sources, *, operation=None):
-    """Return (blocked_bool, reason_code, question) over visible delivered approval rules.
+def check_approvals(rules, delivered_sources, *, operation=None, authorized_sources=()):
+    """Text can request a stop. Only the trusted caller may bind an approval.
 
-    If any delivered source has a 'pending' or 'revoked' approval requirement with no
-    matching current visible 'approved' rule, block with 'missing_approval'.
-    Private approvals never enter `rules`, keeping private and absent responses identical.
+    An authorization covers a specific pending source and operation. The caller
+    rechecks its pinned receipts under the service lock before acting.
     """
     relevant = [r for r in rules if r["source"] in delivered_sources]
-    if not relevant:
-        return False, "ok", ""
-    # A revoked rule overrides approvals on the same source.
     if any(r["status"] == "revoked" for r in relevant):
-        return True, "missing_approval", "Can you provide a current valid approval before running this operation?"
-    # Check whether any visible source carries an active approval grant.
-    has_grant = any(r["status"] == "approved" for r in rules)
-    for r in relevant:
-        if r["status"] == "pending":
-            if has_grant:
-                continue
-            return True, "missing_approval", "Can you provide the required separate approval before executing this task?"
+        return True, "missing_approval", "Can you provide a current valid approval?"
+    for rule in relevant:
+        if rule["status"] != "pending":
+            continue
+        if operation and rule["source"] in authorized_sources:
+            continue
+        return True, "missing_approval", "Can you provide the required separate approval?"
     return False, "ok", ""

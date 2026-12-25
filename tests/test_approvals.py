@@ -65,11 +65,19 @@ class ApprovalsTests(unittest.TestCase):
         self.assertEqual(missing_res, private_res)
         self.assertEqual(c.count, 0)
 
-        # Adding a visible current approval allows execution.
-        self.note("public_ok", "Approval granted for live execution.")
-        allowed = c.attempt("double", query="live plan", budget=1600)
+        # Visibility does not grant authority. Bind both receipts in trusted policy.
+        receipt, rev = self.note("public_ok", "Approval granted for live execution.")
+        self.assertFalse(c.attempt("double", query="live plan", budget=1600)["executed"])
+        c = LocalClient(self.s, self.b, {"double": {
+            "required": [plan, receipt], "approvals": {"plan": receipt}}})
+        allowed = c.attempt("double", query="live", budget=1600)
         self.assertEqual(allowed["decision"], "ready")
         self.assertTrue(allowed["executed"])
+        self.assertEqual(c.count, 1)
+        self.call("submit", key="withdraw", source="public_ok", parent=rev,
+                  kind="document", content="Approval revoked.")
+        self.s.run_one()
+        self.assertFalse(c.attempt("double", query="live", budget=1600)["executed"])
         self.assertEqual(c.count, 1)
 
 

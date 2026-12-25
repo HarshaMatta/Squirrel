@@ -48,6 +48,7 @@ class Session:
     fingerprint: str
     refs: dict
     strong: bool
+    live: bool = False
 
 
 def cost(response):
@@ -352,6 +353,9 @@ class Context:
                     card["provenance"] = "whole_document"
                 evidence = self._inspect(actor, name, c["revision"], c["span"])
                 if c["span"]:
+                    span = self.one("SELECT locator FROM spans WHERE id=? AND revision=?", c["span"], c["revision"])
+                    if span:
+                        evidence["locator"] = span["locator"]
                     evidence["chunk"] = c["span"]
                 # Attributed claims match only their own assertion and conditions.
                 # Source passages stay independently indexed and discoverable regardless
@@ -499,7 +503,7 @@ class Context:
                 while self.sessions and (len(self.sessions)>=256 or next(iter(self.sessions.values())).expires<=now):
                     self.sessions.pop(next(iter(self.sessions)))
                 self.sessions[session] = Session(key, now+SESSION_TTL, int(result["remaining"]),
-                                                 self._fingerprint(items), refs, strong)
+                                                 self._fingerprint(items), refs, strong, "live" in tags)
             self._audit(actor, "search", "allow")
             return result
 
@@ -509,7 +513,10 @@ class Context:
         if (not state or state.actor!=actor["id"] or state.expires<=time.monotonic()
                 or type(ref) is not int or ref not in state.refs):
             raise Unavailable()
-        items = self._items(actor, self._visible(actor), state.strong)
+        sources = self._visible(actor)
+        items = self._items(actor, sources, state.strong)
+        if state.live:
+            items = self._filter_non_live(sources, items)
         if self._fingerprint(items)!=state.fingerprint:
             del self.sessions[session]
             raise Unavailable()
