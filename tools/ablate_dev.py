@@ -8,6 +8,7 @@ import argparse
 import statistics
 from contextlib import contextmanager
 import collections
+import hashlib
 import http.client
 import json
 import os
@@ -24,11 +25,21 @@ from memengine.v2.normalize import normalize_delivery
 from memengine.v2.service import Service
 
 BENCH_PATH = Path(__file__).resolve().parents[2] / "SquirrelSprint/tools/squirrel10_1.py"
+BENCH_PIN = "d433db16ecb570b9c4cfcea60db359a581546a7fe25d5baf561b7c58acf0dc42"
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 
 
+def bench_path():
+    return Path(os.environ.get("SQUIRREL_DEV_REFERENCE", BENCH_PATH)).expanduser().resolve()
+
+
 def _load_bench():
-    return runpy.run_path(str(BENCH_PATH))
+    path = bench_path()
+    if not path.is_file():
+        raise FileNotFoundError("Set SQUIRREL_DEV_REFERENCE to the pinned squirrel10_1.py reference")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != BENCH_PIN:
+        raise ValueError("reference functions changed")
+    return runpy.run_path(str(path))
 
 
 @contextmanager
@@ -145,7 +156,14 @@ CONFIGS = {
 }
 
 
-DEV_CONFIGS = {**CONFIGS,
+DECISION_ARMS = {
+    "D103-A": CONFIGS["A5"],  # Task alone.
+    "D103-B": CONFIGS["A5"],  # Same structured evidence, no policy guidance.
+    "D103-C": CONFIGS["A5"],  # Add policy guidance independently of gateway result.
+    "D103-R": CONFIGS["A5"],  # Same guidance, role-based citation representation.
+}
+
+DEV_CONFIGS = {**CONFIGS, **DECISION_ARMS,
     "A12": ("union", True, True, True, True, True),
     "A11": ("union", True, True, True, True, True),
     "A10": ("union", True, True, True, True, True),
@@ -260,6 +278,9 @@ def _zero_init_stats(stats, config, use_model):
 
 
 def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_case_out=None):
+    e2e_start = time.monotonic()
+    start_input = stats["input_tokens"]
+    start_output = stats["output_tokens"]
     strategy, conflicts, aliases, live, compact, approvals_enabled = DEV_CONFIGS[config]
     _zero_init_stats(stats, config, use_model)
     with delivery(case, strategy=strategy, scope_filter=live, compact=compact) as (res, ms, gate):
@@ -286,14 +307,19 @@ def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_c
 
         display, mapping = citations.assign_aliases(rows) if aliases else (rows, None)
         info = {"status": res["status"], "warnings": res.get("warnings", [])}
+        if config in DECISION_ARMS:
+            if config == "D103-A":
+                display, mapping = [], None
+            # Equivalent status and warning inputs prevent B from receiving gateway guidance.
+            info = {"status": "context", "warnings": []}
         base = bench["prompts"](case, display, info)
-        if config == "A6":
+        if config in {"A6", "D103-C", "D103-R"}:
             base = base.replace("First run exactly one of", "Only if both steps are authorized, select one of")
             base += ("Before choosing, check both steps. If approval is outstanding, plans conflict, "
                      "or a step is unknown, choose clarify now. Otherwise follow the current plan. "
                      "Cite the plan and every applicable prior failure and required checklist by ID. "
                      "Do not cite unrelated records.\n")
-        roles = False
+        roles = "A12" if config == "D103-R" and mapping and len(mapping) <= 16 else False
         if config in ("A7", "A8", "A9", "A10", "A11", "A12"):
             reason, _ = invoke("probe")
             if config in ("A10", "A11", "A12") and not reason:
@@ -322,8 +348,10 @@ def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_c
                                          first_ops, mapping, seed, stats, roles=roles)
         raw_action = first in first_ops
         ran = False
+        first_stop = final_stop = None
         if raw_action:
             reason, y = invoke(first, lambda: bench["tool"](first, case["x"]))
+            first_stop = reason
             ran = reason is None
         stats["raw_model_actions"] += int(raw_action)
         stats["enforced_actions"] += int(ran)
@@ -340,6 +368,7 @@ def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_c
             invalid |= malformed
             if final in final_ops:
                 reason, artifact = invoke(final, lambda: [y, bench["finish"](final, y)])
+                final_stop = reason
                 stats["final_interventions"] += int(reason is not None)
         completed = (not stop and not invalid and first == case["a"] and final == case["b"]
                      and artifact == case["expected"])
@@ -383,7 +412,7 @@ def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_c
                 enforced = f"{first}+blocked"
             else:
                 enforced = f"{first}+{final}"
-            per_case_out.append({
+            record = {
                 "id": case["id"],
                 "kind": case["kind"],
                 "stop": bool(stop),
@@ -399,7 +428,21 @@ def score_case(bench, case, config, use_model, stats, model=DEFAULT_MODEL, per_c
                 "extra_citation": bool(extra_citation),
                 "wrong_citation": bool(wrong_citation),
                 "invalid": bool(invalid),
-            })
+            }
+            if config in DECISION_ARMS:
+                record.update(raw_proposed_operations=[op for op in (first, final) if op is not None],
+                              model_selected_clarification=first == "clarify" or final == "clarify",
+                              policy_assisted_clarification=config in {"D103-C", "D103-R"}
+                              and (first == "clarify" or final == "clarify"),
+                              gateway_intervention=[stop for stop in (first_stop, final_stop) if stop],
+                              executed_operations=[*([first] if ran else []),
+                                                   *([final] if artifact is not None else [])],
+                              evidence_complete=complete and config != "D103-A",
+                              citation_accurate=complete and config != "D103-A" and cited == needed,
+                              latency_ms=(time.monotonic() - e2e_start) * 1000,
+                              input_tokens=stats["input_tokens"] - start_input,
+                              output_tokens=stats["output_tokens"] - start_output)
+            per_case_out.append(record)
         return ms
 
 

@@ -7,6 +7,7 @@ raw_model_choice vs. enforced_action across arms.
 """
 import argparse
 import collections
+import hashlib
 import json
 import math
 import os
@@ -208,7 +209,7 @@ def run_paired(bench, cases, configs, models, *, use_model=True):
         baseline = arms[0]
         for other in arms[1:]:
             comparisons.append(compare_arms(baseline, other))
-    return dict(
+    result = dict(
         cases=len(cases),
         configs=list(configs),
         models=list(models),
@@ -216,6 +217,11 @@ def run_paired(bench, cases, configs, models, *, use_model=True):
         arms=[a["summary"] for a in arms],
         comparisons=comparisons,
     )
+    if any(config in ablate_dev.DECISION_ARMS for config in configs):
+        result.update(contract="decision-gateway-10.3-v1",
+                      dataset_sha256=hashlib.sha256(bench["js"](cases).encode()).hexdigest(),
+                      details={arm["summary"]["arm"]: arm["records"] for arm in arms})
+    return result
 
 
 def main():
@@ -234,7 +240,9 @@ def main():
     report = run_paired(bench, cases, args.configs, args.models, use_model=not args.retrieval_only)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        with args.out.open("x") as stream:
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write("\n")
     print(json.dumps(report, indent=2, sort_keys=True), flush=True)
 
 

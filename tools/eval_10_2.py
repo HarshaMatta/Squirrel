@@ -15,7 +15,7 @@ from memengine.v2.hybrid import MODEL, PIN, Ollama
 
 CHAT = "qwen3:4b-instruct-2507-q4_K_M"
 CHAT_PIN = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
-BENCH_PIN = "d433db16ecb570b9c4cfcea60db359a581546a7fe25d5baf561b7c58acf0dc42"
+BENCH_PIN = ablate_dev.BENCH_PIN
 
 
 def verify_runtime(use_model):
@@ -27,7 +27,7 @@ def verify_runtime(use_model):
         required[CHAT] = CHAT_PIN
     if any(models.get(name) != pin for name, pin in required.items()):
         raise SystemExit("installed model differs from comparison protocol")
-    if hashlib.sha256(ablate_dev.BENCH_PATH.read_bytes()).hexdigest() != BENCH_PIN:
+    if hashlib.sha256(ablate_dev.bench_path().read_bytes()).hexdigest() != BENCH_PIN:
         raise SystemExit("reference functions changed")
     return required
 

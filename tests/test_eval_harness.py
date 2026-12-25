@@ -434,14 +434,18 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertIn("roles_skipped_count", out2)
 
     def test_reviewer_10_2_worktree_policy_review_normalized_and_out(self):
-        rev_orig = Path("/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/reviewer")
-        rev_new = Path("/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/reviewer-10.2")
+        parent = Path(__file__).resolve().parents[2]
+        rev_orig = Path(os.environ.get("SQUIRREL_POLICY_ORIGINAL", parent / "reviewer"))
+        rev_new = Path(os.environ.get("SQUIRREL_POLICY_AUDIT", parent / "reviewer-10.2"))
+        if not (rev_orig / ".git").exists() or not (rev_new / ".git").exists():
+            self.skipTest("Install the pinned independent policy worktrees to verify the integration")
         self.assertTrue((rev_new / "tools/policy_review.py").exists())
-        # Verify original reviewer stays clean on e6c00ce.
         head_orig = subprocess.check_output(
-            ["git", "-C", str(rev_orig), "rev-parse", "--short", "HEAD"], text=True
-        ).strip()
-        self.assertEqual(head_orig, "e6c00ce")
+            ["git", "-C", str(rev_orig), "rev-parse", "HEAD"], text=True).strip()
+        head_audit = subprocess.check_output(
+            ["git", "-C", str(rev_new), "rev-parse", "HEAD"], text=True).strip()
+        self.assertEqual(head_orig, "e6c00ce5dab5f4a7ff7e2c450a4e4f8e212bc916")
+        self.assertEqual(head_audit, "5d0e5e84799405164700f5f3d465aeeb5838e0e9")
         status_orig = subprocess.check_output(
             ["git", "-C", str(rev_orig), "status", "--porcelain"], text=True
         ).strip()

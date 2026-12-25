@@ -1,6 +1,7 @@
 """Private, resumable aggregate counters. Stores no prompts, answers or source IDs."""
 from collections import Counter
 from contextlib import closing
+import hashlib
 import json
 import math
 import os
@@ -20,7 +21,9 @@ def measure(path, protocol, cases, bench, *, progress=None):
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     if path.stat().st_mode & 0o077 or path.stat().st_uid != os.getuid():
         raise PermissionError("use a private checkpoint")
-    identity = json.dumps(protocol, sort_keys=True, separators=(",", ":"))
+    case_bytes = json.dumps(cases, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    identity = json.dumps(dict(protocol, checkpoint_cases=hashlib.sha256(case_bytes).hexdigest()),
+                          sort_keys=True, separators=(",", ":"))
     with closing(sqlite3.connect(path, timeout=0, isolation_level=None)) as db:
         db.execute("PRAGMA locking_mode=EXCLUSIVE")
         db.execute("BEGIN EXCLUSIVE")
@@ -35,7 +38,12 @@ def measure(path, protocol, cases, bench, *, progress=None):
         for pos, counters, ms in db.execute("SELECT * FROM completed ORDER BY position"):
             if pos != len(times) or pos >= len(cases):
                 raise ValueError("invalid checkpoint ordering")
-            stats.update(json.loads(counters))
+            partial = json.loads(counters)
+            if (not isinstance(partial, dict) or partial.get("n") != 1
+                    or any(type(value) is not int or value < 0 for value in partial.values())
+                    or type(ms) not in (float, int) or not math.isfinite(ms) or ms < 0):
+                raise ValueError("invalid checkpoint counters")
+            stats.update(partial)
             times.append(ms)
         for i in range(len(times), len(cases)):
             partial = Counter()
