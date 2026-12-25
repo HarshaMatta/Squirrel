@@ -105,6 +105,45 @@ def enforce_approvals(service, token, delivered_sources, *, operation=None):
     return dict(decision="ready", reason_codes=["allowed"], executed=True, question="")
 
 
+class DeliveryGate:
+    """Bounded in-process experiments with a trusted caller and pure local tools.
+
+    Capture state before search so a change between delivery and the first check
+    invalidates the whole operation. Never hold the lock during model inference.
+    """
+    def __init__(self, service, token):
+        self.service = service
+        self.key = digest(token.encode())
+        with service.changed:
+            self.fingerprint, _ = self._snapshot()
+
+    def _snapshot(self):
+        actor = self.service._auth(self.key, "read")
+        visible = self.service._visible(actor)
+        return self.service._fingerprint(self.service._items(actor, visible, True)), visible
+
+    def check(self, delivery, operation, *, conflicts=True, approval=True, effect=None):
+        """Return (stop reason, result). Only a fixed synthetic tool may be supplied."""
+        with self.service.changed:
+            try:
+                current, visible = self._snapshot()
+            except (PermissionError, Unavailable):
+                return "denied", None
+            if current != self.fingerprint:
+                return "stale_snapshot", None
+            if conflicts:
+                decision = enforce_delivery(delivery, operation)
+                if not decision["executed"]:
+                    return decision["reason_codes"][0], None
+            if approval:
+                sources = {item["source"] for item in delivery.get("items", [])}
+                rules = approvals.load_approvals(self.service.db, visible)
+                blocked, reason, _ = approvals.check_approvals(rules, sources, operation=operation)
+                if blocked:
+                    return reason, None
+            return None, effect() if effect is not None else None
+
+
 class LocalClient:
     """A test gateway. The sole effect is incrementing the local counter."""
     def __init__(self, service, token, policies):

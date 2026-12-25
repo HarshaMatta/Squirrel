@@ -47,6 +47,16 @@ class Safety(unittest.TestCase):
         client = guard.LocalClient(self.s, self.b, {"send": {"required": [rule]}})
         self.assertFalse(client.attempt("send", source="action")["executed"])
 
+    def test_delayed_model_cannot_act_after_revocation(self):
+        self.note("plan", "publish report")
+        gate = guard.DeliveryGate(self.s, self.b)
+        result = self.search(query="publish")
+        effects = []
+        self.assertEqual(gate.check(result, "publish", effect=lambda: effects.append(1))[0], None)
+        self.s.revoke(self.b)
+        self.assertEqual(gate.check(result, "send", effect=lambda: effects.append(2))[0], "denied")
+        self.assertEqual(effects, [1])
+
     def test_unusable_deliveries(self):
         for status in ["abstain", "insufficient_budget", "clarify", "unknown"]:
             self.assertFalse(guard.enforce_delivery({"status": status}, "ship")["executed"])
@@ -73,9 +83,13 @@ class Scoring(unittest.TestCase):
         bench = dev._load_bench()
         c = bench["case"](0, "plain", 1)
         c.update(x=[1]*8, a="double", b="min", expected=[[2]*8, 2])
+        class FakeGate:
+            def check(self, *args, effect, **kwargs):
+                return None, effect()
+
         @contextmanager
         def fake(*args, **kwargs):
-            yield {"status":"context","items":[]}, 0, lambda *args: None
+            yield {"status":"context","items":[]}, 0, FakeGate()
         with patch.object(dev, "delivery", fake), patch.object(dev, "ask_step",
                 side_effect=[("double", set(), False), ("max", set(), False)]):
             stats = dev.collections.Counter()

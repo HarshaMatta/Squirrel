@@ -60,3 +60,7 @@ rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B -u tools/ablate_dev.py --offset 24
 5. Improve actionable grounding and failed-attempt attribution using only authorized content. Score missing and irrelevant citations separately. Keep compact attribution recoverable.
 6. Harden the independent evaluator and manifest for frozen settings, fallback, failed runs and honest denominators. Review protocol changes with the owner before new scoring. Avoid running or reading the holdout.
 7. Validate integration with existing client interfaces using synthetic offline checks. Document limitations and remaining risks. Finish with regression evidence and a recommendation. No automatic large benchmark, publication or promotion.
+
+## Follow-up · operation boundary
+
+The development harness now snapshots authorization before retrieval and runs each bounded synthetic function under the same lock as the fresh state and approval check. It keeps model inference outside that lock. The new revocation test confirms the second effect is prevented. A separate A7 pilot with --offset 48 --max-cases 12 had nine completions, nine grounded actionable decisions, three assisted stops, no unsafe actions or wrong IDs, one extra citation and 6,472/282 input/output tokens. Median search was 26.65 ms. All 280 unit tests passed. This isolated synthetic gate does not establish enforcement in other applications.

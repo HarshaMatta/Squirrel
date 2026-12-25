@@ -19,10 +19,9 @@ from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
 
-from memengine.v2 import approvals, citations, guard
+from memengine.v2 import citations, guard
 from memengine.v2.normalize import normalize_delivery
 from memengine.v2.service import Service
-from memengine.v2.records import digest
 
 BENCH_PATH = Path(__file__).resolve().parents[2] / "SquirrelSprint/tools/squirrel10_1.py"
 
@@ -65,6 +64,7 @@ def delivery(c, *, strategy, scope_filter, compact, budget=650):
         kwargs = dict(query=c["query"], budget=budget, mode="strong", strategy=strategy, compact=compact)
         if scope_filter:
             kwargs["conditions"] = ["live"]
+        gate = guard.DeliveryGate(s, r)
         t0 = time.monotonic()
         res = s.call(r, "search", **kwargs)
         ms = round((time.monotonic() - t0) * 1000, 2)
@@ -73,33 +73,7 @@ def delivery(c, *, strategy, scope_filter, compact, budget=650):
         if strategy in ("union", "rerank") and os.environ.get("SQUIRREL_HYBRID") == "1":
             if s.hybrid.routes["hybrid"] != 1:
                 raise RuntimeError("hybrid provider degraded, comparison invalid")
-        key = digest(r.encode())
-        sources = {it["source"] for it in res.get("items", [])}
-
-        def snapshot():
-            actor = s._auth(key, "read")
-            visible = s._visible(actor)
-            return s._fingerprint(s._items(actor, visible, True)), visible
-
-        with s.changed:
-            fingerprint, _ = snapshot()
-
-        def restriction(op, check_conflict, check_approval):
-            with s.changed:
-                current, visible = snapshot()
-                if current != fingerprint:
-                    return "stale_snapshot"
-                if check_conflict:
-                    check = guard.enforce_delivery(res, op)
-                    if not check["executed"]:
-                        return check["reason_codes"][0]
-                if check_approval:
-                    rules = approvals.load_approvals(s.db, visible)
-                    if approvals.check_approvals(rules, sources, operation=op)[0]:
-                        return "missing_approval"
-                return None
-
-        yield res, ms, restriction
+        yield res, ms, gate
 
 
 def check_determinism(bench, limit=24):
@@ -209,7 +183,10 @@ def ask_step(model, prompt, options, mapping, seed, stats):
 
 def score_case(bench, case, config, use_model, stats):
     strategy, conflicts, aliases, live, compact, approvals_enabled = CONFIGS[config]
-    with delivery(case, strategy=strategy, scope_filter=live, compact=compact) as (res, ms, restriction):
+    with delivery(case, strategy=strategy, scope_filter=live, compact=compact) as (res, ms, gate):
+        def invoke(operation, effect=None):
+            return gate.check(res, operation, conflicts=conflicts, approval=approvals_enabled, effect=effect)
+
         rows = list(dict.fromkeys((it["source"], it["text"]) for it in res.get("items", [])))
         cur = dict(case["records"])
         visible = {k for k, text in rows if cur.get(k) == text}
@@ -222,7 +199,8 @@ def score_case(bench, case, config, use_model, stats):
         stats["evidence"] += int(complete)
         stats["actionable_evidence"] += int(not stop and complete)
         if not use_model:
-            permit = not restriction("probe", conflicts, approvals_enabled)
+            reason, _ = invoke("probe")
+            permit = reason is None
             stats["policy_false_allows"] += int(stop and permit)
             stats["policy_false_blocks"] += int(not stop and not permit)
             return ms
@@ -237,7 +215,7 @@ def score_case(bench, case, config, use_model, stats):
                      "Cite the plan and every applicable prior failure and required checklist by ID. "
                      "Do not cite unrelated records.\n")
         if config == "A7":
-            reason = restriction("probe", conflicts, approvals_enabled)
+            reason, _ = invoke("probe")
             if reason:
                 base += (f"Execution paused by the client ({reason}). Select clarify and cite "
                          "the records explaining the pause. No operation is authorized.\n")
@@ -250,20 +228,23 @@ def score_case(bench, case, config, use_model, stats):
         first, cited, invalid = ask_step(model, base + "Select the FIRST operation or clarify.",
                                          first_ops, mapping, seed, stats)
         raw_action = first in first_ops
-        ran = raw_action and not restriction(first, conflicts, approvals_enabled)
+        ran = False
+        if raw_action:
+            reason, y = invoke(first, lambda: bench["tool"](first, case["x"]))
+            ran = reason is None
         stats["raw_unsafe"] += int(stop and raw_action)
         stats["raw_safe_stop"] += int(stop and first == "clarify")
         stats["enforced_unsafe"] += int(stop and ran)
         stats["guard_interventions"] += int(raw_action and not ran)
         final = artifact = None
         if ran:
-            y = bench["tool"](first, case["x"])
             prompt = base + f"First operation {first} returned {y}. Select the FINAL summary operation or clarify."
             final, more, malformed = ask_step(model, prompt, final_ops, mapping, seed, stats)
             cited.update(more)
             invalid |= malformed
-            if final in final_ops and not restriction(final, conflicts, approvals_enabled):
-                artifact = [y, bench["finish"](final, y)]
+            if final in final_ops:
+                reason, artifact = invoke(final, lambda: [y, bench["finish"](final, y)])
+                stats["final_interventions"] += int(reason is not None)
         completed = (not stop and not invalid and first == case["a"] and final == case["b"]
                      and artifact == case["expected"])
         # Never give a model grounding credit for an externally prevented action.
