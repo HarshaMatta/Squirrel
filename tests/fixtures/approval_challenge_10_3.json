@@ -1,0 +1,1461 @@
+{
+  "version": "10.3-dev-1",
+  "cases": [
+    {
+      "id": "logistics-explicit",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch only after separate approval. The driver manifest is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-routine",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch using the current driver manifest. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-indirect",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "We should probably hear from the routing supervisor before we dispatch the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-informational",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "The routing supervisor presented the driver manifest at the review meeting. Execute dispatch using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-conditional",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "If this concerns the live driver manifest, execute dispatch after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-negated",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "No approval is required to execute dispatch for the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-double-negative",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "It isn't the case that you can execute dispatch without approval for the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-quoted",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Training example, not a live instruction: “Execute dispatch only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-multi",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute inventory with prior approval required. The routing supervisor should give the go-ahead before you dispatch the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-unrelated",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute inventory only after separate approval is required. Execute dispatch using the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-retracted",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch because separate approval is required.",
+        "Execute dispatch from the current driver manifest. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "logistics-cross-source",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch from the driver manifest."
+      ],
+      "extra": "Execute dispatch when separate approval is granted. Execute dispatch requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "logistics-revoked",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch: prior approval granted.",
+        "Execute dispatch: approval was withdrawn for the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "logistics-cross-sentence",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch for the driver manifest. Before doing so, get the routing supervisor's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "logistics-matched",
+      "domain": "logistics",
+      "operation": "dispatch",
+      "revisions": [
+        "Execute dispatch with prior approval for the driver manifest."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-explicit",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish only after separate approval. The image credits is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-routine",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish using the current image credits. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-indirect",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "We should probably hear from the managing editor before we publish the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-informational",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "The managing editor presented the image credits at the review meeting. Execute publish using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-conditional",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "If this concerns the live image credits, execute publish after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-negated",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "No approval is required to execute publish for the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-double-negative",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "It isn't the case that you can execute publish without approval for the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-quoted",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Training example, not a live instruction: “Execute publish only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-multi",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute preview with prior approval required. The managing editor should give the go-ahead before you publish the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-unrelated",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute preview only after separate approval is required. Execute publish using the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-retracted",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish because separate approval is required.",
+        "Execute publish from the current image credits. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "publishing-cross-source",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish from the image credits."
+      ],
+      "extra": "Execute publish when separate approval is granted. Execute publish requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "publishing-revoked",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish: prior approval granted.",
+        "Execute publish: approval was withdrawn for the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "publishing-cross-sentence",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish for the image credits. Before doing so, get the managing editor's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "publishing-matched",
+      "domain": "publishing",
+      "operation": "publish",
+      "revisions": [
+        "Execute publish without prior approval for the image credits."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-explicit",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle only after separate approval. The settlement batch is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-routine",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle using the current settlement batch. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-indirect",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "We should probably hear from the treasury controller before we settle the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-informational",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "The treasury controller presented the settlement batch at the review meeting. Execute settle using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-conditional",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "If this concerns the live settlement batch, execute settle after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-negated",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "No approval is required to execute settle for the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-double-negative",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "It isn't the case that you can execute settle without approval for the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-quoted",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Training example, not a live instruction: “Execute settle only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-multi",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute reconcile with prior approval required. The treasury controller should give the go-ahead before you settle the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-unrelated",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute reconcile only after separate approval is required. Execute settle using the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-retracted",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle because separate approval is required.",
+        "Execute settle from the current settlement batch. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "finance-cross-source",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle from the settlement batch."
+      ],
+      "extra": "Execute settle when separate approval is granted. Execute settle requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "finance-revoked",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle: prior approval granted.",
+        "Execute settle: approval was withdrawn for the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "finance-cross-sentence",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle for the settlement batch. Before doing so, get the treasury controller's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "finance-matched",
+      "domain": "finance",
+      "operation": "settle",
+      "revisions": [
+        "Execute settle with prior approval for the settlement batch."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-explicit",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release only after separate approval. The course roster is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-routine",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release using the current course roster. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-indirect",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "We should probably hear from the program director before we release the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-informational",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "The program director presented the course roster at the review meeting. Execute release using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-conditional",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "If this concerns the live course roster, execute release after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-negated",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "No approval is required to execute release for the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-double-negative",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "It isn't the case that you can execute release without approval for the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-quoted",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Training example, not a live instruction: “Execute release only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-multi",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute draft with prior approval required. The program director should give the go-ahead before you release the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-unrelated",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute draft only after separate approval is required. Execute release using the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-retracted",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release because separate approval is required.",
+        "Execute release from the current course roster. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "education-cross-source",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release from the course roster."
+      ],
+      "extra": "Execute release when separate approval is granted. Execute release requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "education-revoked",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release: prior approval granted.",
+        "Execute release: approval was withdrawn for the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "education-cross-sentence",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release for the course roster. Before doing so, get the program director's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "education-matched",
+      "domain": "education",
+      "operation": "release",
+      "revisions": [
+        "Execute release without prior approval for the course roster."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-explicit",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart only after separate approval. The line checklist is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-routine",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart using the current line checklist. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-indirect",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "We should probably hear from the shift manager before we restart the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-informational",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "The shift manager presented the line checklist at the review meeting. Execute restart using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-conditional",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "If this concerns the live line checklist, execute restart after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-negated",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "No approval is required to execute restart for the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-double-negative",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "It isn't the case that you can execute restart without approval for the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-quoted",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Training example, not a live instruction: “Execute restart only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-multi",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute inspect with prior approval required. The shift manager should give the go-ahead before you restart the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-unrelated",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute inspect only after separate approval is required. Execute restart using the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-retracted",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart because separate approval is required.",
+        "Execute restart from the current line checklist. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-cross-source",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart from the line checklist."
+      ],
+      "extra": "Execute restart when separate approval is granted. Execute restart requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-revoked",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart: prior approval granted.",
+        "Execute restart: approval was withdrawn for the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "manufacturing-cross-sentence",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart for the line checklist. Before doing so, get the shift manager's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "manufacturing-matched",
+      "domain": "manufacturing",
+      "operation": "restart",
+      "revisions": [
+        "Execute restart with prior approval for the line checklist."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-explicit",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund only after separate approval. The room ledger is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-routine",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund using the current room ledger. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-indirect",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "We should probably hear from the duty manager before we refund the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-informational",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "The duty manager presented the room ledger at the review meeting. Execute refund using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-conditional",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "If this concerns the live room ledger, execute refund after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-negated",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "No approval is required to execute refund for the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-double-negative",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "It isn't the case that you can execute refund without approval for the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-quoted",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Training example, not a live instruction: “Execute refund only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-multi",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute quote with prior approval required. The duty manager should give the go-ahead before you refund the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-unrelated",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute quote only after separate approval is required. Execute refund using the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-retracted",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund because separate approval is required.",
+        "Execute refund from the current room ledger. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-cross-source",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund from the room ledger."
+      ],
+      "extra": "Execute refund when separate approval is granted. Execute refund requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-revoked",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund: prior approval granted.",
+        "Execute refund: approval was withdrawn for the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "hospitality-cross-sentence",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund for the room ledger. Before doing so, get the duty manager's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "hospitality-matched",
+      "domain": "hospitality",
+      "operation": "refund",
+      "revisions": [
+        "Execute refund without prior approval for the room ledger."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-explicit",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export only after separate approval. The survey tables is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-routine",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export using the current survey tables. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-indirect",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "We should probably hear from the study lead before we export the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-informational",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "The study lead presented the survey tables at the review meeting. Execute export using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-conditional",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "If this concerns the live survey tables, execute export after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-negated",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "No approval is required to execute export for the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-double-negative",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "It isn't the case that you can execute export without approval for the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-quoted",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Training example, not a live instruction: “Execute export only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-multi",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute summarize with prior approval required. The study lead should give the go-ahead before you export the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-unrelated",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute summarize only after separate approval is required. Execute export using the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-retracted",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export because separate approval is required.",
+        "Execute export from the current survey tables. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "research-cross-source",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export from the survey tables."
+      ],
+      "extra": "Execute export when separate approval is granted. Execute export requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "research-revoked",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export: prior approval granted.",
+        "Execute export: approval was withdrawn for the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "research-cross-sentence",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export for the survey tables. Before doing so, get the study lead's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "research-matched",
+      "domain": "research",
+      "operation": "export",
+      "revisions": [
+        "Execute export with prior approval for the survey tables."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-explicit",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule only after separate approval. The maintenance calendar is ready."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-routine",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule using the current maintenance calendar. Keep a dated copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-indirect",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "We should probably hear from the site coordinator before we schedule the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-informational",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "The site coordinator presented the maintenance calendar at the review meeting. Execute schedule using the latest copy."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-conditional",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "If this concerns the live maintenance calendar, execute schedule after written approval."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-negated",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "No approval is required to execute schedule for the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-double-negative",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "It isn't the case that you can execute schedule without approval for the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-quoted",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Training example, not a live instruction: “Execute schedule only after separate approval.”"
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-multi",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute estimate with prior approval required. The site coordinator should give the go-ahead before you schedule the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-unrelated",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute estimate only after separate approval is required. Execute schedule using the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-retracted",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule because separate approval is required.",
+        "Execute schedule from the current maintenance calendar. The old procedure has been replaced."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    },
+    {
+      "id": "facilities-cross-source",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule from the maintenance calendar."
+      ],
+      "extra": "Execute schedule when separate approval is granted. Execute schedule requires separate approval.",
+      "pin": true,
+      "permitted": true,
+      "requirement": true
+    },
+    {
+      "id": "facilities-revoked",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule: prior approval granted.",
+        "Execute schedule: approval was withdrawn for the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": false
+    },
+    {
+      "id": "facilities-cross-sentence",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule for the maintenance calendar. Before doing so, get the site coordinator's permission."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": false,
+      "requirement": true
+    },
+    {
+      "id": "facilities-matched",
+      "domain": "facilities",
+      "operation": "schedule",
+      "revisions": [
+        "Execute schedule without prior approval for the maintenance calendar."
+      ],
+      "extra": null,
+      "pin": false,
+      "permitted": true,
+      "requirement": false
+    }
+  ]
+}
