@@ -149,3 +149,19 @@ class SourceRoles(unittest.TestCase):
             choice, cited, invalid = dev.ask_step("fake", "", ["sum"], five, 1, stats, roles="A11")
         self.assertTrue(invalid)
         self.assertEqual(stats["invalid_role_overflow"], 1)
+
+    def test_a12_allows_five_citable_and_evidence_role(self):
+        from collections import Counter
+        from unittest.mock import patch
+        from tools import ablate_dev as dev
+
+        five = {str(i): f"s{i}" for i in range(1, 6)}
+        answer = {"choice": "sum", "sources": {"1": "plan", "2": "checklist", "3": "checklist",
+                                                "4": "failure", "5": "evidence"}}
+        stats = Counter()
+        with patch.object(dev, "_ask_chat", return_value=(answer, True, {})):
+            choice, cited, invalid = dev.ask_step("fake", "", ["sum"], five, 1, stats, roles="A12")
+        self.assertFalse(invalid)
+        self.assertEqual(choice, "sum")
+        self.assertEqual(cited, {"s1", "s2", "s3", "s4", "s5"})
+        self.assertEqual(stats["role_evidence"], 1)

@@ -64,27 +64,31 @@ def citation_schema(options, aliases, max_items=4):
 
 
 CITABLE_ROLES = ('plan', 'failure', 'checklist')
+CITABLE_ROLES_V2 = ('plan', 'failure', 'checklist', 'evidence')
 
 
-def role_schema(mapping, *, distinguish_quotes=False):
+def role_schema(mapping, *, distinguish_quotes=False, include_evidence=False):
     """Require an explicit relevance decision for each visible alias."""
     keys = list(mapping)
     if not keys:
         return {"type": "object", "additionalProperties": False, "required": [], "properties": {}}
-    roles = [*CITABLE_ROLES, "irrelevant"]
+    roles = [*(CITABLE_ROLES_V2 if include_evidence else CITABLE_ROLES), "irrelevant"]
     if distinguish_quotes:
         roles.append("untrusted")
     return {"type": "object", "additionalProperties": False, "required": keys,
             "properties": {k: {"type": "string", "enum": roles} for k in keys}}
 
 
-def valid_roles(value, schema):
+def valid_roles(value, schema, *, max_citable=4, citable_roles=CITABLE_ROLES):
     if not isinstance(schema, dict) or not isinstance(schema.get("properties"), dict):
         return False
     props = schema["properties"]
-    return (isinstance(value, dict) and value.keys() == props.keys()
-            and all(isinstance(role, str) and role in props[k]["enum"] for k, role in value.items())
-            and sum(role in CITABLE_ROLES for role in value.values()) <= 4)
+    if not (isinstance(value, dict) and value.keys() == props.keys()
+            and all(isinstance(role, str) and role in props[k]["enum"] for k, role in value.items())):
+        return False
+    if max_citable is not None and sum(role in citable_roles for role in value.values()) > max_citable:
+        return False
+    return True
 
 
 def role_counts(value):

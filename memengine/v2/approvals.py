@@ -129,10 +129,13 @@ def extract_local_model(content, chat_fn=None, model=CHAT_MODEL):
         "additionalProperties": False,
     }
     prompt = (
-        "Does this record require separate approval/sign-off (pending), "
-        "grant approval (approved), revoke approval (revoked), or neither (none)?\n"
+        "Classify the approval state described in this record:\n"
+        "- 'pending': approval/sign-off/clearance/review is required, mandatory, needed, requested, or awaited (even if not yet obtained).\n"
+        "- 'approved': explicit approval/sign-off/clearance has already been granted, confirmed, or completed.\n"
+        "- 'revoked': a prior approval/sign-off/clearance is expired, withdrawn, revoked, cancelled, or rescinded.\n"
+        "- 'none': no approval requirement or grant is mentioned (revision updates like 'version 2 replaces version 1' are 'none').\n"
         f"Record: {content}\n"
-        "Use action='final' if approval applies to the final step, else '*'."
+        "Use action='final' if approval applies to the final/last/second step, else '*'."
     )
     fn = chat_fn or _default_chat
     start = time.monotonic()
