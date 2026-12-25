@@ -30,19 +30,15 @@ class Rule:
         if not isinstance(pins, dict):
             raise ValueError("invalid approval bindings")
         normalized_pins = []
-        for k, v in pins.items():
-            if type(k) is not str or not k or type(v) is not str or not v:
+        for binding, value in pins.items():
+            receipts = [value] if isinstance(value, str) else value
+            if (not isinstance(binding, str) or not isinstance(receipts, (list, tuple)) or not receipts
+                    or any(not isinstance(receipt, str) or not receipt for receipt in receipts)):
                 raise ValueError("invalid approval bindings")
-            if ":" in k:
-                src_part, act_part = (part.strip() for part in k.split(":", 1))
-                if not src_part or not act_part or ":" in act_part:
-                    raise ValueError("invalid approval bindings")
-                normalized_pins.append((f"{src_part}:{act_part}", v))
-            else:
-                src_part = k.strip()
-                if not src_part:
-                    raise ValueError("invalid approval bindings")
-                normalized_pins.append((src_part, v))
+            parts = [part.strip() for part in binding.split(":")]
+            if len(parts) > 2 or not all(parts):
+                raise ValueError("invalid approval bindings")
+            normalized_pins.extend((":".join(parts), receipt) for receipt in receipts)
         for key, values in policy.items():
             if key == "approvals":
                 continue
@@ -120,8 +116,8 @@ def enforce_approvals(service, token, delivered_sources, *, operation=None):
         if not sources or len(scoped) != len(sources):
             return dict(decision="abstain", reason_codes=["missing_support"], executed=False,
                         question=MISSING)
-        decision = approvals.decision(approvals.load_approvals(service.db, scoped), sources,
-                                      operation=operation)
+        decision = approvals.decision(service._approval_rules(scoped), sources,
+                                      operation=operation, aliases=service.approval_aliases)
     if decision["reason"] != "ok":
         return dict(decision="clarify", reason_codes=[decision["reason"]], executed=False,
                     question=decision["question"])
@@ -166,9 +162,8 @@ class DeliveryGate:
                 if not sources or any(heads.get(item["source"]) != item.get("revision")
                                       for item in delivery.get("items", [])):
                     return "missing_support", None
-                rules = approvals.load_approvals(self.service.db,
-                                                 [src for src in visible if src["name"] in sources])
-                decision = approvals.decision(rules, sources, operation=operation)
+                rules = self.service._approval_rules([src for src in visible if src["name"] in sources])
+                decision = approvals.decision(rules, sources, operation=operation, aliases=self.service.approval_aliases)
                 if decision["reason"] != "ok":
                     return decision["reason"], None
             return None, effect() if effect is not None else None
@@ -223,11 +218,10 @@ class LocalClient:
                             source, action = binding.strip(), "*"
                         if (receipt in rule.required and receipt in by_id
                                 and by_id[receipt]["source"] != source):
-                            authorized.add((source, action.casefold()))
+                            authorized.add((source, action.casefold(), receipt))
                     approval = approvals.decision(
-                        approvals.load_approvals(self.service.db,
-                                                 [src for src in visible if src["name"] in sources]), sources,
-                        operation=operation, authorized_sources=authorized)
+                        self.service._approval_rules([src for src in visible if src["name"] in sources]), sources,
+                        operation=operation, authorized_sources=authorized, aliases=self.service.approval_aliases)
                     if approval["reason"] != "ok":
                         return dict(result, decision="clarify", reason_codes=[approval["reason"]],
                                     question=approval["question"], approval_state=approval["state"])

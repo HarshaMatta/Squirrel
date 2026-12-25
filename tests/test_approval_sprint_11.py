@@ -1,0 +1,111 @@
+"""Regression controls for the recognition, grounding and authorization boundaries."""
+import json
+import unittest
+
+from memengine.v2 import approvals
+from memengine.v2.guard import DeliveryGate, LocalClient
+from memengine.v2.service import FreshnessUnavailable
+from tests import test_sprint
+
+
+def response(value):
+    return {"message": {"content": json.dumps(value)}}
+
+
+def obligation(clause, operation, authority, status="pending"):
+    return dict(clause=str(clause), operation=operation, authority=authority, status=status)
+
+
+class ApprovalGrounding(unittest.TestCase):
+    setUp = test_sprint.Sprint.setUp
+    note = test_sprint.Sprint.note
+
+    def use_responses(self, status, *items):
+        def chat(model, prompt, schema):
+            self.assertFalse(self.s.changed._is_owned())
+            self.assertEqual(model, "test")
+            if "status" in schema["properties"]:
+                return response(dict(status=status))
+            return response(dict(obligations=list(items)))
+        self.s.approval_extractor = approvals.Extractor("hybrid", model="test", chat=chat)
+
+    def test_deterministic_empty_hybrid_binds_gerund_across_gates(self):
+        self.use_responses("pending", obligation(2, "shipping", "Mina"))
+        body = "Préparation. Give Mina the final say on shipping."
+        receipt, revision = self.note("dispatch", body)
+        row, = self.s.db.execute("SELECT * FROM source_approvals")
+        _, start, end = row["span"].split(":")
+        self.assertEqual(body.encode()[int(start):int(end)].decode().strip(),
+                         "Give Mina the final say on shipping.")
+        self.assertEqual(row["revision"], revision)
+        self.assertEqual(row["origin"], "local_model")
+        gate = DeliveryGate(self.s, self.b)
+        packet = self.search(query="shipping", budget=1500)
+        self.assertEqual(gate.check(packet, "ship", effect=self.fail)[0], "missing_approval")
+        client = LocalClient(self.s, self.b, {op: {"required": [receipt]} for op in ("ship", "preview")})
+        self.assertFalse(client.attempt("ship", source="dispatch")["executed"])
+        self.assertTrue(client.attempt("preview", source="dispatch")["executed"])
+        self.s.approval_aliases = approvals.validate_aliases({"shipping": "send_package"})
+        ready = self.s.call(self.b, "readiness", source="dispatch", action="send_package")
+        self.assertEqual(ready["approval_state"], "pending")
+
+    def test_invalid_grounding_preserves_positive_as_unknown(self):
+        self.use_responses("pending", obligation(1, "invented", "Mina"))
+        receipt, _ = self.note("dispatch", "Give Mina the final say on shipping.")
+        client = LocalClient(self.s, self.b, {"ship": {"required": [receipt]}})
+        result = client.attempt("ship", source="dispatch")
+        self.assertFalse(result["executed"])
+        self.assertEqual(result["approval_state"], "unknown")
+
+    def test_multiple_independent_obligations_consume_distinct_pins(self):
+        def chat(model, prompt, schema):
+            if "status" not in schema["properties"]:
+                return response({"obligations": [obligation(1, "ship", "Mina"), obligation(1, "ship", "Bo")]})
+            status = "multiple" if "Mina and Bo" in prompt else "none"
+            return response(dict(status=status))
+        self.s.approval_extractor = approvals.Extractor("local_model", model="test", chat=chat)
+        work, _ = self.note("dispatch", "Mina and Bo have the final say before we ship.")
+        first, _ = self.note("receipt_one", "Current decision by Mina.")
+        second, _ = self.note("receipt_two", "Current decision by Bo.")
+        need = [work, first, second]
+        for pins, permitted in (([first], False), ([first, first], False), ([first, second], True)):
+            policy = {"ship": {"required": need, "approvals": {"dispatch:ship": pins}}}
+            client = LocalClient(self.s, self.b, policy)
+            self.assertEqual(client.attempt("ship", query="current decision Mina Bo ship",
+                                            budget=3500)["executed"], permitted)
+
+    def test_recognized_multiplicity_cannot_disappear_in_grounding(self):
+        self.use_responses("multiple", obligation(1, "ship", "Mina"))
+        self.note("dispatch", "Mina and Bo have the final say before we ship.")
+        answer = self.s.call(self.b, "readiness", source="dispatch", action="ship")
+        self.assertEqual(answer["approval_state"], "unknown")
+
+    def test_refresh_replaces_stale_index_without_changing_revision(self):
+        _, revision = self.note("dispatch", "Give Mina the final say on shipping.")
+        self.use_responses("pending", obligation(1, "shipping", "Mina"))
+        stale = self.s.call(self.b, "readiness", source="dispatch", action="ship")
+        self.assertEqual(stale["approval_state"], "unknown")
+        with self.assertRaises(PermissionError):
+            self.s.refresh_approvals(self.b, "dispatch")
+        self.assertEqual(self.s.refresh_approvals(self.a, "dispatch")["revision"], revision)
+        result = self.s.call(self.b, "readiness", source="dispatch", action="ship")
+        self.assertEqual(result["approval_state"], "pending")
+
+    def test_refresh_cannot_publish_after_revision_change(self):
+        _, revision = self.note("dispatch", "Give Mina the final say on shipping.")
+        def chat(model, prompt, schema):
+            if "status" in schema["properties"]:
+                self.call("submit", source="dispatch", key="replace", parent=revision,
+                          kind="document", content="Current workflow.")
+                return response(dict(status="pending"))
+            return response(dict(obligations=[obligation(1, "shipping", "Mina")]))
+        self.s.approval_extractor = approvals.Extractor("local_model", model="test", chat=chat)
+        with self.assertRaises(FreshnessUnavailable):
+            self.s.refresh_approvals(self.a, "dispatch")
+        self.assertIsNone(self.s.one("SELECT revision FROM approval_extractions WHERE revision=?", revision))
+
+    def test_model_none_cannot_remove_explicit_deterministic_obligation(self):
+        self.use_responses("none")
+        self.note("dispatch", "Execute ship after separate approval is required.")
+        result = self.s.call(self.b, "readiness", source="dispatch", action="ship")
+        self.assertEqual(result["approval_state"], "pending")

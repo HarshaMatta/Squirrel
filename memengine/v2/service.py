@@ -80,7 +80,11 @@ def extract(content):
 
 
 class Service(catalog.Catalog, context.Context):
-    def __init__(self, directory, *, processor=extract, approval_extractor=None):
+    def __init__(self, directory, *, processor=extract, approval_extractor=None, approval_aliases=None):
+        self.approval_aliases = approvals.validate_aliases(approval_aliases)
+        self.approval_extractor = approval_extractor or approvals.Extractor(
+            os.environ.get("SQUIRREL_APPROVAL_METHOD", "deterministic"),
+            model=os.environ.get("SQUIRREL_APPROVAL_MODEL"))
         root = Path(directory)
         if root.is_symlink() or any((p / ".git").exists() for p in (root.resolve(), *root.resolve().parents)):
             raise PermissionError("private storage required outside Git")
@@ -99,9 +103,6 @@ class Service(catalog.Catalog, context.Context):
         self._metrics_lock = threading.Lock()
         self.worker = None
         self.processor = processor
-        self.approval_extractor = approval_extractor or approvals.Extractor(
-            os.environ.get("SQUIRREL_APPROVAL_METHOD", "deterministic"),
-            model=os.environ.get("SQUIRREL_APPROVAL_MODEL"))
         try:
             fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -453,8 +454,8 @@ class Service(catalog.Catalog, context.Context):
             if action is not None:
                 text(action)
                 result["approval"] = approvals.decision(
-                    approvals.load_approvals(self.db, watch), {s["name"] for s in watch},
-                    operation=action)
+                    self._approval_rules(watch), {s["name"] for s in watch},
+                    operation=action, aliases=self.approval_aliases)
             warnings = set()
             rows = self.db.execute("""SELECT c.*, g.agent, g.user FROM claims c JOIN grants g ON c.actor=g.id
                 WHERE c.source=? ORDER BY (c.revision=?) DESC,c.rowid DESC""", (src["id"], src["head"]))
@@ -539,10 +540,10 @@ class Service(catalog.Catalog, context.Context):
                 items = self._items(actor, visible, mode == "strong")
                 if "live" in tags:
                     items = self._filter_non_live(visible, items)
-                rules = approvals.load_approvals(self.db, visible)
+                rules = self._approval_rules(visible)
                 res = readiness.evaluate_readiness(
                     retrieval=retrieval, items=items, visible=visible, approval_rules=rules,
-                    source=source, operation=op, conditions=tags,
+                    source=source, operation=op, conditions=tags, approval_aliases=self.approval_aliases,
                 )
                 self._audit(actor, "readiness", "allow")
                 return res
@@ -570,13 +571,42 @@ class Service(catalog.Catalog, context.Context):
             items = self._items(actor, visible, mode == "strong")
             if "live" in tags:
                 items = self._filter_non_live(visible, items)
-            rules = approvals.load_approvals(self.db, visible)
+            rules = self._approval_rules(visible)
             res = readiness.evaluate_readiness(
                 delivery=delivery, items=items, visible=visible, approval_rules=rules,
-                operation=op, conditions=tags,
+                operation=op, conditions=tags, approval_aliases=self.approval_aliases,
             )
             self._audit(actor, "readiness", "allow")
             return res
+
+    def _approval_rules(self, sources):
+        return approvals.load_approvals(self.db, sources, extractor=self.approval_extractor)
+
+    def refresh_approvals(self, token, source):
+        """Re-index a current revision without replacing its content or receipts."""
+        key = digest(token.encode())
+        with self.changed:
+            self._auth(key, "submit")
+            actor = self._auth(key, "read")
+            src = self._source(actor, source)
+            record = self.one("""SELECT r.source, r.id AS revision, r.content, r.sha, j.state
+                FROM revisions r JOIN jobs j ON j.revision=r.id WHERE r.id=?""", src["head"])
+            if not record or record["state"] != "complete":
+                raise FreshnessUnavailable()
+            if digest(record["content"].encode()) != record["sha"]:
+                raise Unavailable()
+            extractor = self.approval_extractor
+            if not isinstance(extractor, approvals.Extractor):
+                raise ValueError("refresh requires the versioned approval extractor")
+        extraction = approvals.extract_revision(record, extractor)
+        with self.transaction():
+            self._auth(key, "submit")
+            current = self._source(self._auth(key, "read"), source)
+            if (current["head"] != record["revision"] or current["version"] != src["version"]
+                    or self.approval_extractor is not extractor):
+                raise FreshnessUnavailable()
+            approvals.publish(self.db, record["source"], record["revision"], extraction)
+        return dict(revision=record["revision"], extraction_failed=bool(extraction[1]["failure"]))
 
     def _eligible(self, job):
         try:

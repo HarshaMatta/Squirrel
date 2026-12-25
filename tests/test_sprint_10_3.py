@@ -23,9 +23,11 @@ class ApprovalContract(unittest.TestCase):
         self.assertFalse(local.attempt("deploy", source="plan")["executed"])
 
     def test_model_failures_are_persisted_without_blocking_unrelated_work(self):
-        def unavailable(*args):
-            raise TimeoutError
-        self.s.approval_extractor = approvals.Extractor("hybrid", model="test", chat=unavailable)
+        def sometimes_unavailable(model, prompt, schema):
+            if "export" in prompt:
+                raise TimeoutError
+            return {"message": {"content": '{"status":"none"}'}}
+        self.s.approval_extractor = approvals.Extractor("hybrid", model="test", chat=sometimes_unavailable)
         blocked, _ = self.note("export", "The export needs separate approval.")
         allowed, _ = self.note("ordinary", "Schedule the weekly run.")
         policies = {"export": {"required": [blocked]}, "schedule": {"required": [allowed]}}
