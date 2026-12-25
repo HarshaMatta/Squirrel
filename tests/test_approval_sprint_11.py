@@ -49,6 +49,41 @@ class ApprovalGrounding(unittest.TestCase):
         ready = self.s.call(self.b, "readiness", source="dispatch", action="send_package")
         self.assertEqual(ready["approval_state"], "pending")
 
+    def test_grounding_schema_enumerates_only_clause_ids_from_this_revision(self):
+        seen = []
+
+        def chat(model, prompt, schema):
+            if "status" in schema["properties"]:
+                return response(dict(status="pending"))
+            excerpts = json.loads(prompt.split("\nExcerpts: ", 1)[1])
+            clause = schema["properties"]["obligations"]["items"]["properties"]["clause"]
+            self.assertEqual(clause, {"type": "string", "enum": list(excerpts)})
+            seen.append(clause["enum"])
+            return response(dict(obligations=[obligation(2, "shipping", "Mina")]))
+
+        self.s.approval_extractor = approvals.Extractor("hybrid", model="test", chat=chat)
+        self.note("dispatch", "Context. Mina has the final say on shipping.")
+        self.note("preview", "Mina has the final say on shipping.")
+        self.assertEqual(seen, [["1", "2"], ["1"]])
+        self.assertEqual(self.s.call(self.b, "readiness", source="dispatch",
+                                     action="ship")["approval_state"], "pending")
+        self.assertEqual(self.s.call(self.b, "readiness", source="preview",
+                                     action="ship")["approval_state"], "unknown")
+
+    def test_positive_with_no_clauses_clarifies_without_grounding_call(self):
+        prompts = []
+
+        def chat(model, prompt, schema):
+            prompts.append(prompt)
+            return response(dict(status="pending"))
+
+        extract = approvals.Extractor("local_model", model="test", chat=chat)
+        rules, metadata = extract("...!")
+        self.assertEqual(len(prompts), 1)
+        self.assertEqual(metadata["grounding_calls"], 0)
+        self.assertEqual(metadata["unresolved"], 1)
+        self.assertEqual([rule["status"] for rule in rules], ["unknown"])
+
     def test_invalid_grounding_preserves_positive_as_unknown(self):
         self.use_responses("pending", obligation(1, "invented", "Mina"))
         receipt, _ = self.note("dispatch", "Give Mina the final say on shipping.")
