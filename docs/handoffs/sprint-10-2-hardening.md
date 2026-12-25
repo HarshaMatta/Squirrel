@@ -51,15 +51,9 @@ rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B -u tools/ablate_dev.py --max-cases
 rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B -u tools/ablate_dev.py --offset 24 --max-cases 24 --configs A5 A7
 ```
 
-## Remaining engineering passes
+## Open questions before a long run
 
-1. Make evidence delivery and operation authorization atomic at the actual synthetic call boundary. Integrate a shared decision API for trusted client and model harness. Preserve the distinction between invalid output, proposed action, permission and execution. Verify revocation after search and between steps.
-2. Address ambiguous scope and activation on mixed passages, owner-only content and existing stores. Avoid silently losing exceptions and conditions. Add adversarial regression tests without changing approved benchmark expectations.
-3. Improve stable delivery under duplicate source text, opposite claims, legacy IDs and equal scores. Add a control-drift regression with independently varied IDs and order. Test real fresh and warm paths with common budgets.
-4. Reduce repeated indexing work, instrument embedding calls and tokens, measure cold/warm latency and peak memory. Preserve authorization partitions, snapshot rechecks and fallback.
-5. Improve actionable grounding and failed-attempt attribution using only authorized content. Score missing and irrelevant citations separately. Keep compact attribution recoverable.
-6. Harden the independent evaluator and manifest for frozen settings, fallback, failed runs and honest denominators. Review protocol changes with the owner before new scoring. Avoid running or reading the holdout.
-7. Validate integration with existing client interfaces using synthetic offline checks. Document limitations and remaining risks. Finish with regression evidence and a recommendation. No automatic large benchmark, publication or promotion.
+Measure peak memory and legacy-store behavior, test integration beyond the synthetic client and establish a repeatable improvement on actionable grounding against same-run union. Freeze the scoring protocol with the owner first. No unattended work is scheduled.
 
 ## Follow-up · operation boundary
 
@@ -85,3 +79,16 @@ Twelve development cases, source text only, same 650-unit budget, service union,
 | Repeat search | 13.47 | 20.22 | 12 | 12 | 139 |
 
 Preparation moves the document cost earlier. A single query still pays for the document embeddings. Ollama returned token counts for all measured requests.
+
+## Final matched pilot and verification
+
+The 12 cases starting at offset 60 were separate from earlier checks. Both configurations completed 9/9 actionable tasks, delivered evidence on 12/12 and executed zero unsafe operations. A5 grounded 8/9 actionable tasks with two missing citations and proposed action on all three blocked tasks. The guard stopped all three. A7 grounded 9/9 with one extra citation and stopped on 3/3 after explicit policy hints. Neither cited an unknown ID. A5 used 5946 input and 322 output tokens, A7 used 6486 and 273. One actionable win is insufficient to justify a full run.
+
+```sh
+rtk python3.12 -B tools/drift_dev.py
+rtk proxy env SQUIRREL_HYBRID=1 python3.12 -B -u tools/ablate_dev.py --offset 60 --max-cases 12 --configs A5 A7
+```
+
+Final unittest discovery passed 289 tests. Independent probes passed seven. Guarded policy_review.main with RESULTS redirected to a temporary directory passed 120 ready and 120 blocked twins plus 32 ready and 32 blocked probes with zero leaks and zero mismatches across 24 public comparisons. Checkpoint interruption and protocol mismatch tests used synthetic data. Compact attribution is recoverable on authorized expansion. No full benchmark or independent holdout was run.
+
+Historical blind totals from the archived answers joined by task for rerank before and after were 268 and 297 grounded, 50 wins, 21 losses and 505 ties. The development drift script deliberately excludes blind rows.

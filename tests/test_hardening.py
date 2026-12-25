@@ -200,3 +200,27 @@ class CompactAttribution(unittest.TestCase):
         self.assertTrue(valid(True, field))
         self.assertFalse(valid(1, field))
         self.assertFalse(valid("true", field))
+
+
+class Counterfactual(unittest.TestCase):
+    def test_swapping_random_hex_ids_cannot_change_utility_order(self):
+        from memengine.v2.context import Item, assemble
+        short = "aaaaaaaaaaaa4aaa8aaaaaaaaaaaaaaa"
+        long = "a1a1a1a1a1a141a181a1a1a1a1a1a1a1"
+        for revs in ((short, long), (long, short)):
+            items = {name: Item(dict(source=name, revision=rev, processing="complete",
+                                    freshness="current", status="source", locator="whole",
+                                    text="same content"))
+                     for name, rev in zip(("west", "east"), revs)}
+            result, _ = assemble(items, {"west": 1, "east": 1}, set(),
+                                 "adaptive", 650, 650, "x"*32)
+            self.assertEqual([c["source"] for c in result["items"]], ["east", "west"])
+
+    def test_complete_citations_normalize_without_erasing_author(self):
+        from memengine.v2.normalize import normalize_delivery
+        def normalized(uid, author):
+            return normalize_delivery({"items": [{"id": uid, "revision": uid,
+                "evidence": {"revision": uid, "latest": uid,
+                             "attribution": {"id": uid, "user": author}}}]})
+        self.assertEqual(normalized("x", "ada"), normalized("y", "ada"))
+        self.assertNotEqual(normalized("x", "ada"), normalized("x", "ben"))

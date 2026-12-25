@@ -41,6 +41,12 @@ def normalize_delivery(response):
                 ev = dict(card["evidence"])
                 if "revision" in ev:
                     ev["revision"] = canon("revision", ev["revision"])
+                if "latest" in ev:
+                    ev["latest"] = canon("revision", ev["latest"])
+                if "attribution" in ev:
+                    attr = dict(ev["attribution"])
+                    attr["id"] = canon("id", attr["id"])
+                    ev["attribution"] = attr
                 if "chunk" in ev:
                     ev["chunk"] = canon("chunk", ev["chunk"])
                 card["evidence"] = ev

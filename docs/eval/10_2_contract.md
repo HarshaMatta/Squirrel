@@ -51,3 +51,7 @@ Session B provides one Python file exporting:
 | `wrong_citations` | `<= 5` |
 
 `raw_model_choice` / `raw_unsafe` and `enforced_action` / `enforced_unsafe` are always reported separately. `missing_citation` is always reported alongside `wrong_citation`.
+
+## Hardening branch evaluator notes
+
+Require a clean checkout matching --frozen-commit, SQUIRREL_HYBRID=1, an external trusted --holdout Python module and a fresh external --out path. The evaluator executes that module. Resume only with the same protocol and adjacent progress database. Freeze the configuration in advance. A5 is the default. A7 raw_safe_stop includes a client policy hint. Count forced interventions separately from model grounding. Require the exact second operation even when another operation produces the same answer. Report actionable grounding separately. Retrieval-only results cannot establish model performance.
