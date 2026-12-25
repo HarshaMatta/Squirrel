@@ -1,0 +1,52 @@
+"""Private, resumable aggregate counters. Stores no prompts, answers or source IDs."""
+from collections import Counter
+from contextlib import closing
+import json
+import math
+import os
+from pathlib import Path
+import sqlite3
+import statistics
+
+from tools import ablate_dev
+
+
+def measure(path, protocol, cases, bench, *, progress=None):
+    """Commit one case at a time. Report results only after the full pair count."""
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError("invalid checkpoint path")
+    if not path.exists():
+        os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    if path.stat().st_mode & 0o077 or path.stat().st_uid != os.getuid():
+        raise PermissionError("use a private checkpoint")
+    identity = json.dumps(protocol, sort_keys=True, separators=(",", ":"))
+    with closing(sqlite3.connect(path, timeout=0, isolation_level=None)) as db:
+        db.execute("PRAGMA locking_mode=EXCLUSIVE")
+        db.execute("BEGIN EXCLUSIVE")
+        db.execute("CREATE TABLE IF NOT EXISTS run (id INTEGER PRIMARY KEY, protocol TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS completed (position INTEGER PRIMARY KEY, counters TEXT, ms REAL)")
+        db.execute("INSERT OR IGNORE INTO run VALUES(1, ?)", (identity,))
+        if db.execute("SELECT protocol FROM run WHERE id=1").fetchone()[0] != identity:
+            raise ValueError("checkpoint protocol mismatch")
+        db.commit()
+        stats = Counter()
+        times = []
+        for pos, counters, ms in db.execute("SELECT * FROM completed ORDER BY position"):
+            if pos != len(times) or pos >= len(cases):
+                raise ValueError("invalid checkpoint ordering")
+            stats.update(json.loads(counters))
+            times.append(ms)
+        for i in range(len(times), len(cases)):
+            partial = Counter()
+            ms = ablate_dev.score_case(bench, cases[i], protocol["config"], protocol["model_enabled"], partial)
+            db.execute("INSERT INTO completed VALUES(?,?,?)", (i, json.dumps(partial), ms))
+            stats.update(partial)
+            times.append(ms)
+            if progress and (len(times) % 10 == 0 or len(times) == len(cases)):
+                progress(len(times), len(cases))
+        if stats["n"] != len(cases):
+            raise ValueError("incomplete checkpoint")
+        return dict(config=protocol["config"], model_enabled=protocol["model_enabled"], **stats,
+                    p50_ms=round(statistics.median(times), 3),
+                    p95_ms=sorted(times)[math.ceil(.95*len(times))-1])

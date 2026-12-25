@@ -148,3 +148,30 @@ class ScopeBoundary(unittest.TestCase):
         pin, _ = self.note("practice", "Practice only: dispatch.")
         client = guard.LocalClient(self.s, self.b, {"send": dict(required=[pin], conditions=["live"])})
         self.assertFalse(client.attempt("send", source="practice")["executed"])
+
+
+class Checkpoint(unittest.TestCase):
+    def test_only_unfinished_cases_resume(self):
+        from pathlib import Path
+        import tempfile
+        from tools.eval_checkpoint import measure
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "progress.sqlite"
+            protocol = dict(config="A5", model_enabled=True)
+            seen = []
+            def score(bench, case, config, enabled, stats):
+                seen.append(case)
+                if len(seen) == 2:
+                    raise TimeoutError
+                stats["n"] += 1
+                stats["completed"] += 1
+                return case
+            with patch.object(dev, "score_case", score):
+                with self.assertRaises(TimeoutError):
+                    measure(path, protocol, [1, 2], {})
+                with self.assertRaises(ValueError):
+                    measure(path, dict(protocol, config="A7"), [1, 2], {})
+                result = measure(path, protocol, [1, 2], {})
+                self.assertEqual(result["completed"], 2)
+                self.assertEqual(result["p50_ms"], 1.5)
+                self.assertEqual(seen, [1, 2, 2])

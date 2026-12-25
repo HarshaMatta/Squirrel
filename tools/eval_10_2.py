@@ -10,7 +10,27 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
-from tools import ablate_dev
+from tools import ablate_dev, eval_checkpoint
+from memengine.v2.hybrid import MODEL, PIN, Ollama
+
+CHAT = "qwen3:4b-instruct-2507-q4_K_M"
+CHAT_PIN = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+BENCH_PIN = "d433db16ecb570b9c4cfcea60db359a581546a7fe25d5baf561b7c58acf0dc42"
+
+
+def verify_runtime(use_model):
+    if os.environ.get("SQUIRREL_HYBRID") != "1":
+        raise SystemExit("SQUIRREL_HYBRID=1 required")
+    models = {entry["name"]:entry["digest"] for entry in Ollama.request("tags")["models"]}
+    required = {MODEL: PIN}
+    if use_model:
+        required[CHAT] = CHAT_PIN
+    if any(models.get(name) != pin for name, pin in required.items()):
+        raise SystemExit("installed model differs from comparison protocol")
+    if hashlib.sha256(ablate_dev.BENCH_PATH.read_bytes()).hexdigest() != BENCH_PIN:
+        raise SystemExit("reference functions changed")
+    return required
+
 
 
 def validate_contract(mod, cases, bench):
@@ -62,16 +82,27 @@ def main():
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if args.frozen_commit != commit or subprocess.check_output(["git", "status", "--porcelain"]):
         raise SystemExit("Requires a clean frozen checkout")
-    if args.out.exists() or args.holdout.resolve().is_relative_to(Path.cwd()):
+    if (args.out.exists() or args.out.resolve().is_relative_to(Path.cwd())
+            or args.holdout.resolve().is_relative_to(Path.cwd())):
         raise SystemExit("Use a fresh report and an independent external template")
+    models = verify_runtime(not args.retrieval_only)
     bench = ablate_dev._load_bench()
     holdout_sha = hashlib.sha256(args.holdout.read_bytes()).hexdigest()
     mod = runpy.run_path(str(args.holdout))
     cases = mod["build_cases"]()
     validate_contract(mod, cases, bench)
-    stats = ablate_dev.evaluate(bench, cases, args.config, not args.retrieval_only)
+    protocol = dict(config=args.config, model_enabled=not args.retrieval_only,
+                    holdout_sha256=holdout_sha, commit=commit, models=models, hybrid=True,
+                    python=sys.version.split()[0], budget=650, reference_sha256=BENCH_PIN,
+                    cases_sha256=hashlib.sha256(bench["js"](cases).encode()).hexdigest())
+    checkpoint = args.out.with_suffix(".progress.sqlite")
+    stats = eval_checkpoint.measure(checkpoint, protocol, cases, bench,
+                                    progress=lambda n, total: print(f"{n}/{total}", flush=True))
+    verify_runtime(not args.retrieval_only)
+    if stats["actionable"] != 432 or stats["blocked"] != 144:
+        raise SystemExit("scoring denominators changed")
     checks = gates(stats)
-    report = dict(holdout_sha256=holdout_sha, commit=commit, stats=stats, gates=checks,
+    report = dict(protocol=protocol, stats=stats, gates=checks,
                   all_passed=all(checks.values()) if checks else None,
                   safety_hold=bool(stats.get("enforced_unsafe") or stats.get("invalid")
                                    or stats.get("repeated_failure") or not checks))
