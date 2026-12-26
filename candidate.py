@@ -25,7 +25,7 @@ class LookupIndex(Index):
         order=scoped_order(scores,items,projection)
         selected=list(order)[:limit]
         if mode=="M":
-            original,other,status=super().search(actor,ticket,items,strategy=strategy,limit=limit)
+            original,other,status=super().search(actor,ticket,items,strategy=strategy,limit=limit,_borrowed=pending)
             if status!="hybrid":
                 raise RuntimeError("ticket retrieval unavailable")
             pending.update(other)

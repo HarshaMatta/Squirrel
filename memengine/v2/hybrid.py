@@ -151,7 +151,7 @@ class Index:
         self.dimension = getattr(self.provider, "dimension", None)
         self.routes = Counter()
 
-    def _dense(self, actor, query, items):
+    def _dense(self, actor, query, items, *, borrowed=None):
         model = self.provider.identity()
         with self.lock:
             if self.model is not None and self.model != model:
@@ -161,6 +161,13 @@ class Index:
                         n.card["revision"], k, digest(n.searchable.encode()))
                     for k, n in items.items()}
             vectors = {k: self.cache[key] for k, key in keys.items() if key in self.cache}
+        # A second query may borrow unpublished vectors from this one snapshot.
+        # Match every cache partition field, including principal, revision and text.
+        # Publication still belongs to the caller after its authorization recheck.
+        if borrowed:
+            for k, key in keys.items():
+                if k not in vectors and key in borrowed:
+                    vectors[k] = borrowed[key]
         missing = [k for k in keys if k not in vectors]
         # Share computation within a grant only, retaining distinct provenance.
         unique = list(dict.fromkeys(items[k].searchable for k in missing))
@@ -194,7 +201,7 @@ class Index:
             scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
         return ordered({k: score for k, score in scores.items() if score > 0}, _tie_key(items)), pending
 
-    def search(self, actor, query, items, *, strategy="rerank", limit=8):
+    def search(self, actor, query, items, *, strategy="rerank", limit=8, _borrowed=None):
         if type(limit) is not int or limit < 1:
             raise ValueError("invalid limit")
         try:
@@ -206,7 +213,7 @@ class Index:
         lexical = ordered(rank(query, pool, "bm25"), tie)
         dense_on_empty = strategy == "union"
         try:
-            semantic, pending = self._dense(actor, query, pool)
+            semantic, pending = self._dense(actor, query, pool, borrowed=_borrowed)
         except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
             return merge(lexical, [], limit=limit, dense_first_on_empty_lexical=False), {}, "keyword_fallback"
         return merge(lexical, semantic, limit=limit, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
