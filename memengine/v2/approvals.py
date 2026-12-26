@@ -575,7 +575,7 @@ def decision(rules, sources, *, operation=None, authorized_sources=(), aliases=N
 
 
 # Production extraction is versioned separately from the historical dev comparators.
-_INDEX_VERSION = "approval-v7"
+_INDEX_VERSION = "approval-v8"
 _ACTION = re.compile(r"\b(?:execute|run|apply|perform)\s+([a-z][a-z0-9_]{0,63})\b", re.I)
 _BOUND_ACTION = re.compile(r"[a-z][a-z0-9_ -]{0,63}", re.I)
 _ACTION_NAME = re.compile(r"(?:[a-z][a-z0-9_ -]{0,63}|\*)", re.I)
@@ -834,10 +834,18 @@ class Extractor:
                     grounded, unresolved = self._ground(_grounding_clauses(content, masked), status, metadata)
                     rules.extend(grounded)
                     metadata["grounded_rules"] = len(grounded)
-                    required_states = {"revoked": "revoked", "conditional": "unknown",
-                                       "ambiguous": "unknown"}
+                    required_states = {"revoked": "revoked", "ambiguous": "unknown"}
                     expected = required_states.get(status)
+                    conditional_unmet = (
+                        status == "conditional"
+                        and not any(r["status"] == "unknown" for r in grounded)
+                        and (bool(_CONDITIONAL.search(masked)) or not all(
+                            r["status"] in ("pending", "revoked") and r["action"] != "*"
+                            for r in grounded
+                        ))
+                    )
                     incomplete = (not grounded or (status == "multiple" and len(grounded) < 2) or
+                                  conditional_unmet or
                                   (expected is not None and not any(r["status"] == expected for r in grounded)))
                     metadata["unresolved"] = unresolved + int(incomplete)
                     if metadata["unresolved"]:
