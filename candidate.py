@@ -14,20 +14,20 @@ _request=ContextVar("squirrel_lookup",default=None)
 
 
 class LookupIndex(Index):
-    def search(self, actor, query, items, *, strategy="rerank", limit=8):
+    def search(self, actor, query, items, *, strategy="rerank", limit=8, _borrowed=None):
         config=_request.get()
         if config is None or config[0]!=query or strategy!="union":
-            return super().search(actor,query,items,strategy=strategy,limit=limit)
+            return super().search(actor,query,items,strategy=strategy,limit=limit,_borrowed=_borrowed)
         _,ticket,projection,mode=config
-        scores,pending,route=super().search(actor,query,items,strategy=strategy,limit=max(50,limit))
+        scores,pending,route=super().search(actor,query,items,strategy=strategy,limit=max(50,limit),_borrowed=_borrowed)
         if route!="hybrid":
-            raise RuntimeError("scoped retrieval unavailable")
+            return {k:1/(pos+1) for pos,k in enumerate(list(scores)[:limit])},pending,route
         order=scoped_order(scores,items,projection)
         selected=list(order)[:limit]
         if mode=="M":
             original,other,status=super().search(actor,ticket,items,strategy=strategy,limit=limit,_borrowed=pending)
             if status!="hybrid":
-                raise RuntimeError("ticket retrieval unavailable")
+                return {k:1/(pos+1) for pos,k in enumerate(selected)},pending,status
             pending.update(other)
             selected=reserve(order,original,limit)
         return {k:1/(pos+1) for pos,k in enumerate(selected)},pending,route

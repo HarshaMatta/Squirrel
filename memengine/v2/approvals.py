@@ -575,7 +575,7 @@ def decision(rules, sources, *, operation=None, authorized_sources=(), aliases=N
 
 
 # Production extraction is versioned separately from the historical dev comparators.
-_INDEX_VERSION = "approval-v8"
+_INDEX_VERSION = "approval-v9"
 _ACTION = re.compile(r"\b(?:execute|run|apply|perform)\s+([a-z][a-z0-9_]{0,63})\b", re.I)
 _BOUND_ACTION = re.compile(r"[a-z][a-z0-9_ -]{0,63}", re.I)
 _ACTION_NAME = re.compile(r"(?:[a-z][a-z0-9_ -]{0,63}|\*)", re.I)
@@ -716,6 +716,10 @@ def _ground_candidates(parsed, clauses):
             unresolved += 1
             continue
         action, authority = action.casefold(), authority.casefold()
+        parts = action.split()
+        if (len(parts) == 2 and parts[0] in {"execute", "run", "apply", "perform"}
+                and parts[1] not in _TEXT_ACTION_STOP):
+            action = parts[1]
         key = (clause, action, authority, status)
         if key in seen:
             continue

@@ -7,18 +7,31 @@ def _unique(pairs):
         raise ValueError('duplicate field')
     return dict(pairs)
 
-def identifier(request):
+_NON_ID_FIELDS = frozenset({'region', 'environment'})
+
+def parse_request(request):
+    """Parse a projected JSON request once, rejecting duplicates, and extract a unique ID.
+
+    Scope fields ('region', 'environment') are excluded from identifier scanning so values
+    like 'prod-2' or 'staging-1' do not trigger false single-identifier ambiguity.
+    """
     if not isinstance(request,str) or len(request)>4096 or len(request.encode('utf8','replace'))>4096:
-        return None
+        return None,None
     try:
         data=json.loads(request,object_pairs_hook=_unique)
     except (ValueError,RecursionError):
-        return None
+        return None,None
     if not isinstance(data,dict):
-        return None
-    values={v.casefold() for v in data.values() if isinstance(v,str)
+        return None,None
+    values={v.casefold() for k,v in data.items()
+            if k.casefold() not in _NON_ID_FIELDS and isinstance(v,str)
             and re.fullmatch(r'[a-zA-Z]{1,16}-[0-9]{1,12}',v)}
-    return next(iter(values)) if len(values)==1 else None
+    key=next(iter(values)) if len(values)==1 else None
+    return key,data
+
+def identifier(request):
+    key,_=parse_request(request)
+    return key
 
 def expand(ticket,request):
     key=identifier(request)

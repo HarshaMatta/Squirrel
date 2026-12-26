@@ -111,7 +111,7 @@ def candidates(items):
     # An identical source excerpt must not bypass the attributed claim's links.
     def signature(node):
         c = node.card
-        body = node.evidence["content"] if c.get("detail") == "expand_for_full_excerpt" else c["text"]
+        body = node.evidence["content"] if c.get("detail") == "expand_for_full_excerpt" and node.evidence else c["text"]
         return c.get("source"), c["revision"], body.strip().casefold()
 
     claims = {signature(n) for n in items.values() if n.card.get("id") and n.card["freshness"] == "current"}
@@ -160,7 +160,11 @@ class Index:
             keys = {k: (actor, model, dim, "nomic-v1", n.card.get("source"),
                         n.card["revision"], k, digest(n.searchable.encode()))
                     for k, n in items.items()}
-            vectors = {k: self.cache[key] for k, key in keys.items() if key in self.cache}
+            vectors = {}
+            for k, key in keys.items():
+                if key in self.cache:
+                    self.cache.move_to_end(key)
+                    vectors[k] = self.cache[key]
         # A second query may borrow unpublished vectors from this one snapshot.
         # Match every cache partition field, including principal, revision and text.
         # Publication still belongs to the caller after its authorization recheck.

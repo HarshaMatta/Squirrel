@@ -144,3 +144,31 @@ class ApprovalGrounding(unittest.TestCase):
         self.note("dispatch", "Execute ship after separate approval is required.")
         result = self.s.call(self.b, "readiness", source="dispatch", action="ship")
         self.assertEqual(result["approval_state"], "pending")
+
+    def test_unconditional_pending_does_not_emit_spurious_unresolved_recognition(self):
+        self.use_responses("conditional", obligation(1, "execute ship", "", "pending"))
+        self.note("dispatch", "Execute ship requires separate approval.")
+        rules = self.s.db.execute("SELECT action, status, origin FROM source_approvals").fetchall()
+        self.assertEqual(
+            {(r["action"], r["status"], r["origin"]) for r in rules},
+            {("ship", "pending", "deterministic"), ("ship", "pending", "local_model")},
+        )
+
+    def test_genuine_conditional_keyword_remains_fail_closed(self):
+        self.use_responses("conditional", obligation(1, "ship", "", "pending"))
+        self.note("dispatch", "Execute ship requires approval if amount exceeds cap.")
+        origins = {r["origin"] for r in self.s.db.execute("SELECT origin FROM source_approvals").fetchall()}
+        self.assertIn("unresolved_recognition", origins)
+
+    def test_wrapper_verb_normalization_preserves_bare_wrapper_fail_closed(self):
+        clauses = {"1": ("Execute release requires approval. Execute the step.", 0, 53)}
+        parsed = {
+            "obligations": [
+                {"clause": "1", "operation": "execute release", "authority": "", "status": "pending"},
+                {"clause": "1", "operation": "execute", "authority": "", "status": "pending"},
+                {"clause": "1", "operation": "execute the", "authority": "", "status": "pending"},
+            ]
+        }
+        rules, unresolved = approvals._ground_candidates(parsed, clauses)
+        self.assertEqual(unresolved, 0)
+        self.assertEqual([r["action"] for r in rules], ["release", "execute", "execute the"])
