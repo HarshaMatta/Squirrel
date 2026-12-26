@@ -91,7 +91,7 @@ def group_drafts(items):
                 neighbors[key].add(other)
                 neighbors[other].add(key)
     for key, ids in neighbors.items():
-        items[key].alternatives = tuple(sorted(ids))
+        items[key].alternatives = tuple(sorted(ids, key=lambda other: content_key(items[other])))
 
 
 def assess_claim(key, items, conditions=None):
