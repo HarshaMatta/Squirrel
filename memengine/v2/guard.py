@@ -178,7 +178,7 @@ class LocalClient:
         self.service = service
         self._token = token
         self._rules = {name: Rule.parse(policy) for name, policy in policies.items()}
-        self._operation_ids = approvals.validate_operations(tuple(self._rules))
+        self._operation_ids = frozenset(name.casefold() for name in self._rules if isinstance(name, str))
         self.count = 0
 
     def attempt(self, operation, **request):
