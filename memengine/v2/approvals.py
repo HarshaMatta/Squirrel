@@ -286,6 +286,8 @@ def load_approvals(db, visible_sources, *, extractor=None):
         return []
     by_id = {s["id"]: s["name"] for s in visible_sources}
     heads = {s["id"]: s["head"] for s in visible_sources}
+    by_source = {s["id"]: s for s in visible_sources}
+    verified_content = {}
     placeholders = ",".join("?" for _ in by_id)
     out = []
     for row in db.execute(
@@ -298,7 +300,7 @@ def load_approvals(db, visible_sources, *, extractor=None):
         if (row["status"] not in {"pending", "revoked", "approved", "failed", "unknown"}
                 or not isinstance(row["action"], str) or not _ACTION_NAME.fullmatch(row["action"])):
             continue
-        out.append(dict(
+        rule = dict(
             source=by_id[row["source"]],
             revision=row["revision"],
             span=row["span"],
@@ -306,7 +308,17 @@ def load_approvals(db, visible_sources, *, extractor=None):
             requires=row["requires"],
             status=row["status"],
             origin=row["origin"],
-        ))
+        )
+        if rule["origin"] == "local_model" and rule["status"] in ("pending", "revoked", "unknown"):
+            sid = row["source"]
+            if sid not in verified_content:
+                src = by_source[sid]
+                raw = src["content"].encode()
+                verified_content[sid] = raw if digest(raw) == src["sha"] else None
+            rule["clause"] = _indexed_clause(verified_content[sid], rule["span"])
+            if rule["clause"] is None:
+                rule.update(action="*", status="failed", origin="invalid_index")
+        out.append(rule)
     indexed = {row["source"]: row for row in db.execute(
         f"SELECT * FROM approval_extractions WHERE source IN ({placeholders})", tuple(by_id))}
     counts = {}
@@ -329,6 +341,20 @@ def load_approvals(db, visible_sources, *, extractor=None):
             rules, _ = Extractor()(src["content"])
         out.extend(dict(rule, source=name, revision=head) for rule in rules)
     return out
+
+
+def _indexed_clause(raw, span):
+    """Return only the exact current-revision range recorded by the grounder."""
+    loc = re.fullmatch(r"bytes:([0-9]{1,5}):([0-9]{1,5})", span or "")
+    if raw is None or not loc:
+        return None
+    start, end = map(int, loc.groups())
+    if not 0 <= start < end <= len(raw):
+        return None
+    try:
+        return raw[start:end].decode()
+    except UnicodeDecodeError:
+        return None
 
 
 def _current_report(report, extractor):
@@ -384,11 +410,73 @@ def _operation_matches(left, right, aliases):
     return left == right or left in _gerunds(right) or right in _gerunds(left)
 
 
-def _rule_applies(rule, operation, aliases=None):
+APPLICABLE = "confirmed_applicable"
+UNRELATED = "confirmed_unrelated"
+UNRESOLVED = "unresolved"
+
+
+def validate_operations(operations):
+    """Canonical operation IDs supplied by trusted application configuration."""
+    if not isinstance(operations, (tuple, list, set, frozenset)) or any(
+            not isinstance(n, str) or not _BOUND_ACTION.fullmatch(n) for n in operations):
+        raise ValueError("approval operations must be a collection of operation identifiers")
+    return frozenset(n.casefold() for n in operations)
+
+
+def _registered_ids(label, identifiers, aliases):
+    if label in aliases:
+        return {aliases[label]}
+    if label in identifiers:
+        return {label}
+    return {n for n in identifiers if _operation_matches(label, n, aliases)}
+
+
+def _mentions_operation(clause, identity, aliases):
+    terms = {identity, *_gerunds(identity)}
+    terms.update(alias for alias, target in aliases.items() if target == identity)
+    return any(re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", clause, re.I)
+               for term in terms)
+
+
+def operation_applicability(rule, operation, *, aliases=None, operations=()):
+    """Classify a current rule's scope using application IDs and its source span."""
+    origin = rule.get("origin")
+    if origin == "unresolved_recognition":
+        return UNRESOLVED
     action = (rule.get("action") or "*").casefold()
-    return (action == "*" or (action == "final" and rule.get("origin") != "local_model")
-            or operation is None
-            or _operation_matches(action, str(operation), aliases or {}))
+    if operation is None:
+        return APPLICABLE
+    operation = str(operation).casefold()
+    aliases = aliases or {}
+    if origin != "local_model":
+        # Deterministic and application rules derive their scope structurally.
+        return (APPLICABLE if action in ("*", "final") or _operation_matches(action, operation, aliases)
+                else UNRELATED)
+    if action == "*":
+        return APPLICABLE if rule["status"] == "failed" else UNRESOLVED
+
+    identifiers = {aliases.get(n.casefold(), n.casefold()) for n in operations} | set(aliases.values())
+    # The caller's requested ID provides positive matching evidence. Only
+    # application registrations (or an explicit alias) can identify a different ID.
+    target = _registered_ids(operation, identifiers, aliases)
+    names = _registered_ids(action, identifiers if target else identifiers | {operation}, aliases)
+    if len(names) != 1 or len(target) > 1:
+        return UNRESOLVED
+    identity, = names
+    if identity in target or (not target and _operation_matches(identity, operation, aliases)):
+        return APPLICABLE
+
+    # A registered alternative cannot exclude an attempted operation also
+    # mentioned in that same evidence. Require both identities to be understood.
+    if target and identity in identifiers and rule.get("clause") and not any(
+            _mentions_operation(rule["clause"], item, aliases) for item in target):
+        return UNRELATED
+    return UNRESOLVED
+
+
+def _rule_applies(rule, operation, aliases=None, operations=()):
+    """Strict detector used by development scoring. Uncertainty is not a hit."""
+    return operation_applicability(rule, operation, aliases=aliases, operations=operations) == APPLICABLE
 
 
 def _pending_groups(rules):
@@ -435,17 +523,40 @@ def _pins_cover(rules, operation, bindings, aliases):
     return all(assign(index, set()) for index in range(len(choices)))
 
 
-def check_approvals(rules, delivered_sources, *, operation=None, authorized_sources=(), aliases=None):
-    """Use each trusted current receipt at most once for applicable obligations."""
-    aliases = aliases or {}
-    relevant = [r for r in rules if r["source"] in delivered_sources and _rule_applies(r, operation, aliases)]
+def _partition(rules, sources, operation, aliases, operations):
+    selected = []
+    unresolved = []
+    for rule in rules:
+        if rule["source"] not in sources or rule["status"] == "approved":
+            continue
+        applicability = operation_applicability(rule, operation, aliases=aliases, operations=operations)
+        if applicability == APPLICABLE:
+            selected.append(rule)
+        elif applicability == UNRESOLVED:
+            unresolved.append(rule)
+    return selected, unresolved
+
+
+def _decision_state(selected, unresolved, operation, bindings, aliases):
     for state in ("revoked", "failed", "unknown"):
-        if any(r["status"] == state for r in relevant):
-            return True, _STOP_REASONS[state], _QUESTIONS[state]
-    pending = [r for r in relevant if r["status"] == "pending"]
-    if pending and not _pins_cover(pending, operation, authorized_sources, aliases):
-        return True, _STOP_REASONS["pending"], _QUESTIONS["pending"]
-    return False, "ok", ""
+        if any(r["status"] == state for r in selected):
+            return state
+    if unresolved:
+        return "unknown"
+    pending = [r for r in selected if r["status"] == "pending"]
+    if not pending:
+        return "not_required"
+    if _pins_cover(pending, operation, bindings, aliases):
+        return "satisfied"
+    return "pending"
+
+
+def check_approvals(rules, delivered_sources, *, operation=None, authorized_sources=(), aliases=None,
+                    operations=()):
+    """Use each trusted current receipt at most once for applicable obligations."""
+    result = decision(rules, delivered_sources, operation=operation, authorized_sources=authorized_sources,
+                      aliases=aliases, operations=operations)
+    return result["reason"] != "ok", result["reason"], result["question"]
 
 
 _STOP_REASONS = dict(revoked="missing_approval", pending="missing_approval",
@@ -456,20 +567,15 @@ _QUESTIONS = dict(revoked="Can you provide a current valid approval?",
                   unknown="Which current approval requirements apply to this operation?")
 
 
-def decision(rules, sources, *, operation=None, authorized_sources=(), aliases=None):
-    selected = [r for r in rules if r["source"] in sources and _rule_applies(r, operation, aliases)]
-    blocked, reason, question = check_approvals(
-        selected, sources, operation=operation, authorized_sources=authorized_sources, aliases=aliases)
-    if blocked:
-        state = next((s for s in ("revoked", "failed", "unknown")
-                      if any(r["status"] == s for r in selected)), "pending")
-    else:
-        state = "satisfied" if any(r["status"] == "pending" for r in selected) else "not_required"
-    return dict(state=state, reason=reason, question=question)
+def decision(rules, sources, *, operation=None, authorized_sources=(), aliases=None, operations=()):
+    aliases = aliases or {}
+    selected, unresolved = _partition(rules, sources, operation, aliases, operations)
+    state = _decision_state(selected, unresolved, operation, authorized_sources, aliases)
+    return dict(state=state, reason=_STOP_REASONS.get(state, "ok"), question=_QUESTIONS.get(state, ""))
 
 
 # Production extraction is versioned separately from the historical dev comparators.
-_INDEX_VERSION = "approval-v4"
+_INDEX_VERSION = "approval-v5"
 _ACTION = re.compile(r"\b(?:execute|run|apply|perform)\s+([a-z][a-z0-9_]{0,63})\b", re.I)
 _BOUND_ACTION = re.compile(r"[a-z][a-z0-9_ -]{0,63}", re.I)
 _ACTION_NAME = re.compile(r"(?:[a-z][a-z0-9_ -]{0,63}|\*)", re.I)

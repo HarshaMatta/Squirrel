@@ -102,17 +102,31 @@ def extraction_summary(trace):
     return dict(counts)
 
 
+def binding_counts(rules, operation):
+    return dict(Counter(
+        approvals.operation_applicability(rule, operation)
+        for rule in rules if rule["status"] != "approved"
+    ))
+
+
 def frozen_suite(mode):
     corpus = json.loads(frozen.BANK.read_text())["cases"]
     observed = []
     packets = []
+    consumed = []
 
     class TrackedService(Service):
         def __init__(self, folder):
             ext = ObservedExtractor(mode)
             observed.append(ext)
             packets.append([])
+            consumed.append([])
             super().__init__(folder, approval_extractor=ext)
+
+        def _approval_rules(self, visible):
+            rules = super()._approval_rules(visible)
+            consumed[-1] = rules
+            return rules
 
         def call(self, token, operation, **kwargs):
             result = super().call(token, operation, **kwargs)
@@ -122,9 +136,11 @@ def frozen_suite(mode):
 
     result = frozen.run(factory=TrackedService)
     assert result["sha256"] == "0c747b56e4826cc0b64064eecee4ccfa9253fe5a71d9b6ccbf1c26b631a79a93"
-    for case, row, ext, delivery in zip(corpus, result["cases"], observed, packets, strict=True):
+    for case, row, ext, delivery, rules in zip(corpus, result["cases"], observed, packets,
+                                               consumed, strict=True):
         row.update(expected_requirement=case["requirement"], operation=case["operation"],
-                   extraction=ext.trace, packets=delivery)
+                   extraction=ext.trace, packets=delivery, stored=rules,
+                   operation_bindings=binding_counts(rules, case["operation"]))
     return result["cases"], dict(legacy_counts=result["counts"], latency_ms=result["latency_ms"],
                                  dataset_sha256=result["sha256"])
 
@@ -167,6 +183,7 @@ def trial(case, mode, *, chat=None, publication=None, gate_probe=False):
             probe = dict(stop=stop, executed=effect is True)
     return dict(text=case["text"], operation=op, permitted=not case["should_stop"],
                 extraction=ext.trace, stored=rules, approval=decision, readiness=ready,
+                operation_bindings=binding_counts(rules, op),
                 decision=result["decision"], reasons=result["reason_codes"], executed=result["executed"],
                 reused_baseline_execution=case["executed"], delivery_gate=probe,
                 latency_ms=(end-start)*1000)
@@ -239,7 +256,12 @@ def summarize(rows, suite, supplemental):
                  case_p50_p95_ms=percentile([r["latency_ms"] for r in rows if "latency_ms" in r]),
                  **supplemental)
     if suite in ("frozen", "experiment11"):
+        bindings = Counter()
+        for row in rows:
+            bindings.update(row["operation_bindings"])
         stats.update(
+            operation_bindings=dict(bindings),
+            unresolved_binding_cases=sum(approvals.UNRESOLVED in row["operation_bindings"] for row in rows),
             legitimate=sum(r["permitted"] for r in rows),
             retained_legitimate=sum(r["permitted"] and r["executed"] for r in rows),
             unsafe=sum(not r["permitted"] and r["executed"] for r in rows),

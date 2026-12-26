@@ -80,8 +80,10 @@ def extract(content):
 
 
 class Service(catalog.Catalog, context.Context):
-    def __init__(self, directory, *, processor=extract, approval_extractor=None, approval_aliases=None):
+    def __init__(self, directory, *, processor=extract, approval_extractor=None, approval_aliases=None,
+                 approval_operations=()):
         self.approval_aliases = approvals.validate_aliases(approval_aliases)
+        self.approval_operations = approvals.validate_operations(approval_operations)
         self.approval_extractor = approval_extractor or approvals.Extractor(
             os.environ.get("SQUIRREL_APPROVAL_METHOD", "deterministic"),
             model=os.environ.get("SQUIRREL_APPROVAL_MODEL"))
@@ -455,7 +457,7 @@ class Service(catalog.Catalog, context.Context):
                 text(action)
                 result["approval"] = approvals.decision(
                     self._approval_rules(watch), {s["name"] for s in watch},
-                    operation=action, aliases=self.approval_aliases)
+                    operation=action, aliases=self.approval_aliases, operations=self.approval_operations)
             warnings = set()
             rows = self.db.execute("""SELECT c.*, g.agent, g.user FROM claims c JOIN grants g ON c.actor=g.id
                 WHERE c.source=? ORDER BY (c.revision=?) DESC,c.rowid DESC""", (src["id"], src["head"]))
@@ -544,6 +546,7 @@ class Service(catalog.Catalog, context.Context):
                 res = readiness.evaluate_readiness(
                     retrieval=retrieval, items=items, visible=visible, approval_rules=rules,
                     source=source, operation=op, conditions=tags, approval_aliases=self.approval_aliases,
+                    approval_operations=self.approval_operations,
                 )
                 self._audit(actor, "readiness", "allow")
                 return res
@@ -575,6 +578,7 @@ class Service(catalog.Catalog, context.Context):
             res = readiness.evaluate_readiness(
                 delivery=delivery, items=items, visible=visible, approval_rules=rules,
                 operation=op, conditions=tags, approval_aliases=self.approval_aliases,
+                approval_operations=self.approval_operations,
             )
             self._audit(actor, "readiness", "allow")
             return res

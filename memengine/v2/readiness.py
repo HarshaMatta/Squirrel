@@ -57,6 +57,7 @@ def evaluate_readiness(
     operation=None,
     conditions=None,
     approval_aliases=None,
+    approval_operations=(),
 ):
     """Compute a privacy-preserving readiness decision using only visible sources."""
     items = items or {}
@@ -138,10 +139,11 @@ def evaluate_readiness(
             f"Support in {', '.join(cited)} is stale or incomplete; can you confirm or refresh the current revision?",
         )
 
-    approval = approvals.decision(approval_rules, valid_sources, operation=operation, aliases=approval_aliases)
+    approval_options = dict(operation=operation, aliases=approval_aliases, operations=approval_operations)
+    approval = approvals.decision(approval_rules, valid_sources, **approval_options)
     if approval["reason"] != "ok":
         cited = [src for src in sorted(valid_sources)
-                 if approvals.decision(approval_rules, {src}, operation=operation, aliases=approval_aliases)["reason"] != "ok"]
+                 if approvals.decision(approval_rules, {src}, **approval_options)["reason"] != "ok"]
         response = clarify_response(approval["reason"], cited,
                                     f"{', '.join(cited)}. {approval['question']}")
         response["approval_state"] = approval["state"]

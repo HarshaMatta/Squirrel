@@ -117,7 +117,8 @@ def enforce_approvals(service, token, delivered_sources, *, operation=None):
             return dict(decision="abstain", reason_codes=["missing_support"], executed=False,
                         question=MISSING)
         decision = approvals.decision(service._approval_rules(scoped), sources,
-                                      operation=operation, aliases=service.approval_aliases)
+                                      operation=operation, aliases=service.approval_aliases,
+                                      operations=service.approval_operations)
     if decision["reason"] != "ok":
         return dict(decision="clarify", reason_codes=[decision["reason"]], executed=False,
                     question=decision["question"])
@@ -163,7 +164,9 @@ class DeliveryGate:
                                       for item in delivery.get("items", [])):
                     return "missing_support", None
                 rules = self.service._approval_rules([src for src in visible if src["name"] in sources])
-                decision = approvals.decision(rules, sources, operation=operation, aliases=self.service.approval_aliases)
+                decision = approvals.decision(
+                    rules, sources, operation=operation, aliases=self.service.approval_aliases,
+                    operations=self.service.approval_operations)
                 if decision["reason"] != "ok":
                     return decision["reason"], None
             return None, effect() if effect is not None else None
@@ -175,6 +178,7 @@ class LocalClient:
         self.service = service
         self._token = token
         self._rules = {name: Rule.parse(policy) for name, policy in policies.items()}
+        self._operation_ids = approvals.validate_operations(tuple(self._rules))
         self.count = 0
 
     def attempt(self, operation, **request):
@@ -221,7 +225,8 @@ class LocalClient:
                             authorized.add((source, action.casefold(), receipt))
                     approval = approvals.decision(
                         self.service._approval_rules([src for src in visible if src["name"] in sources]), sources,
-                        operation=operation, authorized_sources=authorized, aliases=self.service.approval_aliases)
+                        operation=operation, authorized_sources=authorized, aliases=self.service.approval_aliases,
+                        operations=self._operation_ids | self.service.approval_operations)
                     if approval["reason"] != "ok":
                         return dict(result, decision="clarify", reason_codes=[approval["reason"]],
                                     question=approval["question"], approval_state=approval["state"])

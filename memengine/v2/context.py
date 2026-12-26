@@ -516,7 +516,8 @@ class Context:
                 selected = {item["source"] for item in result["items"]}
                 scoped = [src for src in visible if src["name"] in selected]
                 result["approval"] = approvals.decision(
-                    self._approval_rules(scoped), selected, operation=action, aliases=self.approval_aliases)
+                    self._approval_rules(scoped), selected, operation=action,
+                    aliases=self.approval_aliases, operations=self.approval_operations)
                 # Keep the approval signal inside the caller's serialized budget.
                 if cost(result) > budget:
                     result = dict(status="insufficient_budget", approval=result["approval"], items=[])
@@ -603,7 +604,8 @@ class Context:
             name = item.card["source"]
             scoped = [src for src in sources if src["name"] == name]
             response["approval"] = approvals.decision(
-                self._approval_rules(scoped), {name}, operation=action, aliases=self.approval_aliases)
+                self._approval_rules(scoped), {name}, operation=action,
+                aliases=self.approval_aliases, operations=self.approval_operations)
         if cost(dict(response, remaining="000000"))>state.remaining:
             response = dict(status="insufficient_budget")
         result = budgeted(response, state.remaining)
