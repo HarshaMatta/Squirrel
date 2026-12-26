@@ -1,0 +1,8 @@
+# Sprint 11.2 open issues
+
+1. **Unregistered scope remains ambiguous.** An application with no trusted identifier for the operation named in a grounded clause can still need clarification when the attempted operation is legitimate. A separate registered identity and verified evidence can establish an unrelated rule. The evaluation inputs supply their real requested operations and no dataset-specific aliases or catalogue.
+2. **False-stop result.** The semantic arms missed the no-increase target in Frozen challenge, Local model 3 → 16; Frozen challenge, Hybrid 3 → 16; Experiment 11, Local model 1 → 2; Experiment 11, Hybrid 1 → 2. Uncertainty cannot be resolved by treating a lexical mismatch as permission.
+3. **Operation mentions are bounded evidence.** A matching label and valid clause establish the current binding under the configured operation catalogue. They do not establish that every paraphrase, condition or independent authority has been recognized. Existing trusted, revision-bound approval receipts still govern authorization.
+4. **Offline recognition remains limited.** The deterministic arm executed 30/60 Experiment 11 operations labeled blocked. The offline mode is usable for narrowly structured records and does not establish broad prose coverage.
+5. **Existing indexes need refresh.** The v5 matcher invalidates stale metadata. Refresh a current revision through the existing trusted in-process API. No automatic migration or model download was added.
+6. **Holdout and promotion remain open.** This sprint completed one measured implementation cycle. The independent holdout was not accessed and no phase approval was given.
