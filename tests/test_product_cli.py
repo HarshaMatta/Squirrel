@@ -309,6 +309,14 @@ class RememberSearchTests(ProductCliCase):
         self.assertEqual(progressive["mode"], "progressive")
         self.assertEqual(progressive["status"], "context")
 
+        # Every engine strategy name is accepted and works with the default
+        # lexical configuration (experimental hybrid features stay opt-in).
+        for strategy in ("bm25", "graph", "distributional", "fusion", "rerank", "union"):
+            alternative = self.js("search", "integer cents", "--strategy", strategy)
+            self.assertEqual(alternative["status"], "context", strategy)
+            self.assertEqual(alternative["strategy"], strategy)
+            self.assertTrue(alternative["items"], strategy)
+
         # Large documents are chunked and all matches are addressable.
         large = self.js("search", "unicorn marker", "--limit", "50", "--budget", "5000")
         self.assertEqual(large["status"], "context")
@@ -963,6 +971,27 @@ class DoctorBehaviorTests(ProductCliCase):
         self.assertIsNone(result["workspace"])
         self.assertEqual({item["name"]: item["status"] for item in result["checks"]}["workspace_config"],
                          "NOT CONFIGURED")
+
+    def test_doctor_reports_unwritable_parent_before_init(self):
+        if os.geteuid() == 0:
+            self.skipTest("permission bits are not enforced for root")
+        parent = self.base / "locked"
+        parent.mkdir()
+        os.chmod(parent, 0o500)
+        self.addCleanup(os.chmod, parent, 0o700)
+        target = parent / "ws"
+        result = self.js("doctor", workspace=target, expect=1)
+        self.assertIs(result["healthy"], False)
+        by_name = {item["name"]: item for item in result["checks"]}
+        self.assertEqual(by_name["workspace_config"]["status"], "NOT CONFIGURED")
+        self.assertEqual(by_name["storage"]["status"], "NOT CONFIGURED")
+        self.assertEqual(by_name["storage_writable"]["status"], "FAIL")
+        self.assertIn("remediation", by_name["storage_writable"])
+        self.assertIn("writable", by_name["storage_writable"]["detail"])
+        self.assertEqual(by_name["schema"]["status"], "NOT CONFIGURED")
+        self.assertEqual(result["summary"]["fail"], 1)
+        self.assertFalse(target.exists())
+        self.assertNotIn("Traceback", self.cli("doctor", workspace=target, expect=1).stderr)
 
     def test_doctor_initialized_and_failure_remediation(self):
         self.init()

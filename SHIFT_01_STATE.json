@@ -3,46 +3,65 @@
   "state": "in_progress",
   "started_at": "2026-12-27T12:05:18-05:00",
   "target_end": "2026-12-27T15:05:18-05:00",
-  "updated_at": "2026-12-27T12:20:31-05:00",
+  "updated_at": "2026-12-27T12:30:22-05:00",
   "worktree": "/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01",
   "branch": "opencode/product-shift-01",
   "base_commit": "814e55d6fd506b6f36779b9febd0fe68856eafc2",
-  "latest_commit": null,
-  "active_objective": "Productize V2 memory engine as developer CLI + handoff demo + scoped MCP bridge; write docs and report",
+  "latest_commit": "1331906",
+  "active_objective": "Productize V2 memory engine as developer CLI + handoff/workspace demos + scoped MCP bridge; docs complete, final report and verification in progress",
   "completed": [
-    "verified base commit",
-    "created isolated worktree and branch",
+    "verified base commit and created isolated worktree/branch",
     "baseline unittest run: 388 passed (11.4s)",
-    "implemented memengine/cli.py (init/status/grant/restrict/remember/search/show/handoff/resume/doctor/mcp-bridge)",
-    "implemented tools/handoff_demo.py: 32/32 checks across 33 fresh processes, ~1.4s",
-    "added tests/product_helpers.py, tests/test_product_cli.py (21 tests), tests/test_product_mcp.py (3 tests)",
-    "full suite: 412 tests OK (27.36s)",
-    "verified MCP bridge end-to-end with real server/socket: protocol edges, 11 tools, submit/retrieve/contribute/search/expand/parts/inspect/readiness, permissions, restart"
+    "implemented memengine/cli.py (11 commands; Service.call authorization; stable exit codes; JSON output)",
+    "implemented tools/handoff_demo.py: 32/32 checks, 33 fresh processes, 1.45s; --repeat 2 pass",
+    "implemented tools/project_memory_demo.py: 22/22 checks, 22 fresh processes, 0.99s; real unittest evidence",
+    "added tests/product_helpers.py, tests/test_product_cli.py (22), tests/test_product_mcp.py (3 real server/socket/bridge), tests/test_product_demos.py (3)",
+    "full suite: 416 tests OK (31.4s)",
+    "wrote docs/product/* (9 files including index) and verified quickstart + MCP launch example on fresh storage",
+    "committed milestone 1 (1331906): CLI, handoff demo, CLI/MCP tests, initial checkpoints"
   ],
   "remaining": [
-    "tools/project_memory_demo.py",
-    "docs/product/* (architecture, baseline, quickstart, CLI reference, handoff demo, agent connectivity, troubleshooting, readiness)",
-    "SHIFT_01_REPORT.md",
-    "documented-command verification against fresh workspaces",
-    "final full test run and git hygiene check"
+    "commit docs, project_memory_demo.py, test_product_demos.py, test updates, checkpoints",
+    "write SHIFT_01_REPORT.md",
+    "final full test run + demos + git hygiene check",
+    "final checkpoint update and local commit"
   ],
   "blocked": [],
   "tests": {
-    "passed": 412,
+    "passed": 416,
     "failed": 0,
     "skipped": 0,
-    "seconds": 27.36,
+    "seconds": 31.4,
     "baseline_passed": 388,
-    "product_tests": 24
+    "product_tests": 28,
+    "last_full_run": "2026-12-27T12:25:06-05:00"
   },
-  "demo": {
+  "demos": {
     "handoff_demo": {
       "ok": true,
       "checks_passed": 32,
       "checks_total": 32,
-      "seconds": 1.4,
+      "seconds": 1.448,
       "processes": 33
+    },
+    "project_memory_demo": {
+      "ok": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "seconds": 0.992,
+      "processes": 22
     }
   },
-  "next_action": "Commit milestone (CLI + demo + tests), then implement tools/project_memory_demo.py and docs/product/*"
+  "docs": [
+    "docs/product/README.md",
+    "docs/product/QUICKSTART.md",
+    "docs/product/CLI_REFERENCE.md",
+    "docs/product/HANDOFF_DEMO.md",
+    "docs/product/AGENT_CONNECTIVITY.md",
+    "docs/product/TROUBLESHOOTING.md",
+    "docs/product/ARCHITECTURE_INVENTORY.md",
+    "docs/product/BASELINE_VERIFICATION.md",
+    "docs/product/READINESS.md"
+  ],
+  "next_action": "Commit docs/demo/tests, write SHIFT_01_REPORT.md, run final suite and close checkpoints"
 }

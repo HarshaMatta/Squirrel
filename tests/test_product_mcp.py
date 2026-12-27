@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 import unittest
+from pathlib import Path
 
 from tests.product_helpers import ROOT, ProductCliCase, clean_env
 
@@ -137,11 +138,20 @@ class BridgeProcess:
     def kill(self):
         if self.closed:
             return
-        self.closed = True
-        if self.proc.poll() is None:
+        # Prefer a graceful close so the launcher can remove its socket
+        # directory; only force-kill if it does not exit promptly.
+        try:
+            self.proc.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
             self.proc.kill()
             self.proc.wait()
-        for stream in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
+        self.closed = True
+        self.returncode = self.proc.returncode
+        for stream in (self.proc.stdout, self.proc.stderr):
             try:
                 stream.close()
             except OSError:
@@ -183,6 +193,8 @@ class McpBridgeTests(McpCase):
         self.js("grant", "reader", "--permissions", "read")
 
     def test_protocol_tool_surface_workflow_and_restart(self):
+        socket_root = Path("/private/tmp")
+        before_dirs = {entry.name for entry in socket_root.glob("sqm-*")} if socket_root.is_dir() else set()
         bridge = self.bridge(user="agent", permissions="read,submit,contribute")
         # Before initialize every request is rejected.
         early = bridge.request("tools/list")
@@ -460,6 +472,9 @@ class McpBridgeTests(McpCase):
         self.assertEqual(stderr, "")
         # The denied submit left no source behind.
         self.assertEqual(self.js("status")["visible"]["sources"], 2)
+        # Both clean shutdowns removed the launcher's temporary socket directory.
+        if socket_root.is_dir():
+            self.assertEqual({entry.name for entry in socket_root.glob("sqm-*")}, before_dirs)
 
     def test_read_only_bridge_hides_restricted_sources(self):
         self.js("remember", "--source", "secret_terms",
