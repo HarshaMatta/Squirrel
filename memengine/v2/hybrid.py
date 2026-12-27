@@ -142,9 +142,26 @@ def merge(lexical, semantic, *, limit=8, dense_first_on_empty_lexical=False):
     return result
 
 
+def _default_max_cache():
+    raw = os.environ.get("SQUIRREL_HYBRID_CACHE_MAX", "").strip()
+    if not raw:
+        return 2048
+    if not raw.isdigit():
+        raise ValueError("invalid SQUIRREL_HYBRID_CACHE_MAX")
+    value = int(raw)
+    if not 64 <= value <= 65536:
+        raise ValueError("SQUIRREL_HYBRID_CACHE_MAX must be between 64 and 65536")
+    return value
+
+
 class Index:
-    def __init__(self, provider=None):
+    def __init__(self, provider=None, *, max_cache=None):
         self.provider = provider or Ollama()
+        if max_cache is None:
+            max_cache = _default_max_cache()
+        if type(max_cache) is not int or not 64 <= max_cache <= 65536:
+            raise ValueError("invalid max_cache")
+        self.max_cache = max_cache
         self.cache = OrderedDict()
         self.lock = threading.Lock()
         self.model = None
@@ -261,7 +278,7 @@ class Index:
         # Called under the service lock only after the second authorization.
         with self.lock:
             self.cache.update(pending)
-            while len(self.cache) > 2048:
+            while len(self.cache) > self.max_cache:
                 self.cache.popitem(last=False)
             self.routes[route] += 1
         if os.environ.get("SQUIRREL_TRACE") == "1":
