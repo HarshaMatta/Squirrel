@@ -9,6 +9,7 @@ import time
 from collections import OrderedDict, Counter
 from urllib.parse import urlparse
 
+from . import decompose as _decompose
 from .ranking import rank, ordered
 from .records import digest
 
@@ -143,9 +144,12 @@ def rrf_merge(lexical, semantic, *, limit=8, c=60):
     return {key: 1 / (1 + i) for i, key in enumerate(ranked)}
 
 
-def merge(lexical, semantic, *, limit=8, dense_first_on_empty_lexical=False):
-    if os.environ.get("SQUIRREL_HYBRID_FUSION", "").strip().lower() == "rrf":
+def merge(lexical, semantic, *, limit=8, dense_first_on_empty_lexical=False, fusion=None):
+    mode = (os.environ.get("SQUIRREL_HYBRID_FUSION", "") if fusion is None else fusion).strip().lower()
+    if mode == "rrf":
         return rrf_merge(lexical, semantic, limit=limit)
+    if mode not in ("", "interleave"):
+        raise ValueError("invalid hybrid fusion mode")
     # When lexical has no hits and dense_first_on_empty_lexical is enabled, take top dense hits directly.
     if dense_first_on_empty_lexical and not lexical:
         result = {}
@@ -180,13 +184,22 @@ def _default_max_cache():
 
 
 class Index:
-    def __init__(self, provider=None, *, max_cache=None):
+    def __init__(self, provider=None, *, max_cache=None, fusion=None, decompose=None):
         self.provider = provider or Ollama()
         if max_cache is None:
             max_cache = _default_max_cache()
         if type(max_cache) is not int or not 64 <= max_cache <= 65536:
             raise ValueError("invalid max_cache")
+        if fusion is not None:
+            norm = fusion.strip().lower() if isinstance(fusion, str) else ""
+            if norm not in ("interleave", "rrf", ""):
+                raise ValueError("invalid fusion mode")
+            fusion = norm or "interleave"
+        if decompose is not None and type(decompose) is not bool:
+            raise ValueError("invalid decompose flag")
         self.max_cache = max_cache
+        self.fusion = fusion
+        self.decompose = decompose
         self.cache = OrderedDict()
         self.lock = threading.Lock()
         self.model = None
@@ -247,6 +260,16 @@ class Index:
             scores = {k: math.fsum(a*b for a,b in zip(rows[0], vectors[k])) for k in keys}
         return ordered({k: score for k, score in scores.items() if score > 0}, _tie_key(items)), pending
 
+    def _search_single(self, actor, query, pool, *, strategy, limit, borrowed):
+        tie = _tie_key(pool)
+        lexical = ordered(rank(query, pool, "bm25"), tie)
+        dense_on_empty = strategy == "union"
+        try:
+            semantic, pending = self._dense(actor, query, pool, borrowed=borrowed)
+        except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
+            return merge(lexical, [], limit=limit, dense_first_on_empty_lexical=False, fusion=self.fusion), {}, "keyword_fallback"
+        return merge(lexical, semantic, limit=limit, dense_first_on_empty_lexical=dense_on_empty, fusion=self.fusion), pending, "hybrid"
+
     def search(self, actor, query, items, *, strategy="rerank", limit=8, _borrowed=None):
         if type(limit) is not int or limit < 1:
             raise ValueError("invalid limit")
@@ -255,14 +278,32 @@ class Index:
         except (KeyError, TypeError, AttributeError) as exc:
             # Corrupt source metadata cannot safely be used for keyword retrieval.
             raise ValueError("invalid evidence snapshot") from exc
-        tie = _tie_key(pool)
-        lexical = ordered(rank(query, pool, "bm25"), tie)
-        dense_on_empty = strategy == "union"
-        try:
-            semantic, pending = self._dense(actor, query, pool, borrowed=_borrowed)
-        except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, OverflowError):
-            return merge(lexical, [], limit=limit, dense_first_on_empty_lexical=False), {}, "keyword_fallback"
-        return merge(lexical, semantic, limit=limit, dense_first_on_empty_lexical=dense_on_empty), pending, "hybrid"
+        use_decomp = _decompose.is_enabled() if self.decompose is None else self.decompose
+        if use_decomp and strategy == "union":
+            subqueries = _decompose.split_query(query)
+        else:
+            subqueries = (query,)
+        if len(subqueries) == 1:
+            return self._search_single(actor, query, pool, strategy=strategy, limit=limit, borrowed=_borrowed)
+
+        # Bounded opt-in decomposition: operates strictly on the already-authorized
+        # ``pool``, borrows unpublished doc vectors across sub-queries, deduplicates
+        # overlapping keys, preserves original provenance, and caps output at ``limit``.
+        sub_limit = min(len(pool), max(limit * 4, 64)) if pool else limit
+        merged_pending = dict(_borrowed or {})
+        stream_keys = []
+        overall_route = "hybrid"
+        for sub_q in subqueries:
+            sub_scores, sub_pending, sub_route = self._search_single(
+                actor, sub_q, pool, strategy=strategy, limit=sub_limit, borrowed=merged_pending
+            )
+            if sub_route != "hybrid":
+                overall_route = sub_route
+            merged_pending.update(sub_pending)
+            stream_keys.append(list(sub_scores))
+        selected = _decompose.interleave_streams(stream_keys, limit=limit)
+        new_pending = {k: v for k, v in merged_pending.items() if not _borrowed or k not in _borrowed}
+        return {k: 1.0 / (pos + 1) for pos, k in enumerate(selected)}, new_pending, overall_route
 
     def invalidate_actor(self, actor_key):
         with self.lock:
