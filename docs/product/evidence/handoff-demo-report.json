@@ -1,0 +1,220 @@
+{
+  "artifacts": {
+    "current_decision_revision": "bjecflibdmplegnhinjhedklffeackng",
+    "evidence_revision": "eifkneajggakegchlifjdkjhngjjboge",
+    "handoff_v1_revision": "nhbkofemnnlkeooaibkkgjdaeldkjdga",
+    "handoff_v2_revision": "ikjbjmicpkemeoljjjpclcfinejbbojl",
+    "obsolete_decision_revision": "kfacpkochhgjeocalmedgjgdjjpcneog",
+    "receiver_progress_revision": "mmobpjpcmgghepknlalgakcgagmikhmo",
+    "requirements_revision": "gljiejelkkpaemcmkefbhaeiebdcknek",
+    "sender_progress_revision": "jcoipmblagdeehoejijmfimihiloibio",
+    "workspace_id": "b09341dcf1f3158d"
+  },
+  "checks": [
+    {
+      "detail": "workspace_id=b09341dcf1f3158d",
+      "name": "init_creates_workspace",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "init_is_idempotent",
+      "ok": true
+    },
+    {
+      "detail": "gljiejelkkpaemcmkefbhaeiebdcknek",
+      "name": "requirements_processed",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "decision_source_revised",
+      "ok": true
+    },
+    {
+      "detail": "eifkneajggakegchlifjdkjhngjjboge",
+      "name": "evidence_file_ingested",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "private_source_recorded_and_restricted",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "owner_can_read_restricted_source",
+      "ok": true
+    },
+    {
+      "detail": "nhbkofemnnlkeooaibkkgjdaeldkjdga (17 claims)",
+      "name": "sender_handoff_recorded",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_recovers_handoff",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_recovers_active_requirement",
+      "ok": true
+    },
+    {
+      "detail": "['Calculate invoice totals using integer-cent arithmetic so rounding is deterministic.']",
+      "name": "receiver_recovers_current_decision",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_recovers_outstanding_task",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_recovers_correct_evidence_source",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_recovers_operational_restriction",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_sees_attribution_and_no_stale_claims",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "receiver_records_progress",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "verifier_confirms_receiver_progress_persists",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "verifier_confirms_evidence_attributable",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "current_and_obsolete_decisions_distinguishable",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "verifier_reads_same_handoff",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "read_only_verifier_cannot_write",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restricted_search_exposes_nothing",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restricted_resume_exposes_nothing",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restricted_metadata_boundary",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restricted_identity_cannot_write",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "denied_write_left_no_data",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restricted_status_hides_source_counts",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "revised_handoff_is_new_version",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "fresh_receiver_gets_revised_decision",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "obsolete_decision_is_marked_stale",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "revised_handoff_retains_evidence_and_constraints",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "historical_handoff_still_attributable",
+      "ok": true
+    }
+  ],
+  "demo": "invoice_cross_process_handoff",
+  "duration_seconds": 1.405,
+  "hosted_inference_used": false,
+  "network_used": false,
+  "ok": true,
+  "stages": [
+    {
+      "ok": true,
+      "processes": 2,
+      "stage": "init"
+    },
+    {
+      "ok": true,
+      "processes": 12,
+      "stage": "sender"
+    },
+    {
+      "ok": true,
+      "processes": 2,
+      "stage": "receiver"
+    },
+    {
+      "ok": true,
+      "processes": 6,
+      "stage": "verifier"
+    },
+    {
+      "ok": true,
+      "processes": 8,
+      "stage": "restricted_receiver"
+    },
+    {
+      "ok": true,
+      "processes": 3,
+      "stage": "revision"
+    }
+  ],
+  "started_at": "2026-12-27T17:30:59Z",
+  "summary": {
+    "failed": 0,
+    "passed": 32,
+    "total": 32
+  },
+  "synthetic": true,
+  "workspace_retained": false
+}

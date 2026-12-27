@@ -253,9 +253,9 @@ Item shapes are the engine's returned cards, optionally filtered:
 - Source card: `source`, `revision`, `chunk`, `locator`, `status: "source"`,
   `processing`, `freshness` (usually `current`), `text`.
 - Claim/reference card: `source`, `revision`, `id` (claim receipt), `status:
-  "attributed"`, `assertion`/`text` as returned, `user`, `agent`, `conditions`,
-  `freshness`, and when expandable `ref`, `provenance`, `expanded_evidence`
-  (null if not expanded), `expansion_status` (for example
+  "attributed"`, `text` (the claim assertion), `user`, `agent`, `conditions`,
+  `freshness`, `processing`, and when expandable `ref`, `provenance`,
+  `expanded_evidence` (null if not expanded), `expansion_status` (for example
   `insufficient_budget`, `unavailable_or_changed`, or the expand status).
 
 ### show

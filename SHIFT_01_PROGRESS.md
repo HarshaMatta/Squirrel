@@ -2,94 +2,85 @@
 
 ## Time
 - Shift start: 2026-12-27 12:05:18 EST
-- Intended completion: 2026-12-27 15:05:18 EST
-- Last update: 2026-12-27 12:30 EST
-- Elapsed: ~25 min
+- Target end: 2026-12-27 15:05:18 EST
+- Closed: 2026-12-27 12:32 EST (~27 min elapsed; all planned deliverables complete early)
+- Last update: 2026-12-27 12:32 EST
 
 ## Workspace
 - Worktree: `/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01`
 - Branch: `opencode/product-shift-01`
 - Starting commit: `814e55d6fd506b6f36779b9febd0fe68856eafc2` (unified research candidate)
-- Latest local commit: `1331906` ("Add developer CLI, cross-process handoff demo, and product tests"); subsequent work committed separately. Local only — nothing pushed or merged.
-- Base repo untouched: `/Users/harsha/Harsha/Code/squirrel/Squirel`
+- Latest feature/docs commit: `ce8bc3a` ("Add project-memory demo, product docs, and broader verification")
+- Closing checkpoint commit: the commit containing this closure record (`git log -1`); local only — nothing pushed, merged, rebased, or forced.
+- Base repo untouched: `/Users/harsha/Harsha/Code/squirrel/Squirel` (clean at `acbfcb4`)
+- `Squirrel_Goals_v1/` untouched.
 
-## Active objective
-Productize the existing V2 memory engine as a developer CLI, cross-process
-handoff workflow, and scoped MCP connection path; document verified behavior.
-Status: implementation and documentation complete; final report and final
-verification in progress.
+## Final state: COMPLETE (owner review pending)
+All deliverables planned for Shift 01 were implemented, verified, documented,
+and committed locally. No blockers remain. Owner decisions requested: pilot
+review/acceptance, merge decision, and authorization for any follow-up slice.
 
 ## Completed
 - Baseline: `python3.12 -m unittest` -> 388 tests OK (11.4 s).
-- Implemented `memengine/cli.py` (thin adapter over existing `Service.call`
-  authorization path; no second memory implementation):
-  - commands: `init`, `status`, `grant`, `restrict`, `remember`, `search`,
-    `show`, `handoff`, `resume`, `doctor`, `mcp-bridge`
-  - owner control plane (`init`, `grant`) + scoped runtime operations delegated
-    per invocation; bearer tokens are in-memory only and revoked after use
-  - stable exit codes 0/1/2/3/4/5/6/7/130; `--json` emits one JSON object
-  - `handoff` stores versioned document + attributed claims; `resume`
-    reconstructs fields, marks missing fields unavailable, separates current
-    vs stale claims (restated assertions are not reported as stale)
+- `memengine/cli.py` — unified developer CLI over the existing V2 service
+  (`init`, `status`, `grant`, `restrict`, `remember`, `search`, `show`,
+  `handoff`, `resume`, `doctor`, `mcp-bridge`):
+  - owner control plane (`init`, `grant`) + scoped per-invocation delegated
+    grants through `Service.call`, revoked after use; tokens in-memory only
+  - stable exit codes 0/1/2/3/4/5/6/7/130; `--json` one JSON object incl. errors
+  - `handoff` = versioned document + attributed claims; `resume` rebuilds
+    fields in order, reports missing fields, suppresses restated stale copies,
+    separates superseded claims, always labels attribution
   - `mcp-bridge` launches existing `memengine.v2.server` + `memengine.v2.mcp`
-    with a short-lived grant passed on descriptor 3; child server stderr is
-    captured so stdio stays clean JSON-RPC only.
-- Implemented `tools/handoff_demo.py`: synthetic invoice project driven across
-  33 fresh CLI subprocesses (init, sender, receiver, verifier,
-  restricted_receiver, revision) -> 32/32 checks pass, ~1.45 s, disposable
-  cleanup; `--repeat 2` -> 2/2 runs pass.
-- Implemented `tools/project_memory_demo.py`: disposable miniature
-  invoice-ledger project; runs real `unittest` before/after a prepared fix
-  (4 tests: FAILED (failures=3) -> OK), records requirements, decision
-  revision, evidence, handoff v1/v2, verifies stale/current behavior and
-  read-only boundary -> 22/22 checks pass, 22 fresh CLI subprocesses, ~0.99 s;
-  `--repeat 2` covered by tests.
-- Added product tests: `tests/product_helpers.py`, `tests/test_product_cli.py`
-  (22 tests), `tests/test_product_mcp.py` (3 real server/socket/bridge tests),
-  `tests/test_product_demos.py` (3 tests). Total 28 new tests.
-- Wrote `docs/product/`: README index, QUICKSTART, CLI_REFERENCE, HANDOFF_DEMO,
+    with grant on FD 3; child server stderr captured; clean shutdown removes
+    temporary socket directory; pre-granted permissions enforced
+- `tools/handoff_demo.py` — synthetic cross-process invoice handoff: 6 stages,
+  33 fresh CLI subprocesses, 32/32 checks, 1.405 s (final run),
+  `--repeat 2` -> 2/2 runs.
+- `tools/project_memory_demo.py` — synthetic miniature invoice repo; real
+  `unittest` before/after prepared fix (4 tests: FAILED (failures=3) -> OK);
+  4 stages, 22 fresh CLI subprocesses, 22/22 checks, 0.983 s (final run).
+- Tests: `tests/product_helpers.py`, `tests/test_product_cli.py` (22),
+  `tests/test_product_mcp.py` (3 real server/socket/bridge tests),
+  `tests/test_product_demos.py` (3). 28 new tests, 416 total.
+- Docs: `docs/product/` README, QUICKSTART, CLI_REFERENCE, HANDOFF_DEMO,
   AGENT_CONNECTIVITY, TROUBLESHOOTING, ARCHITECTURE_INVENTORY,
-  BASELINE_VERIFICATION, READINESS.
-- Fixed discovered defects: re-`init` after store loss re-seeds only a missing
-  owner rights row; handoff claim order restored; restated handoff claims no
-  longer reported as stale; tiny/invalid budget validation; child server
-  traceback no longer leaks to launcher stderr on busy workspace; clean MCP
-  test teardown removes temporary socket dirs.
-- Scenario-based README and documentation command sequences executed on fresh
-  disposable workspaces (including MCP launch from an unrelated cwd with
-  absolute `PYTHONPATH`); markdown relative links checked.
-- Full suite: `python3.12 -m unittest` -> 416 tests OK (31.4 s).
+  BASELINE_VERIFICATION, READINESS + `evidence/` sanitized demo reports.
+- `SHIFT_01_REPORT.md` — final report (outcome, deliverables, verification
+  evidence, constraints compliance, issues fixed, limitations,
+  recommendations, artifact index).
+- Checkpoints updated at milestones (12:08, 12:20, 12:30, closure) with real
+  timestamps and observed results.
 
-## Commands executed (highlights)
-- `python3.12 -m unittest tests.test_product_cli` -> 22 OK
-- `python3.12 -m unittest tests.test_product_mcp` -> 3 OK
-- `python3.12 -m unittest tests.test_product_demos` -> 3 OK
-- `python3.12 -m tools.handoff_demo` -> ok true, 32/32 checks, 1.45 s
-- `python3.12 -m tools.handoff_demo --repeat 2` -> ok true, 2/2 runs
-- `python3.12 -m tools.project_memory_demo` -> ok true, 22/22 checks, 0.99 s
-- `python3.12 -m unittest` -> 416 OK (31.4 s)
+## Final verification
+- `python3.12 -m unittest` -> **416 tests in 31.495 s, OK** (388 baseline + 28
+  product), run 2026-12-27 12:30:27 EST.
+- `python3.12 -m tools.handoff_demo` -> ok true, **32/32 checks**, 33
+  processes, 1.405 s; saved `docs/product/evidence/handoff-demo-report.json`.
+- `python3.12 -m tools.project_memory_demo` -> ok true, **22/22 checks**, 22
+  processes, 0.983 s; saved `docs/product/evidence/project-memory-demo-report.json`.
+- `python3.12 -m tools.handoff_demo --repeat 2` -> ok true, 2/2 runs.
+- Quickstart commands executed on fresh disposable workspace with documented
+  outputs; MCP launch checked from unrelated cwd with absolute `PYTHONPATH`
+  and documented args; markdown links checked.
+- Git/temp hygiene: only intended new files (18 product/doc/evidence files +
+  checkpoints/report) relative to `814e55d`; no `/private/tmp/sqm-*` or demo
+  scratch dirs left; base checkout clean.
 
-## Latest tests
-- 416 passed, 0 failed, 0 skipped (388 baseline + 28 product tests), 31.4 s
-  (last full run 2026-12-27 12:25 EST; final re-run before close pending)
-
-## Known limitations / notes
-- One process may open a workspace at a time (`Service` flock). A CLI call
-  while an `mcp-bridge` is running reports `workspace_busy` (exit 3). Existing
-  engine behavior; tested and documented.
-- `status` reads visible source/job counts through the `Service` instance
-  internals under a short-lived grant; all memory operations and content reads
-  go through `Service.call`. Documented explicitly.
-- `remember` on an existing source without `--replace` conflicts (exit 6);
-  `--replace` with identical content is deduplicated by the engine.
-- `restrict` is relative to the source's original owner identity (creator),
-  not the identity that ran `restrict`; no unrestrict/delete/export command.
-- Experimental hybrid retrieval stays opt-in via `SQUIRREL_HYBRID=1`; `doctor`
-  reports local Ollama readiness without external provider calls.
-- Workspace identity is local filesystem ownership (0700) + application-level
-  identities; not OS-user isolation or encryption at rest. See READINESS.md.
+## Key limitations / notes (see docs/product/READINESS.md and TROUBLESHOOTING.md)
+- One process per workspace (`Service` flock): while `mcp-bridge` runs, other
+  CLI commands on that workspace exit 3 `workspace_busy`; second bridge fails.
+- Filesystem-owner trust model (0700) + application identities; no encryption
+  at rest, no OS-user isolation, no hosted/multi-user readiness.
+- `status` visible counts use `Service._auth`/`_visible` + read-only
+  `sqlite_master` under a short-lived read grant (documented).
+- No delete/unrestrict/export/backup/package entry point yet.
+- `remember` supports `text`/`document` only; other kinds via MCP tools.
+- Experimental hybrid retrieval stays opt-in (`SQUIRREL_HYBRID=1`); no
+  retrieval-quality evaluation or algorithm changes.
+- All demos synthetic/scripted; project demo does not use an LLM.
+- Owner decisions remain: pilot acceptance, local merge, and next slice.
 
 ## Next action
-- Commit docs + project memory demo + test additions, write
-  `SHIFT_01_REPORT.md`, run final full suite and demos, close checkpoints,
-  inspect git state. No push/merge.
+None within this shift. Await Harsha's review, pilot acceptance, merge
+decision, and authorization for follow-up work.

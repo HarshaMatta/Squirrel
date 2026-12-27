@@ -1,55 +1,63 @@
 {
   "shift": "01",
-  "state": "in_progress",
+  "state": "complete",
   "started_at": "2026-12-27T12:05:18-05:00",
   "target_end": "2026-12-27T15:05:18-05:00",
-  "updated_at": "2026-12-27T12:30:22-05:00",
+  "closed_at": "2026-12-27T12:32:40-05:00",
+  "elapsed_minutes": 27,
   "worktree": "/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01",
   "branch": "opencode/product-shift-01",
   "base_commit": "814e55d6fd506b6f36779b9febd0fe68856eafc2",
-  "latest_commit": "1331906",
-  "active_objective": "Productize V2 memory engine as developer CLI + handoff/workspace demos + scoped MCP bridge; docs complete, final report and verification in progress",
+  "latest_commit": "ce8bc3a",
+  "closing_commit_note": "The commit containing this closure record is HEAD at shift close; run git log -1 in the worktree.",
+  "base_checkout_status": "clean at acbfcb4; untouched",
+  "active_objective": "Complete: developer CLI, handoff/project-memory demos, scoped MCP bridge launch, tests and docs delivered and verified",
   "completed": [
     "verified base commit and created isolated worktree/branch",
     "baseline unittest run: 388 passed (11.4s)",
     "implemented memengine/cli.py (11 commands; Service.call authorization; stable exit codes; JSON output)",
-    "implemented tools/handoff_demo.py: 32/32 checks, 33 fresh processes, 1.45s; --repeat 2 pass",
-    "implemented tools/project_memory_demo.py: 22/22 checks, 22 fresh processes, 0.99s; real unittest evidence",
+    "implemented tools/handoff_demo.py: 32/32 checks, 33 fresh processes, 1.405s final; --repeat 2 pass",
+    "implemented tools/project_memory_demo.py: 22/22 checks, 22 fresh processes, 0.983s final; real unittest evidence",
     "added tests/product_helpers.py, tests/test_product_cli.py (22), tests/test_product_mcp.py (3 real server/socket/bridge), tests/test_product_demos.py (3)",
-    "full suite: 416 tests OK (31.4s)",
-    "wrote docs/product/* (9 files including index) and verified quickstart + MCP launch example on fresh storage",
-    "committed milestone 1 (1331906): CLI, handoff demo, CLI/MCP tests, initial checkpoints"
+    "final full suite: 416 tests OK (31.495s) at 12:30:27 EST",
+    "wrote docs/product/* (9 docs + evidence) and SHIFT_01_REPORT.md",
+    "verified quickstart commands on fresh disposable workspace, MCP launch example from unrelated cwd, markdown links",
+    "committed milestone 1 (1331906), milestone 2 (ce8bc3a), and closure record commit (HEAD)",
+    "verified base checkout clean, planning files untouched, no temp socket/demo leftovers"
   ],
   "remaining": [
-    "commit docs, project_memory_demo.py, test_product_demos.py, test updates, checkpoints",
-    "write SHIFT_01_REPORT.md",
-    "final full test run + demos + git hygiene check",
-    "final checkpoint update and local commit"
+    "owner review/pilot acceptance decision",
+    "owner merge decision (not performed)",
+    "authorization for any follow-up slice (lifecycle commands, packaging, status counts API, real MCP host smoke)"
   ],
   "blocked": [],
   "tests": {
     "passed": 416,
     "failed": 0,
     "skipped": 0,
-    "seconds": 31.4,
+    "seconds": 31.495,
     "baseline_passed": 388,
     "product_tests": 28,
-    "last_full_run": "2026-12-27T12:25:06-05:00"
+    "last_full_run": "2026-12-27T12:30:27-05:00"
   },
   "demos": {
     "handoff_demo": {
       "ok": true,
       "checks_passed": 32,
       "checks_total": 32,
-      "seconds": 1.448,
-      "processes": 33
+      "seconds": 1.405,
+      "processes": 33,
+      "repeat2_runs": 2,
+      "repeat2_passed": 2
     },
     "project_memory_demo": {
       "ok": true,
       "checks_passed": 22,
       "checks_total": 22,
-      "seconds": 0.992,
-      "processes": 22
+      "seconds": 0.983,
+      "processes": 22,
+      "before_tests": "4 tests, FAILED (failures=3)",
+      "after_tests": "4 tests, OK"
     }
   },
   "docs": [
@@ -61,7 +69,28 @@
     "docs/product/TROUBLESHOOTING.md",
     "docs/product/ARCHITECTURE_INVENTORY.md",
     "docs/product/BASELINE_VERIFICATION.md",
-    "docs/product/READINESS.md"
+    "docs/product/READINESS.md",
+    "docs/product/evidence/README.md",
+    "SHIFT_01_REPORT.md"
   ],
-  "next_action": "Commit docs/demo/tests, write SHIFT_01_REPORT.md, run final suite and close checkpoints"
+  "commits": [
+    {
+      "hash": "1331906",
+      "summary": "Add developer CLI, cross-process handoff demo, and product tests"
+    },
+    {
+      "hash": "ce8bc3a",
+      "summary": "Add project-memory demo, product docs, and broader verification"
+    }
+  ],
+  "constraints": {
+    "spending_usd": 0,
+    "network_or_hosted_inference": false,
+    "model_downloads": false,
+    "push_merge_rebase_force": false,
+    "base_checkout_modified": false,
+    "planning_modified": false,
+    "private_paths_accessed": false
+  },
+  "next_action": "Await owner review, pilot acceptance, merge decision, and authorization for follow-up work; nothing pushed or merged"
 }

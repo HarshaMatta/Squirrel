@@ -1,0 +1,199 @@
+{
+  "artifacts": {
+    "current_decision_revision": "mdhaeiandkbceiiaimhmdnefhfpjcfck",
+    "failing_tests_revision": "amlipphhdfjhedfjlclmedbmhmnjnhpf",
+    "handoff_v1_revision": "ofjebefdcpmieaghlcjijabgkkolmegj",
+    "handoff_v2_revision": "mhgbbjhfnlohemooklfdnkkgmhchppnd",
+    "obsolete_decision_revision": "dlfhgeaelfclefhnkllmobafmdiedfga",
+    "passing_tests_revision": "fpejjpecegjoelnilgonmkjbgeeodinm",
+    "requirements_revision": "bpddfphkoohmembnkkhfjpkpojlioejc",
+    "workspace_id": "aa6fd2842b558328"
+  },
+  "checks": [
+    {
+      "detail": "aa6fd2842b558328",
+      "name": "fresh_workspace_initialized",
+      "ok": true
+    },
+    {
+      "detail": "FAILED (failures=3) (4 tests)",
+      "name": "starter_project_tests_fail",
+      "ok": true
+    },
+    {
+      "detail": "bpddfphkoohmembnkkhfjpkpojlioejc",
+      "name": "requirements_recorded",
+      "ok": true
+    },
+    {
+      "detail": {
+        "current_revision": "mdhaeiandkbceiiaimhmdnefhfpjcfck",
+        "obsolete_revision": "dlfhgeaelfclefhnkllmobafmdiedfga"
+      },
+      "name": "decision_revised_into_integer_cents",
+      "ok": true
+    },
+    {
+      "detail": "amlipphhdfjhedfjlclmedbmhmnjnhpf",
+      "name": "observed_failure_output_recorded",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claims": 17,
+        "revision": "ofjebefdcpmieaghlcjijabgkkolmegj"
+      },
+      "name": "developer_handoff_v1_recorded",
+      "ok": true
+    },
+    {
+      "detail": "ofjebefdcpmieaghlcjijabgkkolmegj",
+      "name": "fresh_engineer_recovers_objective_and_constraints",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "fresh_engineer_sees_attribution_not_verification",
+      "ok": true
+    },
+    {
+      "detail": "OK (4 tests)",
+      "name": "fixed_project_tests_pass",
+      "ok": true
+    },
+    {
+      "detail": "fpejjpecegjoelnilgonmkjbgeeodinm",
+      "name": "observed_passing_output_recorded",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "engineer_progress_attributed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claims": 19,
+        "revision": "mhgbbjhfnlohemooklfdnkkgmhchppnd"
+      },
+      "name": "engineer_handoff_v2_recorded",
+      "ok": true
+    },
+    {
+      "detail": "mhgbbjhfnlohemooklfdnkkgmhchppnd",
+      "name": "verifier_reads_current_handoff",
+      "ok": true
+    },
+    {
+      "detail": [
+        "Outstanding: total_cents must return an integer amount of cents.",
+        "Outstanding: Duplicate invoice identifiers must be rejected.",
+        "Outstanding: Fractional cents must be rejected.",
+        "Test result (agent-reported): Agent-observed starter test run: 4 tests failed (FAILED (failures=3))",
+        "Next action: Fix invoice.py and rerun the unittest suite."
+      ],
+      "name": "superseded_plan_is_marked_stale_in_resume",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "restated_fields_are_not_stale",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "evidence_content_matches_observed_test_runs",
+      "ok": true
+    },
+    {
+      "detail": [
+        "handoff",
+        "requirements"
+      ],
+      "name": "search_finds_current_requirements_and_handoff",
+      "ok": true
+    },
+    {
+      "detail": [
+        "decision-currency",
+        "handoff"
+      ],
+      "name": "search_finds_current_decision_not_obsolete_one",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "obsolete_decision_is_history_not_current",
+      "ok": true
+    },
+    {
+      "detail": {
+        "sources": [
+          "handoff"
+        ],
+        "status": "context"
+      },
+      "name": "stale_obsolete_decision_excluded_from_strong_search",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "read_only_verifier_cannot_write",
+      "ok": true
+    },
+    {
+      "detail": {
+        "failed_jobs": 0,
+        "pending_jobs": 0,
+        "sources": 6
+      },
+      "name": "no_unauthorized_write_persisted",
+      "ok": true
+    }
+  ],
+  "demo": "project_memory_bugfix",
+  "duration_seconds": 0.983,
+  "hosted_inference_used": false,
+  "llm_used": false,
+  "network_used": false,
+  "note": "Deterministic scripted product demonstration of project memory, not an LLM reasoning result.",
+  "observed": {
+    "failing_summary": "FAILED (failures=3)",
+    "passing_summary": "OK",
+    "returncode_after_fix": 0,
+    "returncode_before_fix": 1,
+    "tests_discovered_after_fix": 4,
+    "tests_discovered_before_fix": 4
+  },
+  "ok": true,
+  "stages": [
+    {
+      "ok": true,
+      "processes": 1,
+      "stage": "workspace_and_project"
+    },
+    {
+      "ok": true,
+      "processes": 5,
+      "stage": "developer_handoff_v1"
+    },
+    {
+      "ok": true,
+      "processes": 6,
+      "stage": "engineer_follow_up"
+    },
+    {
+      "ok": true,
+      "processes": 10,
+      "stage": "verifier"
+    }
+  ],
+  "started_at": "2026-12-27T17:31:00Z",
+  "summary": {
+    "failed": 0,
+    "passed": 22,
+    "total": 22
+  },
+  "synthetic": true,
+  "workspace_retained": false
+}
