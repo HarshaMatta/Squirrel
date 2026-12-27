@@ -1,0 +1,37 @@
+# Antigravity return brief · Sprint 18.10 (S18.10-P2)
+
+- **Decision** — **confirmed**. All 48 live local searches reproduced the corrected S18.9 expansion audit exactly, with zero unexplained divergences, zero failures, zero exposures, and zero prior passage losses.
+- **Build** — Detached worktree `SquirrelSprintWork/expansion-18-10` at retained candidate **C** `12f5e9b5a4e8ec774699db1bec94ddee9d6a9524` (`git diff` empty; no production `memengine/` edits). Added/updated untracked harness files only:
+  - `expansion_render.py` — reusable strict card-rendering and session-expansion helper (`"ref" in item`, `type(ref) is int and ref >= 0`, one-time per-session redemption, current freshness, matching source/nested revision, exact UTF-8 equality, timing outside hashing)
+  - `transfer.py` — routed strictly to `expansion-private-18-10`, preconditions check, delegates rendering to `expansion_render.py`
+  - `transfer_score.py` — scores against `fusion-private/transfer.jsonl`, labels S18.9 weighting gate as historical/retired
+  - `test_expansion_repair.py` — 8 boundary, permission, and 48-row historical fixed-order replay tests
+  - `verify_expansion.py` — independent card-level verifier reconstructing all deliveries and metrics from raw card records
+  - Copied unchanged from `fusion-18`: `fusion.py`, `rebuild.py`, `test_fusion.py`
+- **Verification** —
+  - Targeted unit suite (17 modules): **95/95 passed** (`2.286 s`), including all 87 prior regressions + 8 new S18.10 tests.
+  - Offline fixed-order replay: **48/48** legacy lists reproduced; **23/24** per arm corrected, **7** target recoveries per arm, **0** prior losses.
+  - `transfer.py check`: `34` paragraphs, `12` targets, `48` scheduled searches, `0` inference calls.
+  - Live searches completed: **48/48** (`0` failed, `0` excluded).
+  - Full raw rank-order parity: **24/24** on `C`, **24/24** on `weighted`.
+  - Exact target delivery: **23/24** on `C` (12/12 direct, 11/12 paraphrase), **23/24** on `weighted` (12/12 direct, 11/12 paraphrase).
+  - Recovered rank-one targets: **7** per arm (5 direct, 2 paraphrase).
+  - First-card passage gains: **11** per arm (7 target, 4 non-target).
+  - Prior passages lost: **0** on `C`, **0** on `weighted`.
+  - Remaining miss: Block 2 (1-based) `codex-v2-m1` snapshot paraphrase (rank 10 on `C`, rank 12 on `weighted`).
+  - MRR@10 reproduced: `C` `0.809722` (direct `0.958333`, paraphrase `0.661111`), `weighted` `0.804563` (direct `0.958333`, paraphrase `0.650794`).
+  - Expansions: `C` `95` total (`11` at `ref == 0`), `weighted` `101` total (`11` at `ref == 0`). Card statuses: `C` 106 inline / 95 evidence; `weighted` 104 inline / 101 evidence.
+- **Cost and integrity** —
+  - Incremental spend: **$0**. Local loopback Ollama only, 1 worker, pinned `nomic-embed-text:latest` (`0a109f422b47...`).
+  - Setup: `0.0585 s` ingestion; prepare `C` `0.3692 s` / `2,822` tokens, `weighted` `0.2885 s` / `2,822` tokens.
+  - Query tokens: `509` per arm.
+  - Warm P50/P95 ms (search + successful expand): `C` `21.176 / 27.148`, `weighted` `21.357 / 25.619` (search-only: `C` `16.787 / 19.921`, `weighted` `16.847 / 18.378`; expand-only: `C` `4.464 / 7.374`, `weighted` `4.555 / 7.729`). Descriptive only (24 queries).
+  - Safety: `0` restricted exposures, `0` unauthorized effects, `0` stale/mismatched/denied cards. Reusable zero-ref permission regression passed with private canary absent from output, expansions, provider inputs, and cache.
+  - Frozen inputs verified: `9/9` `fusion-private/checksums.json`, `8/8` Git blobs, `34/34` derived paragraph SHA-256 digests, `reviews/transfer-18.9.json` (`40f6114227621425c0fd3eef51b6058c3142e1c9a30a30bdd36bcb9a236f76bd`).
+  - Review: `Squirrel_Goals_v1/reviews/S18.10.md`; evidence: `Squirrel_Goals_v1/evidence/expansion-repair-18.10.md` and `.json`; private manifest: `SquirrelSprintWork/expansion-private-18-10/checksums.json` (`15f235de5f43986ae5eb127b25b7045372244fa5f1f2b3d2fbb2d59ca2d6108d`).
+- **Remaining weaknesses & open items** —
+  - S18.2-P2 833-history Phase II metrics remain intact and unchanged (`77.27%` Recall@10, `0.658` nDCG@10, `0.723` MRR@10, `62.30%` complete delivery, `0.118%` stale, `32.872 ms` warm P95). Four numeric goals and the Sprint 11.2 policy audit (`policy: null`) remain open.
+  - Independent reproduction of S18.10 is pending (Antigravity self-check only).
+  - No 833-history benchmark, receiver generation, ranking variant, holdout access, merge, push, publication, deployment, or Phase III transition occurred.
+  - Note: earlier code review of `12f5e9b` also flagged minor non-S18.10 items (`LookupIndex.search` raising `RuntimeError` on `keyword_fallback`, `scoped.py` alpha-only region/env regex, `Index.cache` FIFO vs LRU, `candidates.signature` missing `and node.evidence` guard) left untouched to preserve strict S18.10 scope.
+- **Next owner action** — Harsha reviews S18.10 and confirms closure of the measurement repair. No Astra escalation is required for divergence (none occurred); engage Astra only to design the next Phase II experiment. Keep Phase III on hold.
