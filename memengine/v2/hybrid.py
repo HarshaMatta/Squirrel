@@ -120,7 +120,32 @@ def candidates(items):
             not (n.card["status"] == "source" and signature(n) in claims)}
 
 
+def rrf_merge(lexical, semantic, *, limit=8, c=60):
+    """Reciprocal Rank Fusion (opt-in via SQUIRREL_HYBRID_FUSION=rrf).
+
+    Deduplicates within each stream, preserves single-stream fallback, and breaks
+    exact score ties deterministically by best semantic rank then lexical rank.
+    """
+    scores = {}
+    lex_pos = {}
+    sem_pos = {}
+    for pos, key in enumerate(dict.fromkeys(lexical), 1):
+        lex_pos[key] = pos
+        scores[key] = scores.get(key, 0.0) + 1.0 / (c + pos)
+    for pos, key in enumerate(dict.fromkeys(semantic), 1):
+        sem_pos[key] = pos
+        scores[key] = scores.get(key, 0.0) + 1.0 / (c + pos)
+    big = len(lex_pos) + len(sem_pos) + 1
+    ranked = sorted(
+        scores,
+        key=lambda k: (-scores[k], sem_pos.get(k, big), lex_pos.get(k, big), str(k)),
+    )[:limit]
+    return {key: 1 / (1 + i) for i, key in enumerate(ranked)}
+
+
 def merge(lexical, semantic, *, limit=8, dense_first_on_empty_lexical=False):
+    if os.environ.get("SQUIRREL_HYBRID_FUSION", "").strip().lower() == "rrf":
+        return rrf_merge(lexical, semantic, limit=limit)
     # When lexical has no hits and dense_first_on_empty_lexical is enabled, take top dense hits directly.
     if dense_first_on_empty_lexical and not lexical:
         result = {}
