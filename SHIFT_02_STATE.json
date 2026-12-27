@@ -1,0 +1,121 @@
+{
+  "shift": "02",
+  "state": "complete",
+  "started_at": "2026-12-27T15:22:19-05:00",
+  "closed_at": "2026-12-27T15:38:18-05:00",
+  "elapsed_minutes": 15,
+  "worktree": "/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-02",
+  "branch": "opencode/product-shift-02",
+  "base_commit": "5ae4da9",
+  "lineage_base_commit": "814e55d6fd506b6f36779b9febd0fe68856eafc2",
+  "latest_commit": "d659a16",
+  "closing_commit_note": "The commit containing this closure record is HEAD at shift close; run git log -1 in the worktree.",
+  "base_checkout_status": "clean at acbfcb4; untouched",
+  "shift_01_worktree_status": "clean at 5ae4da9; untouched",
+  "planning_status": "Squirrel_Goals_v1 untouched; read-only check reported Phase 2, Sprint 21l, HOLD promotion",
+  "active_objective": "Complete: source lifecycle, backup/verify/restore, public status counts API, local packaging/console scripts, tests, docs, and evidence delivered and verified",
+  "completed": [
+    "verified base commit 5ae4da9 and created isolated worktree/branch",
+    "baseline: Shift 01 close had 416 tests (388 pre-existing + 28 product)",
+    "added Service.visibility_counts and STORE_TABLES in memengine/v2/service.py (additive read-only API)",
+    "refactored status/doctor to use visibility_counts/STORE_TABLES; no _auth/_visible/sqlite_master direct access in product code",
+    "implemented delete (--yes, read+delete, tombstone, --retain) in memengine/cli.py; fresh init seeds owner delete",
+    "implemented memengine/backup.py: squirrel.backup.v1 bundle create/verify/extract with SQLite backup API, manifest checksums, strict validation, mode 0600, no overwrite",
+    "implemented export/backup, verify, restore CLI commands with target safety and failure cleanup",
+    "added console_main/mcp_console_main, pyproject build-system and console scripts, dependency-free PEP 517 backend tools/squirrel_build.py",
+    "added tests/test_product_status_api.py (3), tests/test_product_lifecycle.py (6), tests/test_product_packaging.py (2)",
+    "final full suite: 427 tests OK (38.378s) at 15:35:53-15:36:31 EST",
+    "refreshed demo evidence: handoff 32/32 in 1.765s/33 processes, project 22/22 in 1.149s/22 processes, repeat2 2/2",
+    "executed fresh quickstart including export/verify/delete/restore and verified restored content/refusals",
+    "verified offline wheel build/install/console scripts: wheel 122269 bytes sha256 550fbd1a..., squirrel 0.1, packaged init/remember/status",
+    "wrote/updated docs/product/* (new LIFECYCLE_AND_BACKUP.md, PACKAGING.md) and SHIFT_02_REPORT.md",
+    "committed feature work (d659a16) and closure record commit (HEAD)",
+    "verified base checkout clean, Shift 01 worktree clean, planning untouched, no temp/build leftovers, markdown links resolve"
+  ],
+  "remaining": [
+    "owner review/pilot acceptance decision",
+    "owner merge decision (not performed)",
+    "authorization for follow-up scope (real MCP host smoke with agent-config access, optional undelete/unrestrict, optional selective/encrypted backup, release/packaging publication decisions)"
+  ],
+  "blocked": [
+    "MCP real-host smoke testing requires owner authorization for agent config access"
+  ],
+  "tests": {
+    "passed": 427,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 38.378,
+    "baseline_passed": 388,
+    "shift_01_product_tests": 28,
+    "shift_02_product_tests": 11,
+    "product_tests": 39,
+    "last_full_run": "2026-12-27T15:35:53-05:00"
+  },
+  "demos": {
+    "handoff_demo": {
+      "ok": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "seconds": 1.765,
+      "processes": 33,
+      "repeat2_runs": 2,
+      "repeat2_passed": 2
+    },
+    "project_memory_demo": {
+      "ok": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "seconds": 1.149,
+      "processes": 22,
+      "before_tests": "4 tests, FAILED (failures=3)",
+      "after_tests": "4 tests, OK"
+    }
+  },
+  "packaging": {
+    "wheel": "project_squirel-0.0.1-py3-none-any.whl",
+    "wheel_bytes": 122269,
+    "wheel_sha256": "550fbd1ac7dd0cfe56f946eec0852aad4443cac5108da48312530aff6e79e89f",
+    "offline": true,
+    "published": false,
+    "installed_console_scripts": ["squirrel", "squirrel-mcp"],
+    "verified_version_output": "squirrel 0.1"
+  },
+  "docs": [
+    "docs/product/README.md",
+    "docs/product/QUICKSTART.md",
+    "docs/product/CLI_REFERENCE.md",
+    "docs/product/LIFECYCLE_AND_BACKUP.md",
+    "docs/product/PACKAGING.md",
+    "docs/product/HANDOFF_DEMO.md",
+    "docs/product/AGENT_CONNECTIVITY.md",
+    "docs/product/TROUBLESHOOTING.md",
+    "docs/product/ARCHITECTURE_INVENTORY.md",
+    "docs/product/BASELINE_VERIFICATION.md",
+    "docs/product/READINESS.md",
+    "docs/product/evidence/README.md",
+    "SHIFT_02_REPORT.md"
+  ],
+  "commits": [
+    {
+      "hash": "d659a16",
+      "summary": "Add source lifecycle, backup/restore, status counts API, and local packaging"
+    },
+    {
+      "hash": "HEAD",
+      "summary": "Close shift 02: final report, evidence, and completion checkpoints"
+    }
+  ],
+  "constraints": {
+    "spending_usd": 0,
+    "network_or_hosted_inference": false,
+    "model_downloads": false,
+    "package_published": false,
+    "push_merge_rebase_force": false,
+    "base_checkout_modified": false,
+    "shift_01_worktree_modified": false,
+    "planning_modified": false,
+    "private_paths_accessed": false,
+    "agent_configs_modified": false
+  },
+  "next_action": "Await owner review, pilot acceptance, merge decision, and authorization for follow-up work; nothing pushed, merged, or published"
+}
