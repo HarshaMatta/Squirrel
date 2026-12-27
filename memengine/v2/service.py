@@ -44,6 +44,12 @@ CREATE TABLE IF NOT EXISTS audit(
  at REAL, user TEXT, agent TEXT, action TEXT, decision TEXT);
 """
 ACTIONS = {"read", "submit", "contribute", "restrict", "delete"}
+STORE_TABLES = (
+    "rights", "grants", "sources", "revisions", "jobs", "chunks", "claims",
+    "requests", "audit", "formats", "private_sources", "spans", "citations",
+    "decisions", "dependencies", "rules", "claim_links", "source_scopes",
+    "source_approvals", "approval_extractions", "source_claims",
+)
 MAX_ATTEMPTS = 3
 
 
@@ -196,6 +202,33 @@ class Service(catalog.Catalog, context.Context):
                 self.hybrid.invalidate_source(None, scope_grant_ids)
             self._audit(actor, "revoke", "allow")
             self.changed.notify_all()
+
+    def visibility_counts(self, token):
+        """Authorized read-only counts for status displays (requires read).
+
+        This is the public alternative to reading authorization/visibility
+        internals from product code.  It returns counts only: no source text,
+        names, claims, or audit data, and performs no database writes.
+        """
+        if not isinstance(token, str):
+            raise PermissionError()
+        key = digest(token.encode())
+        with self.changed:
+            actor = self._auth(key, "read")
+            visible = self._visible(actor)
+            tables = {row[0] for row in self.db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")}
+        states = Counter(item["state"] for item in visible)
+        missing = sorted(set(STORE_TABLES) - tables)
+        return {
+            "visible": {
+                "sources": len(visible),
+                "pending_jobs": states["pending"] + states["running"],
+                "failed_jobs": states["failed"],
+            },
+            "incomplete_sources": len(visible) - states["complete"],
+            "store": {"schema_ok": not missing, "missing_tables": missing},
+        }
 
     def _auth(self, key, action):
         actor = self.one("""SELECT g.*,r.actions AS rights FROM grants g JOIN rights r

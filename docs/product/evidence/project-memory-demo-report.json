@@ -1,12 +1,12 @@
 {
   "artifacts": {
-    "current_decision_revision": "mdhaeiandkbceiiaimhmdnefhfpjcfck",
-    "failing_tests_revision": "amlipphhdfjhedfjlclmedbmhmnjnhpf",
-    "handoff_v1_revision": "ofjebefdcpmieaghlcjijabgkkolmegj",
-    "handoff_v2_revision": "mhgbbjhfnlohemooklfdnkkgmhchppnd",
-    "obsolete_decision_revision": "dlfhgeaelfclefhnkllmobafmdiedfga",
-    "passing_tests_revision": "fpejjpecegjoelnilgonmkjbgeeodinm",
-    "requirements_revision": "bpddfphkoohmembnkkhfjpkpojlioejc",
+    "current_decision_revision": "injkabmlkcmkehldjeaopmjlcccncmfl",
+    "failing_tests_revision": "gjcbinnilofiememkdmampmhcifdnccn",
+    "handoff_v1_revision": "pajajhbjbnibenaolkpeedikpkmlooia",
+    "handoff_v2_revision": "ilencdcbmfmdenmiicnkedpkhmdgkbbj",
+    "obsolete_decision_revision": "nckhfmbncefgellaiaiiooicbbpnebgo",
+    "passing_tests_revision": "kplpbhaabehkekcdlgmnddgaiekkahla",
+    "requirements_revision": "hcilchhdegjhengfkknobmakbnobebij",
     "workspace_id": "aa6fd2842b558328"
   },
   "checks": [
@@ -21,33 +21,33 @@
       "ok": true
     },
     {
-      "detail": "bpddfphkoohmembnkkhfjpkpojlioejc",
+      "detail": "hcilchhdegjhengfkknobmakbnobebij",
       "name": "requirements_recorded",
       "ok": true
     },
     {
       "detail": {
-        "current_revision": "mdhaeiandkbceiiaimhmdnefhfpjcfck",
-        "obsolete_revision": "dlfhgeaelfclefhnkllmobafmdiedfga"
+        "current_revision": "injkabmlkcmkehldjeaopmjlcccncmfl",
+        "obsolete_revision": "nckhfmbncefgellaiaiiooicbbpnebgo"
       },
       "name": "decision_revised_into_integer_cents",
       "ok": true
     },
     {
-      "detail": "amlipphhdfjhedfjlclmedbmhmnjnhpf",
+      "detail": "gjcbinnilofiememkdmampmhcifdnccn",
       "name": "observed_failure_output_recorded",
       "ok": true
     },
     {
       "detail": {
         "claims": 17,
-        "revision": "ofjebefdcpmieaghlcjijabgkkolmegj"
+        "revision": "pajajhbjbnibenaolkpeedikpkmlooia"
       },
       "name": "developer_handoff_v1_recorded",
       "ok": true
     },
     {
-      "detail": "ofjebefdcpmieaghlcjijabgkkolmegj",
+      "detail": "pajajhbjbnibenaolkpeedikpkmlooia",
       "name": "fresh_engineer_recovers_objective_and_constraints",
       "ok": true
     },
@@ -62,7 +62,7 @@
       "ok": true
     },
     {
-      "detail": "fpejjpecegjoelnilgonmkjbgeeodinm",
+      "detail": "kplpbhaabehkekcdlgmnddgaiekkahla",
       "name": "observed_passing_output_recorded",
       "ok": true
     },
@@ -74,13 +74,13 @@
     {
       "detail": {
         "claims": 19,
-        "revision": "mhgbbjhfnlohemooklfdnkkgmhchppnd"
+        "revision": "ilencdcbmfmdenmiicnkedpkhmdgkbbj"
       },
       "name": "engineer_handoff_v2_recorded",
       "ok": true
     },
     {
-      "detail": "mhgbbjhfnlohemooklfdnkkgmhchppnd",
+      "detail": "ilencdcbmfmdenmiicnkedpkhmdgkbbj",
       "name": "verifier_reads_current_handoff",
       "ok": true
     },
@@ -152,7 +152,7 @@
     }
   ],
   "demo": "project_memory_bugfix",
-  "duration_seconds": 0.983,
+  "duration_seconds": 1.149,
   "hosted_inference_used": false,
   "llm_used": false,
   "network_used": false,
@@ -188,7 +188,7 @@
       "stage": "verifier"
     }
   ],
-  "started_at": "2026-12-27T17:31:00Z",
+  "started_at": "2026-12-27T20:36:37Z",
   "summary": {
     "failed": 0,
     "passed": 22,

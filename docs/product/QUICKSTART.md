@@ -1,14 +1,17 @@
 # Quickstart
 
-This walkthrough was executed end to end on 2026-12-27 at 12:26 EST from the
+This walkthrough was executed end to end on 2026-12-27 at 15:36 EST from the
 worktree root using Python 3.12 on a disposable workspace under the system
-temporary directory. Output excerpts below are from that run; revision ids and
-the workspace id are deterministic for the same scope and inputs.
+temporary directory. Output excerpts below are from that run; revision ids
+follow the engine's normal digest behavior and vary with the generated content
+and timestamps, while the workspace id is deterministic for the same scope.
 
 ## Requirements
 
 - Run from the worktree root (or set `PYTHONPATH` to it):
-  `/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01`.
+  `/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-02`.
+  An installed wheel also provides the `squirrel` and `squirrel-mcp` console
+  scripts; see [PACKAGING.md](PACKAGING.md).
 - Python 3.12 (`/Users/harsha/.local/bin/python3.12`; 3.11+ is accepted, 3.12
   is the reference).
 - No install step, no daemon, no network, no API keys, no additional packages.
@@ -22,7 +25,7 @@ the workspace id are deterministic for the same scope and inputs.
 Use `SQUIRREL_WORKSPACE` (or pass `--workspace DIR` on every command):
 
 ```sh
-cd /Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01
+cd /Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-02
 export SQUIRREL_WORKSPACE="$(mktemp -d)/ws"
 ```
 
@@ -74,7 +77,7 @@ storage: sqlite (private)
 retrieval: default=lexical mode=strong hybrid=off (opt-in)
 visible: sources=0 pending_jobs=0 failed_jobs=0
 readiness: ready
-recorded source 'requirements' revision dodjhilpbpahebgnkffagbnoakcjabnn (version 1, processing complete)
+recorded source 'requirements' revision leehiejpmgadejjoioejmdcfeanfecip (version 1, processing complete)
 ```
 
 Update the same source with `--replace` (it uses the exact current head
@@ -86,7 +89,7 @@ python3.12 -m memengine.cli remember --source requirements --replace \
 ```
 
 ```
-recorded source 'requirements' revision boppidaomalbeoaakebnbeajnoecbcnd (version 2, processing complete)
+recorded source 'requirements' revision jacnhpmeibdmefigipgommddminpooil (version 2, processing complete)
 ```
 
 Restarting the command later with the same source name and no `--replace`
@@ -102,9 +105,9 @@ python3.12 -m memengine.cli show --source requirements
 
 ```
 search status: context (strategy lexical, mode strong)
-1. requirements @ boppidaomalbeoaakebnbeajnoecbcnd [source, current]
+1. requirements @ jacnhpmeibdmefigipgommddminpooil [source, current]
    Invoice currency values use integer cents. Duplicate invoice identifiers are rejected. Fractional cents are rejected.
-source 'requirements' revision boppidaomalbeoaakebnbeajnoecbcnd [current, complete] latest=boppidaomalbeoaakebnbeajnoecbcnd
+source 'requirements' revision jacnhpmeibdmefigipgommddminpooil [current, complete] latest=jacnhpmeibdmefigipgommddminpooil
 Invoice currency values use integer cents. Duplicate invoice identifiers are rejected. Fractional cents are rejected.
 ```
 
@@ -127,10 +130,10 @@ python3.12 -m memengine.cli resume
 ```
 
 ```
-recorded handoff 'handoff' revision iijcmmfoemedemmjjokdcobocmklfkfn (version 1, claims 8, reused 0)
+recorded handoff 'handoff' revision ohogmkhhimpaeddmkegicppjkcihamin (version 1, claims 8, reused 0)
 note: handoff claims are attributed agent reports, not independently verified.
 workspace invoice_demo (3727f0243eaf7130) as owner
-handoff: handoff revision iijcmmfoemedemmjjokdcobocmklfkfn (version 1, processing complete)
+handoff: handoff revision ohogmkhhimpaeddmkegicppjkcihamin (version 1, processing complete)
 title: Invoice totals
 objective: Implement deterministic invoice total calculation.
 decisions:
@@ -184,7 +187,49 @@ After `restrict`, `search --as teammate "integer cents"` returns only the
 A hidden source and a missing source produce the same error/result so
 restricted names and content do not leak.
 
-## 7. Inspect health again and clean up
+## 7. Delete a source, back up and restore
+
+Shift 02 adds destructive source deletion, whole-workspace backups and
+verified restore. Back up **before** deleting anything:
+
+```sh
+python3.12 -m memengine.cli export "$(dirname "$SQUIRREL_WORKSPACE")/backup.sqbackup"
+python3.12 -m memengine.cli verify "$(dirname "$SQUIRREL_WORKSPACE")/backup.sqbackup"
+
+# Deletion is destructive and requires explicit --yes.
+python3.12 -m memengine.cli delete --source requirements --yes
+python3.12 -m memengine.cli show --source requirements          # exit 5
+python3.12 -m memengine.cli status                              # sources=1 (handoff only)
+
+# Restore the pre-deletion backup into a *fresh* workspace.
+python3.12 -m memengine.cli --workspace "$(dirname "$SQUIRREL_WORKSPACE")/restored" \
+  restore "$(dirname "$SQUIRREL_WORKSPACE")/backup.sqbackup"
+python3.12 -m memengine.cli --workspace "$(dirname "$SQUIRREL_WORKSPACE")/restored" \
+  show --source requirements
+```
+
+```
+exported workspace backup to .../backup.sqbackup (sha256 3437ad3a..., 12266 bytes)
+note: full owner-level backup; unencrypted; keep it owner-only
+backup valid: invoice_demo (3727f0243eaf7130, squirrel.backup.v1)
+sqlite: ok; files: service.sqlite, workspace.json
+deleted source 'requirements' (version 4, retained_dependencies=false); source name remains a tombstone
+error: show: resource not found or not accessible          # exit 5
+visible: sources=1 pending_jobs=0 failed_jobs=0
+restored workspace invoice_demo (3727f0243eaf7130) to .../restored
+source 'requirements' revision jacnhpmeibdmefigipgommddminpooil [current, complete] latest=jacnhpmeibdmefigipgommddminpooil
+Invoice currency values use integer cents. Duplicate invoice identifiers are rejected. Fractional cents are rejected.
+```
+
+A deleted source name stays a tombstone: `remember --source requirements ...`
+without `--replace` now exits `6` (`conflict`) until you use a new name or
+restore a backup. `restore` refuses the existing non-empty original workspace
+(exit `3`); it never overwrites a workspace. Export bundles are full,
+unencrypted owner-only copies (mode `0600`) — keep them outside Git. See
+[LIFECYCLE_AND_BACKUP.md](LIFECYCLE_AND_BACKUP.md) for bundle format,
+`--retain`, legacy-workspace owner `delete` provisioning and safety rules.
+
+## 8. Inspect health again and clean up
 
 ```sh
 python3.12 -m memengine.cli doctor
@@ -200,8 +245,8 @@ PASS            ollama: local Ollama has nomic-embed-text:latest with the pinned
 healthy: true
 ```
 
-Remove the disposable workspace (there is no delete command in this CLI; the
-workspace is an ordinary owner-only directory):
+Remove the disposable workspaces and backup (deleting a source leaves a
+tombstone; whole-workspace cleanup is still `rm -rf` on the disposable root):
 
 ```sh
 rm -rf "$(dirname "$SQUIRREL_WORKSPACE")"
@@ -246,5 +291,7 @@ example, the 11-tool catalog and permission behavior.
 ## Next reads
 
 - Every option and output field: [CLI_REFERENCE.md](CLI_REFERENCE.md)
+- Delete, backup, verify, restore and status count API: [LIFECYCLE_AND_BACKUP.md](LIFECYCLE_AND_BACKUP.md)
+- Local wheel install and console scripts: [PACKAGING.md](PACKAGING.md)
 - Automated demos: [HANDOFF_DEMO.md](HANDOFF_DEMO.md)
 - Errors: [TROUBLESHOOTING.md](TROUBLESHOOTING.md)

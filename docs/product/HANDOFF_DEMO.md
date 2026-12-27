@@ -44,13 +44,13 @@ Total: **33 fresh CLI processes**, **32 assertions** grouped into 6 stages
 (stage process counts sum to 33; some processes are not tied to a single
 assertion).
 
-**Latest observed run** (2026-12-27 12:25 EST):
+**Latest observed run** (2026-12-27 15:36 EST):
 
 ```text
 ok: true
 checks: 32/32 passed, 0 failed
 stages: init 2, sender 12, receiver 2, verifier 6, restricted_receiver 8, revision 3 (all ok)
-duration_seconds: 1.448
+duration_seconds: 1.765
 repeat 2: 2/2 runs ok, 32/32 checks each
 ```
 
@@ -114,13 +114,13 @@ deliberately buggy arithmetic:
 
 Total: **22 fresh CLI processes**, **22 assertions**.
 
-**Latest observed run** (2026-12-27 12:25 EST):
+**Latest observed run** (2026-12-27 15:36 EST):
 
 ```text
 ok: true
 checks: 22/22 passed, 0 failed
 stages: workspace_and_project 1, developer_handoff_v1 5, engineer_follow_up 6, verifier 10 (all ok)
-duration_seconds: 0.992
+duration_seconds: 1.149
 observed:
   tests_discovered_before_fix: 4, returncode_before_fix: 1, failing_summary: "FAILED (failures=3)"
   tests_discovered_after_fix: 4, returncode_after_fix: 0, passing_summary: "OK"

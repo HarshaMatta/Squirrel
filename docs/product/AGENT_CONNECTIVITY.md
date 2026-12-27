@@ -8,6 +8,16 @@ python3.12 -m memengine.cli --workspace <ABS_WORKSPACE> mcp-bridge \
   --as <IDENTITY> --permissions <read[,submit,contribute,...]>
 ```
 
+An installed wheel also provides the equivalent console script:
+
+```sh
+squirrel-mcp --workspace <ABS_WORKSPACE> --as <IDENTITY> --permissions <read[,submit,contribute,...]>
+```
+
+`squirrel-mcp` prepends the `mcp-bridge` subcommand (see
+[PACKAGING.md](PACKAGING.md)); it does not accept `--json` because stdout is
+reserved for JSON-RPC.
+
 Nothing in this path opens a TCP port. The agent host talks JSON-RPC 2.0 to
 the MCP child over stdin/stdout; the MCP child talks to a local
 `memengine.v2.server` child over a Unix domain socket inside a temporary
@@ -21,7 +31,7 @@ Do this in a terminal **after** any other Squirrel process on the workspace has
 exited:
 
 ```sh
-cd /Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01
+cd /Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-02
 export SQUIRREL_WORKSPACE="$HOME/.squirrel/workspaces/invoice-demo"   # example; must be outside Git
 python3.12 -m memengine.cli init --project invoice_demo
 python3.12 -m memengine.cli grant agent --permissions read,submit,contribute
@@ -39,7 +49,8 @@ Permission choices for the agent identity:
 
 `mcp-bridge` always requires `read` in `--permissions` (exit `2` otherwise) and
 refuses to exceed what the identity was granted (exit `4`). There is no MCP
-tool for `grant`, `restrict`, or delete; those remain CLI owner actions.
+tool for `grant`, `restrict`, `delete`, `export`/`backup`, `verify` or
+`restore`; those remain CLI owner actions.
 
 ## 2. Point an MCP host at the launcher
 
@@ -63,7 +74,7 @@ config.
         "--permissions", "read,submit,contribute"
       ],
       "env": {
-        "PYTHONPATH": "/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-01"
+        "PYTHONPATH": "/Users/harsha/Harsha/Code/squirrel/SquirrelSprintWork/opencode-product-shift-02"
       }
     }
   }
@@ -149,7 +160,7 @@ with their strategies). The CLI `remember` command is deliberately narrower.
 ### Deliberately absent tools
 
 There are no MCP tools for `grant`, `rights`, `restrict`, `delete`, `retract`,
-or administration. A read-only bridge still lists `squirrel_submit` and
+`export`/`backup`, `verify`, `restore`, or administration. A read-only bridge still lists `squirrel_submit` and
 `squirrel_contribute` in `tools/list` (the catalog is fixed), but calls are
 rejected by the service with `{"error": "denied"}` (`isError: true`) when the
 delegated grant lacks the permission.
@@ -215,7 +226,10 @@ The exact JSON-RPC exchange tested in `tests/test_product_mcp.py`:
   existing engine behavior, verified in the MCP tests.
   - Use the MCP tools themselves for memory access while the bridge is active,
     or close the agent session/bridge before running CLI commands.
-  - Use a different workspace if you need independent concurrent work.
+  - Use a different workspace if you need independent concurrent work. Backup
+  (`export`), `verify` (reads only the bundle), `delete` and `restore` must run
+  while no bridge holds the workspace; `restore` writes a fresh target so it
+  can run alongside a bridge on a different workspace.
 - Closing the client's stdin ends the MCP child and launcher; the launcher
   terminates the server child, releases the workspace lock, and removes the
   temporary `sqm-*` socket directory. Normal exit code is `0`.
@@ -249,7 +263,7 @@ workspaces. It covers:
 - launch failures with stable exit codes, empty stdout, and no leaked
   tracebacks.
 
-Three tests pass (`python3.12 -m unittest tests.test_product_mcp`, ~5 s).
+Three tests pass (`python3.12 -m unittest tests.test_product_mcp`).
 No real third-party agent host was configured or modified in this shift; the
 connectivity endpoint is the standard MCP stdio protocol exercised by the raw
 JSON-RPC client in the tests.

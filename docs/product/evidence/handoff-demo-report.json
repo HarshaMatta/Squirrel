@@ -1,13 +1,13 @@
 {
   "artifacts": {
-    "current_decision_revision": "bjecflibdmplegnhinjhedklffeackng",
-    "evidence_revision": "eifkneajggakegchlifjdkjhngjjboge",
-    "handoff_v1_revision": "nhbkofemnnlkeooaibkkgjdaeldkjdga",
-    "handoff_v2_revision": "ikjbjmicpkemeoljjjpclcfinejbbojl",
-    "obsolete_decision_revision": "kfacpkochhgjeocalmedgjgdjjpcneog",
-    "receiver_progress_revision": "mmobpjpcmgghepknlalgakcgagmikhmo",
-    "requirements_revision": "gljiejelkkpaemcmkefbhaeiebdcknek",
-    "sender_progress_revision": "jcoipmblagdeehoejijmfimihiloibio",
+    "current_decision_revision": "pnmfljfajfpaejiclcknimkjmlpocieb",
+    "evidence_revision": "ipbccbadpefmebmnlfaedpbgmcmfbafn",
+    "handoff_v1_revision": "enfffopgnlkdeikcibanegjlhlpahncb",
+    "handoff_v2_revision": "hcijfcpokeoiedgejekadmkhcknmbmfm",
+    "obsolete_decision_revision": "nfiaigibfgmheeihloekdoopocodhdgn",
+    "receiver_progress_revision": "hihpdjlhondbeccllbgimngnmpbegnei",
+    "requirements_revision": "ggkjpgkcfmodejhmlfhhflcbkflmbocb",
+    "sender_progress_revision": "jgenhljggpbmenmoigdoeefhljejakdc",
     "workspace_id": "b09341dcf1f3158d"
   },
   "checks": [
@@ -22,7 +22,7 @@
       "ok": true
     },
     {
-      "detail": "gljiejelkkpaemcmkefbhaeiebdcknek",
+      "detail": "ggkjpgkcfmodejhmlfhhflcbkflmbocb",
       "name": "requirements_processed",
       "ok": true
     },
@@ -32,7 +32,7 @@
       "ok": true
     },
     {
-      "detail": "eifkneajggakegchlifjdkjhngjjboge",
+      "detail": "ipbccbadpefmebmnlfaedpbgmcmfbafn",
       "name": "evidence_file_ingested",
       "ok": true
     },
@@ -47,7 +47,7 @@
       "ok": true
     },
     {
-      "detail": "nhbkofemnnlkeooaibkkgjdaeldkjdga (17 claims)",
+      "detail": "enfffopgnlkdeikcibanegjlhlpahncb (17 claims)",
       "name": "sender_handoff_recorded",
       "ok": true
     },
@@ -173,7 +173,7 @@
     }
   ],
   "demo": "invoice_cross_process_handoff",
-  "duration_seconds": 1.405,
+  "duration_seconds": 1.765,
   "hosted_inference_used": false,
   "network_used": false,
   "ok": true,
@@ -209,7 +209,7 @@
       "stage": "revision"
     }
   ],
-  "started_at": "2026-12-27T17:30:59Z",
+  "started_at": "2026-12-27T20:36:35Z",
   "summary": {
     "failed": 0,
     "passed": 32,

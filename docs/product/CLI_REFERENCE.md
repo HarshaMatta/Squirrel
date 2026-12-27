@@ -1,11 +1,15 @@
 # CLI Reference
 
 Entry point: `python3.12 -m memengine.cli` (run from the repository root or
-with it on `PYTHONPATH`). The pre-existing V1 vault entry point
+with it on `PYTHONPATH`). An installed wheel also provides `squirrel` (same
+CLI) and `squirrel-mcp` (prepends `mcp-bridge`); see
+[PACKAGING.md](PACKAGING.md). The pre-existing V1 vault entry point
 (`python3 -m memengine`) is unchanged and separate.
 
 ```text
 python3.12 -m memengine.cli [--workspace DIR] [--json] [--version] COMMAND ...
+squirrel [--workspace DIR] [--json] [--version] COMMAND ...
+squirrel-mcp [--workspace DIR] [--as USER] [--permissions ...]
 ```
 
 ## Global options
@@ -14,7 +18,7 @@ python3.12 -m memengine.cli [--workspace DIR] [--json] [--version] COMMAND ...
 | --- | --- |
 | `-w DIR`, `--workspace DIR` | Workspace directory. May be given before or after the command. Falls back to the `SQUIRREL_WORKSPACE` environment variable. |
 | `--json` | Print exactly one JSON object on stdout (including errors). Supported by every command except `mcp-bridge`, which reserves stdout for JSON-RPC. |
-| `--version` | Print `python -m memengine.cli 0.1`. |
+| `--version` | Print `<program> 0.1` (`python -m memengine.cli 0.1` for the module entry point, `squirrel 0.1` for the console script). |
 | `-h`, `--help` | Help for the CLI or any subcommand. |
 
 ### Workspace selection
@@ -22,8 +26,13 @@ python3.12 -m memengine.cli [--workspace DIR] [--json] [--version] COMMAND ...
 - `init` uses `--workspace` / `SQUIRREL_WORKSPACE` when present; otherwise it
   defaults to `~/.squirrel/workspaces/<project>`.
 - Every other command requires `--workspace` or `SQUIRREL_WORKSPACE`; if both
-  are absent it exits `2` (`workspace_missing`). `doctor` is the exception: it
-  can run with no workspace and reports workspace checks as `NOT CONFIGURED`.
+  are absent it exits `2` (`workspace_missing`). Exceptions: `doctor` and
+  `verify` can run with no workspace (`doctor` reports workspace checks as
+  `NOT CONFIGURED`; `verify` only validates the bundle path it is given).
+  `restore` requires a target `--workspace`/`SQUIRREL_WORKSPACE` and writes
+  into it only when it is absent or an existing empty directory outside Git;
+  `export`/`backup` requires an initialized source workspace and writes the
+  bundle outside that workspace.
 - The workspace must be a real directory (not a symlink) outside any Git
   working tree, owned by the current OS user, and is created/kept with mode
   `0700`. Storage is `<workspace>/private/` (0700) and the config is
@@ -37,9 +46,13 @@ Runtime commands accept `--as USER` (default `owner`). The CLI implements the
 engine's identity model:
 
 - `init` seeds the `owner` identity with `read`, `submit`, `contribute`,
-  `restrict` — only when no rights row exists for `owner` yet (fresh store, or
-  a store recreated after loss). An existing owner row, even one revoked with
-  `grant owner --permissions none`, is never overwritten by `init`.
+  `restrict`, `delete` — only when no rights row exists for `owner` yet (fresh
+  store, or a store recreated after loss). An existing owner row, even one
+  revoked with `grant owner --permissions none`, is never overwritten by
+  `init`. Workspaces initialized before Shift 02 have an owner row without
+  `delete`; grant it explicitly with
+  `grant owner --permissions read,submit,contribute,restrict,delete` before
+  using `delete` as `owner`.
 - `grant USER --permissions ...` is local owner control: it writes the engine
   `rights` table for `USER` directly through the owner-only `Service.set_rights`
   method. Anyone who can run the CLI as the OS owner of the workspace can
@@ -55,8 +68,9 @@ engine's identity model:
   effect for the next process (grants are per invocation).
 - Valid permission names: `read`, `submit`, `contribute`, `restrict`, `delete`.
   `none` (or an empty value) revokes all permissions. Duplicate or unknown
-  names exit `2`. The CLI itself never exposes a delete operation; `delete`
-  exists only as an engine permission that can be granted.
+  names exit `2`. `delete` authorizes the destructive `delete` command (which
+  also needs `read`); `restrict` remains tied to the source's original owner
+  identity while `delete` is an action permission held by the acting identity.
 
 ## Exit codes
 
@@ -64,11 +78,11 @@ engine's identity model:
 | --- | --- | --- |
 | `0` | Success (including a healthy `doctor`, and `doctor` before init with only `NOT CONFIGURED` checks). | — |
 | `1` | Unexpected internal error, or `doctor` found at least one `FAIL` check. | `internal` |
-| `2` | Usage or invalid input (bad flags, invalid identifier, validation, rejected text, tiny/invalid budget). | `invalid_arguments`, `invalid_input`, `workspace_missing` |
-| `3` | Workspace or configuration problem. | `not_initialized`, `invalid_config`, `workspace_conflict`, `workspace_unusable`, `workspace_busy` |
+| `2` | Usage or invalid input (bad flags, invalid identifier, validation, rejected text, tiny/invalid budget, invalid/corrupt backup bundle). | `invalid_arguments`, `invalid_input`, `workspace_missing`, `invalid_backup` |
+| `3` | Workspace or configuration problem (including a restore target that is non-empty, a file, or a symlink). | `not_initialized`, `invalid_config`, `workspace_conflict`, `workspace_unusable`, `workspace_busy` |
 | `4` | Identity is not authorized / permission escalation refused. | `denied` |
-| `5` | Source, revision or other resource is missing **or not visible** to the identity. | `unavailable` |
-| `6` | Conflict: duplicate create for an existing source name, or stale parent revision. | `conflict` |
+| `5` | Source, revision, backup bundle or other resource is missing **or not visible** to the identity. | `unavailable` |
+| `6` | Conflict: duplicate create for an existing source name/tombstone, stale parent revision, or export destination already exists. | `conflict` |
 | `7` | Processing or freshness failure. | `processing_failed`, `not_ready` |
 | `130` | Interrupted (SIGINT / Ctrl-C). | — |
 
@@ -95,6 +109,7 @@ stderr (`error: ...`); expected errors never print a Python traceback (set
 | `search --timeout-ms` | Integer 0–5,000 (default 1,000). |
 | `resume --limit` | 1–50 (default 8). |
 | Handoff list fields | At most 64 items each; at most 128 claim assertions total; rendered document max 65,536 bytes. |
+| Backup bundles | ZIP members exactly `manifest.json`, `workspace.json`, `service.sqlite`; manifest max 1 MiB; total declared uncompressed size max 2 GiB; worker performs read-only SQLite integrity and schema checks. |
 
 Budget is a token-ish evidence budget interpreted by the existing engine.
 Very small budgets (observed around 100 or less) can legitimately yield an
@@ -150,10 +165,11 @@ hybrid_decompose_enabled, hybrid_fusion_enabled, note}`,
 `capabilities`, `visible{sources, pending_jobs, failed_jobs}`,
 `readiness{status, warnings[]}`.
 
-Implementation note: counts are read through the existing `Service`
-authorization and visibility helpers (`_auth` then `_visible`) under a
-short-lived `read` grant, plus a read-only `sqlite_master` table-name check;
-see `READINESS.md` for why this is documented explicitly.
+Implementation note: counts and schema state come from the additive public
+engine method `Service.visibility_counts(token)` under a short-lived `read`
+grant (see [LIFECYCLE_AND_BACKUP.md](LIFECYCLE_AND_BACKUP.md)). The CLI no
+longer reads `Service._auth`/`_visible` or `sqlite_master` directly for
+`status`; the response contains counts only (no source names/content).
 
 ### grant
 
@@ -414,6 +430,84 @@ its previous revision is history.
 
 JSON fields: `ok`, `command`, `source`, `version`, `previous_version`,
 `restricted: true`, `restricted_by`, `visibility`.
+
+### delete
+
+```text
+delete --source NAME --yes [--retain] [--as USER]
+```
+
+Hard-deletes a source and its engine derivatives through
+`Service.call(token, "delete", source=..., version=..., retain=...)`. Requires
+`read` and `delete` for `--as`. `--yes` is mandatory (without it exits `2` and
+changes nothing). The source row remains as a deleted tombstone (`deleted = 1`,
+version incremented); the name cannot be reused (`remember` exits `6`) and
+repeat `delete`/`show` exit `5`. `--retain` keeps explicit retained dependency
+exception rows where the deleted source was the origin (engine `retain=True`);
+without it those dependency rows are removed. There is no `undelete` or
+`unrestrict`. Restore a backup taken before deletion to recover content.
+
+JSON fields: `ok`, `command: "delete"`, `source`, `previous_revision`,
+`previous_version`, `version`, `deleted: true`, `retained_dependencies`,
+`note`. See [LIFECYCLE_AND_BACKUP.md](LIFECYCLE_AND_BACKUP.md).
+
+### export (alias: backup)
+
+```text
+export PATH [--json]
+backup PATH [--json]
+```
+
+Owner-level full workspace backup. No `--as`; holds the workspace lock and
+snapshots the live SQLite store consistently with the SQLite backup API. `PATH`
+is absolute-expanded, must not already exist or be a symlink (exit `6`,
+`conflict`), must have an existing parent directory (exit `2`, `invalid_input`),
+and must resolve outside the workspace directory (exit `2`, `invalid_input`).
+The resulting ZIP is mode `0600`, unencrypted, and contains `manifest.json`
+(format `squirrel.backup.v1`, SHA-256/sizes, SQLite integrity/schema summary),
+the exact `workspace.json` bytes and the `service.sqlite` snapshot. Handle
+bundles as sensitive owner data.
+
+JSON fields: `ok`, `command` (`"export"` or `"backup"` as typed),
+`exported: true`, `format`, `created_at`, `workspace`, `path`, `sha256`,
+`size`, `files`, `sqlite`, `note`.
+
+### verify
+
+```text
+verify BUNDLE [--json]
+```
+
+Read-only bundle validation; needs no workspace. Verifies the regular
+non-symlink file exists (missing exits `5`, `unavailable`), ZIP structure and
+member names, manifest shape/format/digests/sizes, workspace configuration
+consistency against `manifest.workspace`, and read-only SQLite integrity and
+expected tables. Never extracts into a workspace and cleans its temporary
+staging directory. Invalid bundles exit `2` with code `invalid_backup`.
+
+JSON fields: `ok`, `command: "verify"`, `valid: true`, `format`, `created_at`,
+`workspace`, `bundle{path, sha256, size}`, `files`, `sqlite`.
+
+### restore
+
+```text
+restore BUNDLE [--workspace DIR] [--json]
+```
+
+Validates `BUNDLE` like `verify`, then restores it into a **fresh or empty**
+target workspace selected by `--workspace`/`SQUIRREL_WORKSPACE` (required; no
+default). Refuses a non-empty directory, a file, or a symlink target (exit
+`3`, `workspace_conflict`) and any target inside a Git working tree (exit `3`,
+`workspace_unusable`). An existing empty directory is reused with mode `0700`;
+a missing target and parents are created as needed and the target is `0700`.
+Writes `workspace.json` (`0600`), `private/` (`0700`) and
+`private/service.sqlite` (`0600`), then opens the real `Service` to enforce
+storage/schema rules and normalize interrupted jobs. On failure partial files
+and created directories are removed (a pre-existing empty target is preserved
+empty with its old mode). Existing workspaces are never overwritten.
+
+JSON fields: `ok`, `command: "restore"`, `restored: true`, `target`,
+`workspace`, `bundle{path, sha256, size}`, `files`, `sqlite`, `note`.
 
 ### doctor
 

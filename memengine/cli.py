@@ -26,12 +26,14 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .backup import BACKUP_FORMAT, BackupError, create_bundle, extract_bundle
 from .notes import encode, safe_key, text
 from .v2 import ingestion
 from .v2.ranking import STRATEGIES
 from .v2.records import digest
 from .v2.service import (
     ACTIONS,
+    STORE_TABLES,
     Conflict,
     FreshnessUnavailable,
     Service,
@@ -552,7 +554,7 @@ def cmd_init(args):
             "owner", ws.space, ws.task, ws.policy)
         if not existing_rights:
             service.set_rights("owner", ws.space, ws.task, ws.policy,
-                               ["read", "submit", "contribute", "restrict"])
+                               ["read", "submit", "contribute", "restrict", "delete"])
 
     quoted = shlex.quote(str(root))
     return {
@@ -600,6 +602,254 @@ def cmd_restrict(args):
         "restricted": True,
         "restricted_by": args.user,
         "visibility": "visible only to the source's original owner identity",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Lifecycle: delete, export/backup, verify, restore
+
+
+def _bundle_file(raw_path):
+    path = Path(raw_path).expanduser().absolute()
+    if not path.exists() and not path.is_symlink():
+        raise CliError("unavailable", f"backup bundle not found: {path}", EXIT_UNAVAILABLE)
+    if path.is_symlink() or not path.is_file():
+        raise CliError("invalid_backup", f"backup bundle must be a regular non-symlink file: {path}",
+                       EXIT_USAGE)
+    return path
+
+
+def _load_bundle(bundle_path, staging_root):
+    try:
+        result = extract_bundle(bundle_path, staging_root)
+    except BackupError as exc:
+        raise CliError("invalid_backup", str(exc), EXIT_USAGE) from None
+    try:
+        staged = _read_config(staging_root)
+    except CliError as exc:
+        raise CliError("invalid_backup", f"backup workspace.json is invalid: {exc.message}",
+                       EXIT_USAGE) from None
+    if staged.identity() != result["manifest"]["workspace"]:
+        raise CliError("invalid_backup",
+                       "backup manifest workspace does not match workspace.json", EXIT_USAGE)
+    return staged, result
+
+
+def cmd_delete(args):
+    source = _validate_key(args.source, "source")
+    if not args.yes:
+        raise CliError(
+            "invalid_input",
+            "delete is destructive and cannot be undone without a backup; pass --yes to confirm",
+            EXIT_USAGE,
+        )
+    root = _root_from_args(args)
+    ws = load_workspace(root)
+    with open_service(ws) as service:
+        with authorized(service, ws, args.user, ["read", "delete"]) as token:
+            revision, version = _head(service, token, source)
+            result = _api(service, token, "delete", source=source, version=version,
+                          retain=bool(args.retain))
+    return {
+        "ok": True,
+        "command": "delete",
+        "source": source,
+        "previous_revision": revision,
+        "previous_version": version,
+        "version": result["version"],
+        "deleted": True,
+        "retained_dependencies": bool(args.retain),
+        "note": "hard-deleted source data and derivatives; source name remains a tombstone "
+                "and cannot be reused without restoring a backup",
+    }
+
+
+def cmd_export(args):
+    root = _root_from_args(args)
+    ws = load_workspace(root)
+    output = Path(args.path).expanduser().absolute()
+    if output.exists() or output.is_symlink():
+        raise CliError("conflict", f"refusing to overwrite existing path: {output}", EXIT_CONFLICT)
+    parent = output.parent
+    if not parent.is_dir():
+        raise CliError("invalid_input", f"backup output directory does not exist: {parent}", EXIT_USAGE)
+    try:
+        if output.resolve().is_relative_to(ws.root.resolve()):
+            raise CliError("invalid_input", "backup output must be outside the workspace directory",
+                           EXIT_USAGE)
+    except OSError as exc:
+        raise CliError("invalid_input", f"cannot resolve backup output path: {exc}", EXIT_USAGE) from None
+    with open_service(ws) as service:
+        try:
+            result = create_bundle(ws, service.db, output, created_at=_utc_now())
+        except FileExistsError:
+            raise CliError("conflict", f"refusing to overwrite existing path: {output}",
+                           EXIT_CONFLICT) from None
+        except FileNotFoundError as exc:
+            raise CliError("invalid_input", f"backup output directory does not exist: {exc}",
+                           EXIT_USAGE) from None
+        except (BackupError, OSError) as exc:
+            raise CliError("workspace_unusable", f"cannot create backup bundle: {exc}",
+                           EXIT_WORKSPACE) from None
+    return {
+        "ok": True,
+        "command": args.command,
+        "exported": True,
+        "format": BACKUP_FORMAT,
+        "created_at": result["manifest"]["created_at"],
+        "workspace": ws.identity(),
+        "path": str(output),
+        "sha256": result["sha256"],
+        "size": result["size"],
+        "files": result["manifest"]["files"],
+        "sqlite": result["manifest"]["sqlite"],
+        "note": "full owner-level backup bundle (unencrypted); includes all workspace memory, "
+                "rights and audit metadata; keep the file owner-only",
+    }
+
+
+def cmd_verify(args):
+    bundle = _bundle_file(args.bundle)
+    with tempfile.TemporaryDirectory(prefix="squirrel-verify-") as stage:
+        staged, result = _load_bundle(bundle, Path(stage))
+    return {
+        "ok": True,
+        "command": "verify",
+        "valid": True,
+        "format": result["manifest"]["format"],
+        "created_at": result["manifest"]["created_at"],
+        "workspace": staged.identity(),
+        "bundle": {
+            "path": str(bundle),
+            "sha256": result["bundle_sha256"],
+            "size": result["bundle_size"],
+        },
+        "files": result["manifest"]["files"],
+        "sqlite": result["sqlite"],
+    }
+
+
+def _missing_parents(root):
+    missing = []
+    ancestor = root.parent
+    while not ancestor.exists() and ancestor != ancestor.parent:
+        missing.append(ancestor)
+        ancestor = ancestor.parent
+    return missing
+
+
+def cmd_restore(args):
+    bundle = _bundle_file(args.bundle)
+    root = _root_from_args(args)
+    if root.is_symlink():
+        raise CliError("workspace_conflict", f"target workspace must not be a symlink: {root}",
+                       EXIT_WORKSPACE)
+    if root.exists() and not root.is_dir():
+        raise CliError("workspace_conflict", f"target workspace is not a directory: {root}",
+                       EXIT_WORKSPACE)
+    try:
+        nonempty = root.exists() and any(root.iterdir())
+        resolved = root.resolve()
+    except OSError as exc:
+        raise CliError("workspace_unusable", f"cannot inspect target workspace: {exc}",
+                       EXIT_WORKSPACE) from None
+    if nonempty:
+        raise CliError("workspace_conflict",
+                       f"target workspace is not empty; restore never overwrites an existing workspace: {root}",
+                       EXIT_WORKSPACE)
+    if any((parent / ".git").exists() for parent in (resolved, *resolved.parents)):
+        raise CliError("workspace_unusable",
+                       f"target workspace is inside a Git working tree: {root}", EXIT_WORKSPACE)
+
+    with tempfile.TemporaryDirectory(prefix="squirrel-restore-") as stage:
+        staged, result = _load_bundle(bundle, Path(stage))
+        config_bytes = (Path(stage) / CONFIG_NAME).read_bytes()
+        db_source = Path(stage) / STORE_DIR / "service.sqlite"
+        created_parents = _missing_parents(root)
+        created_root = not root.exists()
+        prior_mode = None
+        try:
+            if root.exists():
+                prior_mode = root.stat().st_mode & 0o777
+        except OSError as exc:
+            raise CliError("workspace_unusable", f"cannot inspect target workspace: {exc}",
+                           EXIT_WORKSPACE) from None
+        store = root / STORE_DIR
+        config_path = root / CONFIG_NAME
+        created_store = False
+        config_written = False
+        db_path = store / "service.sqlite"
+        db_written = False
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+            os.chmod(root, 0o700)
+            store.mkdir(mode=0o700)
+            os.chmod(store, 0o700)
+            created_store = True
+            with open(config_path, "xb") as handle:
+                handle.write(config_bytes)
+            config_written = True
+            os.chmod(config_path, 0o600)
+            with open(db_source, "rb") as source, open(db_path, "xb") as handle:
+                shutil.copyfileobj(source, handle, 1024 * 1024)
+            db_written = True
+            os.chmod(db_path, 0o600)
+            # Let the real Service enforce private-directory, outside-Git and
+            # schema acceptance; this may normalize interrupted job states.
+            with Service(store):
+                pass
+        except BaseException as exc:  # cleanup partial restore, then report stably
+            if db_written:
+                try:
+                    db_path.unlink()
+                except OSError:
+                    pass
+            if config_written:
+                try:
+                    config_path.unlink()
+                except OSError:
+                    pass
+            if created_store:
+                shutil.rmtree(store, ignore_errors=True)
+            if created_root:
+                try:
+                    root.rmdir()
+                except OSError:
+                    pass
+            elif prior_mode is not None:
+                try:
+                    os.chmod(root, prior_mode)
+                except OSError:
+                    pass
+            for parent in created_parents:
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+            if isinstance(exc, (CliError, KeyboardInterrupt)):
+                raise
+            if isinstance(exc, PermissionError):
+                message = (f"cannot restore into target: storage is not private or is inside a Git "
+                           f"working tree: {store}")
+            elif isinstance(exc, (OSError, sqlite3.Error)):
+                message = f"cannot restore workspace: {exc}"
+            else:
+                message = f"cannot restore workspace: {exc}"
+            raise CliError("workspace_unusable", message, EXIT_WORKSPACE) from None
+    return {
+        "ok": True,
+        "command": "restore",
+        "restored": True,
+        "target": str(root),
+        "workspace": staged.identity(),
+        "bundle": {
+            "path": str(bundle),
+            "sha256": result["bundle_sha256"],
+            "size": result["bundle_size"],
+        },
+        "files": result["manifest"]["files"],
+        "sqlite": result["sqlite"],
+        "note": "restored into a fresh target; an existing workspace is never overwritten",
     }
 
 
@@ -1195,35 +1445,30 @@ def cmd_status(args):
     ws = load_workspace(root)
     with open_service(ws) as service:
         with authorized(service, ws, args.user, ["read"]) as token:
-            key = digest(token.encode())
-            with service.changed:
-                actor = service._auth(key, "read")
-                visible = service._visible(actor)
-            tables = {row[0] for row in service.db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'")}
-    required = {"rights", "grants", "sources", "revisions", "jobs", "claims", "audit", "spans"}
-    schema_ok = required <= tables
-    pending = [item for item in visible if item["state"] in ("pending", "running")]
-    failed = [item for item in visible if item["state"] == "failed"]
-    incomplete = [item for item in visible if item["state"] != "complete"]
+            summary = service.visibility_counts(token)
+    visible = summary["visible"]
+    schema_ok = summary["store"]["schema_ok"]
+    pending_count = visible["pending_jobs"]
+    failed_count = visible["failed_jobs"]
+    incomplete_count = summary["incomplete_sources"]
     warnings = []
     if not schema_ok:
         warnings.append({"code": "schema_incomplete",
                          "message": "expected engine tables are missing from the workspace store"})
-    if failed:
-        warnings.append({"code": "failed_jobs", "count": len(failed),
+    if failed_count:
+        warnings.append({"code": "failed_jobs", "count": failed_count,
                          "message": "some visible sources failed processing; inspect them and resubmit"})
-    if pending:
-        warnings.append({"code": "pending_processing", "count": len(pending),
+    if pending_count:
+        warnings.append({"code": "pending_processing", "count": pending_count,
                          "message": "visible background work is pending or running"})
-    if incomplete and not pending and not failed:
-        warnings.append({"code": "incomplete_processing", "count": len(incomplete),
+    if incomplete_count and not pending_count and not failed_count:
+        warnings.append({"code": "incomplete_processing", "count": incomplete_count,
                          "message": "some visible sources are not fully processed"})
     retrieval = _retrieval_settings()
     if retrieval["hybrid_enabled"]:
         warnings.append({"code": "hybrid_enabled",
                          "message": "experimental hybrid retrieval is enabled; run doctor to verify local Ollama"})
-    ready = schema_ok and not failed and not pending and not incomplete
+    ready = schema_ok and not failed_count and not pending_count and not incomplete_count
     return {
         "ok": True,
         "command": "status",
@@ -1238,11 +1483,12 @@ def cmd_status(args):
         "storage": {"backend": "sqlite", "private": True},
         "retrieval": retrieval,
         "capabilities": ["init", "status", "grant", "remember", "search", "handoff",
-                         "resume", "show", "restrict", "doctor", "mcp-bridge"],
+                         "resume", "show", "restrict", "delete", "export", "backup",
+                         "verify", "restore", "doctor", "mcp-bridge"],
         "visible": {
-            "sources": len(visible),
-            "pending_jobs": len(pending),
-            "failed_jobs": len(failed),
+            "sources": visible["sources"],
+            "pending_jobs": visible["pending_jobs"],
+            "failed_jobs": visible["failed_jobs"],
         },
         "readiness": {
             "status": "ready" if ready else "degraded",
@@ -1391,9 +1637,7 @@ def cmd_doctor(args):
             try:
                 conn = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)
                 tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                required = {"rights", "grants", "sources", "revisions", "jobs", "claims", "audit",
-                            "spans", "claim_links", "source_scopes"}
-                missing = sorted(required - tables)
+                missing = sorted(set(STORE_TABLES) - tables)
                 if missing:
                     checks.append(_check("schema", "FAIL", f"missing expected tables: {', '.join(missing)}",
                                          "Use a Squirrel version matching this workspace; do not edit the database by hand."))
@@ -1627,9 +1871,9 @@ def _add_common(parser, *, json_flag=True):
                             help="emit one machine-readable JSON object on stdout")
 
 
-def build_parser():
+def build_parser(prog="python -m memengine.cli"):
     parser = _Parser(
-        prog="python -m memengine.cli",
+        prog=prog,
         description="Local Squirrel developer CLI over the existing V2 memory service.",
     )
     parser.add_argument("-w", "--workspace", type=Path, default=None,
@@ -1663,6 +1907,31 @@ def build_parser():
     p.add_argument("--source", required=True)
     p.add_argument("--as", dest="user", default="owner")
     p.set_defaults(handler=cmd_restrict)
+
+    p = sub.add_parser("delete", help="hard-delete a source and its derivatives (destructive)")
+    _add_common(p)
+    p.add_argument("--source", required=True)
+    p.add_argument("--yes", action="store_true", help="confirm destructive hard deletion")
+    p.add_argument("--retain", action="store_true",
+                   help="keep explicit retained dependency exceptions pointing at this source")
+    p.add_argument("--as", dest="user", default="owner")
+    p.set_defaults(handler=cmd_delete)
+
+    p = sub.add_parser("export", aliases=["backup"],
+                       help="export a full owner-level backup bundle (alias: backup)")
+    _add_common(p)
+    p.add_argument("path", help="destination bundle path (must not already exist)")
+    p.set_defaults(handler=cmd_export)
+
+    p = sub.add_parser("verify", help="verify a backup bundle without restoring it")
+    _add_common(p)
+    p.add_argument("bundle", help="backup bundle path")
+    p.set_defaults(handler=cmd_verify)
+
+    p = sub.add_parser("restore", help="restore a backup bundle into a fresh/empty workspace")
+    _add_common(p)
+    p.add_argument("bundle", help="backup bundle path")
+    p.set_defaults(handler=cmd_restore)
 
     p = sub.add_parser("remember", help="record text or a local UTF-8 file as a source")
     _add_common(p)
@@ -1772,6 +2041,22 @@ def _print_human(result):
     elif command == "restrict":
         print(f"restricted source '{result['source']}' (version {result['version']}); "
               "visible only to the source's original owner identity")
+    elif command == "delete":
+        print(f"deleted source '{result['source']}' (version {result['version']}, "
+              f"retained_dependencies={str(result['retained_dependencies']).lower()}); "
+              "source name remains a tombstone")
+    elif command in ("export", "backup"):
+        print(f"exported workspace backup to {result['path']} "
+              f"(sha256 {result['sha256']}, {result['size']} bytes)")
+        print("note: full owner-level backup; unencrypted; keep it owner-only")
+    elif command == "verify":
+        print(f"backup valid: {result['workspace']['project']} "
+              f"({result['workspace']['workspace_id']}, {result['format']})")
+        print(f"sqlite: {result['sqlite']['integrity_check']}; files: "
+              f"{', '.join(sorted(result['files']))}")
+    elif command == "restore":
+        print(f"restored workspace {result['workspace']['project']} "
+              f"({result['workspace']['workspace_id']}) to {result['target']}")
     elif command == "remember":
         print(f"recorded source '{result['source']}' revision {result['revision']} (version {result['version']}, "
               f"processing {result['processing']})")
@@ -1872,14 +2157,15 @@ def _print_human(result):
 
 def _guess_command(tokens):
     for token in tokens:
-        if token in ("init", "status", "grant", "restrict", "remember", "search",
-                     "handoff", "resume", "show", "doctor", "mcp-bridge"):
+        if token in ("init", "status", "grant", "restrict", "delete", "export", "backup",
+                     "verify", "restore", "remember", "search", "handoff", "resume",
+                     "show", "doctor", "mcp-bridge"):
             return token
     return None
 
 
-def main(argv=None):
-    parser = build_parser()
+def main(argv=None, *, prog="python -m memengine.cli"):
+    parser = build_parser(prog)
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     try:
         args = parser.parse_args(raw_argv)
@@ -1938,6 +2224,16 @@ def main(argv=None):
     else:
         _print_human(result)
     return EXIT_OK
+
+
+def console_main():
+    """Console-script entry point (``squirrel``)."""
+    return main(prog="squirrel")
+
+
+def mcp_console_main():
+    """Console-script entry point (``squirrel-mcp``)."""
+    return main(["mcp-bridge", *sys.argv[1:]], prog="squirrel-mcp")
 
 
 if __name__ == "__main__":

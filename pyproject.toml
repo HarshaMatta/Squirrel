@@ -1,8 +1,18 @@
+[build-system]
+requires = []
+build-backend = "squirrel_build"
+backend-path = ["tools"]
+
 [project]
 name = "project-squirel"
 version = "0.0.1"
+description = "Local shared project memory for developers and MCP agents"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.scripts]
+squirrel = "memengine.cli:console_main"
+squirrel-mcp = "memengine.cli:mcp_console_main"
 
 [tool.uv]
 package = false
