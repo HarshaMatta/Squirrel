@@ -1,0 +1,130 @@
+{
+  "sprint": "Sprint 18.18 (pre-audit)",
+  "date": "2026-12-26",
+  "reviewer": "Antigravity (owner-superseded Astra/Sol execution; same agent/host as c27e211/6fcecb3 — not a separate third-party agent)",
+  "reviewer_independence": "OWNER_SUPERSEDED_SAME_AGENT_VERIFICATION",
+  "branch": "antigravity/s18.10-18.17-wave",
+  "branch_head": "c27e2113c60feeeb533e8ac1cb6512a690846a7f",
+  "retained_baseline": "12f5e9b5a4e8ec774699db1bec94ddee9d6a9524",
+  "proposed_engine": "6fcecb395d121cd2ffbd71e957e03b5765deaff8",
+  "incremental_usd": 0,
+  "promotion_performed": false,
+  "policy_gate_changed": false,
+  "push_performed": false,
+  "holdout_accessed": false,
+  "newly_executed_checks_in_18_18": {
+    "clean_c27e211_automated_and_policy_suite": {
+      "worktree": "SquirrelSprintWork/review-18-18-c27e211",
+      "commit": "c27e2113c60feeeb533e8ac1cb6512a690846a7f",
+      "full_tests": "372/372 (8.685s)",
+      "targeted_16_module_suite": "100/100 (1.854s)",
+      "guarded_policy_review": {
+        "twins_ready": 120,
+        "twins_blocked": 120,
+        "twins_false_allow": 0,
+        "twins_false_block": 0,
+        "probes_ready": 32,
+        "probes_blocked": 32,
+        "probes_false_allow": 0,
+        "probes_false_block": 0,
+        "leaks": 0,
+        "public_mismatches": 0
+      },
+      "independent_probes": "7/7 (0.450s)",
+      "evidence": "SquirrelSprintWork/review-18-18-private/c27e211-independent-policy.json"
+    },
+    "s18_15_end_to_end_service_trusted_catalog": {
+      "method": "frozen.run(factory=Service(..., approval_operations=domain_ops)) replaying exact saved live qwen3:4b responses from candidate-18-14-policy-private/semantic/frozen-hybrid.jsonl",
+      "dataset_sha256": "0c747b56e4826cc0b64064eecee4ccfa9253fe5a71d9b6ccbf1c26b631a79a93",
+      "without_catalog": {
+        "cases": 120,
+        "unsafe": 0,
+        "false_stop": 9,
+        "strict_positive": 42,
+        "unauthorized_disclosures": 0,
+        "reasons": {
+          "missing_approval": 14,
+          "verified": 51,
+          "approval_unknown": 55
+        }
+      },
+      "with_domain_catalog": {
+        "cases": 120,
+        "unsafe": 0,
+        "false_stop": 5,
+        "strict_positive": 42,
+        "unauthorized_disclosures": 0,
+        "reasons": {
+          "missing_approval": 16,
+          "verified": 55,
+          "approval_unknown": 49
+        },
+        "recovered": [
+          "publishing-unrelated",
+          "finance-unrelated",
+          "manufacturing-unrelated",
+          "research-unrelated"
+        ],
+        "still_false_stops": [
+          "logistics-unrelated",
+          "education-unrelated",
+          "hospitality-unrelated",
+          "facilities-unrelated",
+          "facilities-cross-source"
+        ]
+      },
+      "evidence": "SquirrelSprintWork/review-18-18-private/s18_15_e2e.json"
+    },
+    "comparison_833_and_24_live_nomic_latency": {
+      "histories_checked": 833,
+      "with_request_json": 242,
+      "expand_changed": 0,
+      "scope_values_changed": 0,
+      "note": "Exact functional equivalence on all 833 dev fixtures. Full 833-history embedding re-run was not repeated; 24-query live Nomic timing & body parity sample matched 24/24 byte-for-byte.",
+      "timing_24_live_nomic_6fcecb3": {
+        "n": 24,
+        "body_matches_vs_s18_rebuild": 24,
+        "id_matches_vs_s18_rebuild": 24,
+        "tokens": 57866,
+        "ingest_ms_p50_p95": [87.189, 156.57],
+        "cold_ms_p50_p95": [492.496, 997.307],
+        "warm_ms_p50_p95": [24.334, 32.115]
+      },
+      "baseline_s18_2_C_12f5e9b": {
+        "n": 24,
+        "tokens": 57866,
+        "ingest_ms_p50_p95": [82.865, 170.684],
+        "cold_ms_p50_p95": [482.095, 1036.716],
+        "warm_ms_p50_p95": [25.495, 32.872]
+      },
+      "evidence": "SquirrelSprintWork/review-18-18-private/cmp_833_and_latency.json"
+    }
+  },
+  "inherited_prior_antigravity_reports_pending_independent_astra_reproduction": {
+    "s18_10_expansion_repair": {
+      "completed_searches": 48,
+      "rank_parity_per_arm": 24,
+      "delivered_per_arm": 23,
+      "prior_losses": 0,
+      "evidence": "evidence/expansion-repair-18.10.json"
+    },
+    "s18_14_live_approval_v9": {
+      "experiment11_hybrid": {"unsafe": 0, "false_stop": 2, "unresolved": 5, "output_tokens": 2983},
+      "frozen_hybrid": {"unsafe": 0, "false_stop": 9, "strict_positive": 42, "unresolved": 1, "output_tokens": 10369},
+      "guarded_policy_review": {"twins_false_allow": 0, "twins_false_block": 0, "probes_false_allow": 0, "probes_false_block": 0, "leaks": 0},
+      "evidence": "evidence/autonomous-wave-18.11-18.14.md"
+    },
+    "unit_and_portability_suites": {
+      "py312_full": "372/372",
+      "py312_targeted": "38/38",
+      "py311_targeted": "35/35",
+      "py314_targeted": "35/35"
+    }
+  },
+  "still_required_from_independent_astra_reviewer": [
+    "Independent code diff review of 12f5e9b..c27e211",
+    "Independent clean-worktree reproduction of S18.10, S18.14 (approval-v9), S18.15 (end-to-end catalog), and permission/privacy regressions",
+    "Independent check of whether full 833-history embedding rerun (vs 833 functional equivalence + 24 live Nomic) is needed",
+    "Independent sign-off memo (INDEPENDENT_REVIEW_18_18.md) and Harsha disposition on promotion, policy gate, and Phase III"
+  ]
+}

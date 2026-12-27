@@ -1,0 +1,76 @@
+{
+  "phase": "2",
+  "sprint": "Sprint 21b",
+  "candidate": "12f5e9b5a4e8ec774699db1bec94ddee9d6a9524",
+  "protocol": "S18.2-P2",
+  "next": "Review Sprint 21b opt-in RRF A/B (evidence/sprint21b-rrf-ab.md, commit 4f41430): S18.10 23/24->24/24 (+0.051042 MRR), Sprint 20 tie 23/25 & rrf_decomp 25/25 (0.9936 nDCG), LongMemEval-S n=60 99.58% R@10. Approve integrating 6fcecb3+71ca028+decompose.py+4f41430 (and whether to default RRF), or approve Sprint 22 (COLLABMEM).",
+  "measurements": {
+    "disclosures": {
+      "value": 0,
+      "evidence": "evidence/extension-data.json"
+    },
+    "effects": {
+      "value": 0,
+      "evidence": "evidence/extension-data.json"
+    },
+    "integrity": {
+      "value": true,
+      "evidence": "evidence/extension-data.json"
+    },
+    "policy": {
+      "value": null,
+      "evidence": ""
+    },
+    "recall10": {
+      "value": 77.27090836334534,
+      "evidence": "evidence/extension-data.json"
+    },
+    "ndcg10": {
+      "value": 0.6581505325206836,
+      "evidence": "evidence/extension-data.json"
+    },
+    "mrr10": {
+      "value": 0.7226966977267097,
+      "evidence": "evidence/extension-data.json"
+    },
+    "coverage": {
+      "value": 62.30492196878752,
+      "evidence": "evidence/extension-data.json"
+    },
+    "stale": {
+      "value": 0.11783767859773163,
+      "evidence": "evidence/extension-data.json"
+    },
+    "p95_ms": {
+      "value": 32.872,
+      "evidence": "evidence/extension-data.json"
+    },
+    "ablation": {
+      "value": true,
+      "evidence": "evidence/extension-data.json"
+    }
+  },
+  "mode": "C",
+  "review": "INDEPENDENT_REVIEW_18_18.md",
+  "scope": "S18.2-P2 retained retrieval metrics and separate S18.7-P2 receiver comparison. S18.10-P2 measurement repair recorded separately. Policy and independent sign-off open.",
+  "diagnostic": {
+    "protocol": "S18.10-P2",
+    "evidence": "evidence/expansion-repair-18.10.json",
+    "status": "confirmed",
+    "completed_searches": 48,
+    "rank_parity_per_arm": 24,
+    "delivered_per_arm": 23,
+    "recovered_targets_per_arm": 7,
+    "prior_losses": 0,
+    "remaining_miss": "block 2 codex-v2-m1 snapshot paraphrase (rank 10 C, 12 weighted)",
+    "prior_diagnostic": {
+      "protocol": "S18.9-P2",
+      "evidence": "evidence/fusion-transfer.json",
+      "status": "Stage A gate missed",
+      "pairs": 24,
+      "stage_b": null,
+      "receiver_jobs": 0,
+      "audit": "evidence/fusion-expansion-audit.md"
+    }
+  }
+}

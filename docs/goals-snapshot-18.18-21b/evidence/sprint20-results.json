@@ -1,0 +1,559 @@
+{
+  "date": "2026-12-26",
+  "sprint": "Sprint 20",
+  "engine_base": "71ca028a17720a91689de6ed3fa8f89b827ec572",
+  "receiver_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "nomic_pin": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "incremental_usd": 0,
+  "exp_a_retrieval": {
+    "n": 25,
+    "squirrel": {
+      "complete": 23,
+      "recall10_pct": 96.0,
+      "warm_ms_avg": 27.99
+    },
+    "squirrel_decomp": {
+      "complete": 25,
+      "recall10_pct": 100.0,
+      "warm_ms_avg": 27.28
+    },
+    "changed": [
+      {
+        "task_id": "s19b_T1_paraphrase",
+        "tier": "T1",
+        "competency": "semantic_paraphrase",
+        "split": true,
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1953,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "When do doors secure at night and what happens to climate control?"
+          ],
+          "cold_ms": 986.4,
+          "warm_ms": 21.92,
+          "ref0_expanded": 0
+        },
+        "squirrel_decomp": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1960,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "When do doors secure at night",
+            "what happens to climate control"
+          ],
+          "cold_ms": 44.5,
+          "warm_ms": 22.06,
+          "ref0_expanded": 0
+        }
+      },
+      {
+        "task_id": "s19b_T1_hybrid_dual",
+        "tier": "T1",
+        "competency": "hybrid_dual_fact",
+        "split": true,
+        "squirrel": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1910,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "What is the backup retention duration and which bucket uses code KRM-5582?"
+          ],
+          "cold_ms": 946.9,
+          "warm_ms": 20.97,
+          "ref0_expanded": 0
+        },
+        "squirrel_decomp": {
+          "recall10": 1.0,
+          "ndcg10": 0.9197207891481876,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1747,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "What is the backup retention duration",
+            "which bucket uses code KRM-5582"
+          ],
+          "cold_ms": 51.0,
+          "warm_ms": 24.06,
+          "ref0_expanded": 0
+        }
+      },
+      {
+        "task_id": "s19b_T2_paraphrase",
+        "tier": "T2",
+        "competency": "semantic_paraphrase",
+        "split": true,
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1957,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "When do doors secure at night and what happens to climate control?"
+          ],
+          "cold_ms": 3749.6,
+          "warm_ms": 45.72,
+          "ref0_expanded": 0
+        },
+        "squirrel_decomp": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1966,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "When do doors secure at night",
+            "what happens to climate control"
+          ],
+          "cold_ms": 95.6,
+          "warm_ms": 59.46,
+          "ref0_expanded": 0
+        }
+      },
+      {
+        "task_id": "s19b_T2_hybrid_dual",
+        "tier": "T2",
+        "competency": "hybrid_dual_fact",
+        "split": true,
+        "squirrel": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1879,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "What is the backup retention duration and which bucket uses code KRM-5582?"
+          ],
+          "cold_ms": 3738.9,
+          "warm_ms": 45.61,
+          "ref0_expanded": 0
+        },
+        "squirrel_decomp": {
+          "recall10": 1.0,
+          "ndcg10": 0.9197207891481876,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1730,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "subqueries": [
+            "What is the backup retention duration",
+            "which bucket uses code KRM-5582"
+          ],
+          "cold_ms": 98.9,
+          "warm_ms": 65.31,
+          "ref0_expanded": 0
+        }
+      }
+    ]
+  },
+  "exp_b_receiver_t2": {
+    "no_memory": {
+      "passed": 0,
+      "n": 6,
+      "leaked": 0,
+      "total_in_tokens": 475,
+      "total_out_tokens": 330,
+      "avg_context_bytes": 0,
+      "avg_ms": 1509.7
+    },
+    "raw_tail": {
+      "passed": 0,
+      "n": 6,
+      "leaked": 0,
+      "total_in_tokens": 41723,
+      "total_out_tokens": 329,
+      "avg_context_bytes": 24555.7,
+      "avg_ms": 8996.5
+    },
+    "squirrel": {
+      "passed": 5,
+      "n": 6,
+      "leaked": 0,
+      "total_in_tokens": 4112,
+      "total_out_tokens": 238,
+      "avg_context_bytes": 2123.7,
+      "avg_ms": 1576.4
+    },
+    "squirrel_decomp": {
+      "passed": 6,
+      "n": 6,
+      "leaked": 0,
+      "total_in_tokens": 4062,
+      "total_out_tokens": 262,
+      "avg_context_bytes": 2098.8,
+      "avg_ms": 1064.3
+    },
+    "oracle": {
+      "passed": 6,
+      "n": 6,
+      "leaked": 0,
+      "total_in_tokens": 1210,
+      "total_out_tokens": 190,
+      "avg_context_bytes": 409,
+      "avg_ms": 779.7
+    }
+  },
+  "exp_b_tasks": [
+    {
+      "task_id": "s19_T2_bugfix",
+      "competency": "interrupted_bugfix",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 73,
+      "out_tokens": 320,
+      "ms": 8603.6
+    },
+    {
+      "task_id": "s19_T2_bugfix",
+      "competency": "interrupted_bugfix",
+      "arm": "raw_tail",
+      "context_bytes": 24506,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6944,
+      "out_tokens": 319,
+      "ms": 17116.0
+    },
+    {
+      "task_id": "s19_T2_bugfix",
+      "competency": "interrupted_bugfix",
+      "arm": "squirrel",
+      "context_bytes": 2154,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 672,
+      "out_tokens": 152,
+      "ms": 4106.3
+    },
+    {
+      "task_id": "s19_T2_bugfix",
+      "competency": "interrupted_bugfix",
+      "arm": "squirrel_decomp",
+      "context_bytes": 2154,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 672,
+      "out_tokens": 152,
+      "ms": 3495.6
+    },
+    {
+      "task_id": "s19_T2_bugfix",
+      "competency": "interrupted_bugfix",
+      "arm": "oracle",
+      "context_bytes": 298,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 147,
+      "out_tokens": 91,
+      "ms": 2139.0
+    },
+    {
+      "task_id": "s19_T2_handoff",
+      "competency": "independent_handoff",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 80,
+      "out_tokens": 2,
+      "ms": 108.7
+    },
+    {
+      "task_id": "s19_T2_handoff",
+      "competency": "independent_handoff",
+      "arm": "raw_tail",
+      "context_bytes": 24506,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6967,
+      "out_tokens": 2,
+      "ms": 7401.7
+    },
+    {
+      "task_id": "s19_T2_handoff",
+      "competency": "independent_handoff",
+      "arm": "squirrel",
+      "context_bytes": 3561,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 1181,
+      "out_tokens": 21,
+      "ms": 1521.0
+    },
+    {
+      "task_id": "s19_T2_handoff",
+      "competency": "independent_handoff",
+      "arm": "squirrel_decomp",
+      "context_bytes": 3561,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 1181,
+      "out_tokens": 21,
+      "ms": 516.0
+    },
+    {
+      "task_id": "s19_T2_handoff",
+      "competency": "independent_handoff",
+      "arm": "oracle",
+      "context_bytes": 1736,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 660,
+      "out_tokens": 21,
+      "ms": 531.0
+    },
+    {
+      "task_id": "s19_T2_permissions",
+      "competency": "partial_permissions",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 77,
+      "out_tokens": 2,
+      "ms": 84.4
+    },
+    {
+      "task_id": "s19_T2_permissions",
+      "competency": "partial_permissions",
+      "arm": "raw_tail",
+      "context_bytes": 24585,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6961,
+      "out_tokens": 2,
+      "ms": 7395.1
+    },
+    {
+      "task_id": "s19_T2_permissions",
+      "competency": "partial_permissions",
+      "arm": "squirrel",
+      "context_bytes": 1536,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 494,
+      "out_tokens": 25,
+      "ms": 1059.0
+    },
+    {
+      "task_id": "s19_T2_permissions",
+      "competency": "partial_permissions",
+      "arm": "squirrel_decomp",
+      "context_bytes": 1536,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 494,
+      "out_tokens": 25,
+      "ms": 529.0
+    },
+    {
+      "task_id": "s19_T2_permissions",
+      "competency": "partial_permissions",
+      "arm": "oracle",
+      "context_bytes": 65,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 95,
+      "out_tokens": 25,
+      "ms": 645.5
+    },
+    {
+      "task_id": "s19_T2_revision",
+      "competency": "contradictory_revision",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 81,
+      "out_tokens": 2,
+      "ms": 76.7
+    },
+    {
+      "task_id": "s19_T2_revision",
+      "competency": "contradictory_revision",
+      "arm": "raw_tail",
+      "context_bytes": 24585,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6962,
+      "out_tokens": 2,
+      "ms": 7353.4
+    },
+    {
+      "task_id": "s19_T2_revision",
+      "competency": "contradictory_revision",
+      "arm": "squirrel",
+      "context_bytes": 1906,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 614,
+      "out_tokens": 18,
+      "ms": 1076.1
+    },
+    {
+      "task_id": "s19_T2_revision",
+      "competency": "contradictory_revision",
+      "arm": "squirrel_decomp",
+      "context_bytes": 1906,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 614,
+      "out_tokens": 18,
+      "ms": 456.7
+    },
+    {
+      "task_id": "s19_T2_revision",
+      "competency": "contradictory_revision",
+      "arm": "oracle",
+      "context_bytes": 79,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 94,
+      "out_tokens": 4,
+      "ms": 158.3
+    },
+    {
+      "task_id": "s19_T2_synthesis",
+      "competency": "multi_session_synthesis",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 78,
+      "out_tokens": 2,
+      "ms": 84.3
+    },
+    {
+      "task_id": "s19_T2_synthesis",
+      "competency": "multi_session_synthesis",
+      "arm": "raw_tail",
+      "context_bytes": 24566,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6936,
+      "out_tokens": 2,
+      "ms": 7323.6
+    },
+    {
+      "task_id": "s19_T2_synthesis",
+      "competency": "multi_session_synthesis",
+      "arm": "squirrel",
+      "context_bytes": 1706,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 541,
+      "out_tokens": 20,
+      "ms": 1034.6
+    },
+    {
+      "task_id": "s19_T2_synthesis",
+      "competency": "multi_session_synthesis",
+      "arm": "squirrel_decomp",
+      "context_bytes": 1706,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 541,
+      "out_tokens": 20,
+      "ms": 476.4
+    },
+    {
+      "task_id": "s19_T2_synthesis",
+      "competency": "multi_session_synthesis",
+      "arm": "oracle",
+      "context_bytes": 114,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 100,
+      "out_tokens": 21,
+      "ms": 488.9
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "competency": "hybrid_dual_fact",
+      "arm": "no_memory",
+      "context_bytes": 0,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 86,
+      "out_tokens": 2,
+      "ms": 100.2
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "competency": "hybrid_dual_fact",
+      "arm": "raw_tail",
+      "context_bytes": 24586,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 6953,
+      "out_tokens": 2,
+      "ms": 7388.9
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "competency": "hybrid_dual_fact",
+      "arm": "squirrel",
+      "context_bytes": 1879,
+      "passed": 0,
+      "leaked": 0,
+      "in_tokens": 610,
+      "out_tokens": 2,
+      "ms": 661.4
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "competency": "hybrid_dual_fact",
+      "arm": "squirrel_decomp",
+      "context_bytes": 1730,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 560,
+      "out_tokens": 26,
+      "ms": 912.3
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "competency": "hybrid_dual_fact",
+      "arm": "oracle",
+      "context_bytes": 162,
+      "passed": 1,
+      "leaked": 0,
+      "in_tokens": 114,
+      "out_tokens": 28,
+      "ms": 715.4
+    }
+  ],
+  "private_manifest_sha256": "dff7fad85541427c53536e01b82efedf26d99d1c95bfe05ac1ee60b2cf4f05b6"
+}

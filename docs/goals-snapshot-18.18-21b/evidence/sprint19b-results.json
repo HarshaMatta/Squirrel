@@ -1,0 +1,1092 @@
+{
+  "date": "2026-12-26",
+  "sprint": "Sprint 19b",
+  "nomic_pin": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "incremental_usd": 0,
+  "t3_cache_ab": [
+    {
+      "max_cache": 2048,
+      "sources": 2205,
+      "public_bytes": 577085,
+      "cache_size_after": 2048,
+      "cold_ms": 16798.5,
+      "warm_ms_runs": [
+        1371.75,
+        1428.57,
+        1391.15
+      ],
+      "warm_ms_avg": 1397.16,
+      "warm_embed_inputs_per_query": [
+        157,
+        158,
+        157
+      ],
+      "complete": 1,
+      "parity_cold_warm": true
+    },
+    {
+      "max_cache": 4096,
+      "sources": 2205,
+      "public_bytes": 577085,
+      "cache_size_after": 2205,
+      "cold_ms": 16887.9,
+      "warm_ms_runs": [
+        169.95,
+        180.8,
+        178.83
+      ],
+      "warm_ms_avg": 176.53,
+      "warm_embed_inputs_per_query": [
+        1,
+        1,
+        1
+      ],
+      "complete": 1,
+      "parity_cold_warm": true
+    }
+  ],
+  "hard_suite_summary": {
+    "no_memory": {
+      "complete_sum": 0,
+      "n": 10,
+      "complete_pct": 0.0,
+      "recall10_pct": 0.0,
+      "ndcg10": 0.0,
+      "mrr10": 0.0,
+      "stale_total": 0
+    },
+    "raw_head": {
+      "complete_sum": 4,
+      "n": 10,
+      "complete_pct": 40.0,
+      "recall10_pct": 5.0,
+      "ndcg10": 0.0218,
+      "mrr10": 0.0167,
+      "stale_total": 2
+    },
+    "raw_tail": {
+      "complete_sum": 4,
+      "n": 10,
+      "complete_pct": 40.0,
+      "recall10_pct": 5.0,
+      "ndcg10": 0.0218,
+      "mrr10": 0.0167,
+      "stale_total": 0
+    },
+    "bm25": {
+      "complete_sum": 8,
+      "n": 10,
+      "complete_pct": 80.0,
+      "recall10_pct": 90.0,
+      "ndcg10": 0.9226,
+      "mrr10": 1.0,
+      "stale_total": 0
+    },
+    "dense": {
+      "complete_sum": 8,
+      "n": 10,
+      "complete_pct": 80.0,
+      "recall10_pct": 90.0,
+      "ndcg10": 0.9226,
+      "mrr10": 1.0,
+      "stale_total": 0
+    },
+    "rrf": {
+      "complete_sum": 8,
+      "n": 10,
+      "complete_pct": 80.0,
+      "recall10_pct": 90.0,
+      "ndcg10": 0.9226,
+      "mrr10": 1.0,
+      "stale_total": 0
+    },
+    "squirrel": {
+      "complete_sum": 8,
+      "n": 10,
+      "complete_pct": 80.0,
+      "recall10_pct": 90.0,
+      "ndcg10": 0.9226,
+      "mrr10": 1.0,
+      "stale_total": 0
+    },
+    "oracle": {
+      "complete_sum": 10,
+      "n": 10,
+      "complete_pct": 100.0,
+      "recall10_pct": 100.0,
+      "ndcg10": 1.0,
+      "mrr10": 1.0,
+      "stale_total": 0
+    }
+  },
+  "hard_suite_tasks": [
+    {
+      "task_id": "s19b_T1_paraphrase",
+      "tier": "T1",
+      "competency": "semantic_paraphrase",
+      "sources": 121,
+      "public_bytes": 31403,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1939,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 135.495,
+          "cold_ms": 1002.084,
+          "warm_ms": 20.25,
+          "cache_size": 121,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24354,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24369,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1948,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1926,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1946,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 97,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T1_exact_id",
+      "tier": "T1",
+      "competency": "exact_identifier",
+      "sources": 121,
+      "public_bytes": 31391,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1930,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 136.554,
+          "cold_ms": 969.936,
+          "warm_ms": 20.118,
+          "cache_size": 121,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24342,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24357,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 85,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1930,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1930,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 85,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T1_hybrid_dual",
+      "tier": "T1",
+      "competency": "hybrid_dual_fact",
+      "sources": 122,
+      "public_bytes": 31466,
+      "arms": {
+        "squirrel": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1896,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 137.893,
+          "cold_ms": 1010.842,
+          "warm_ms": 21.611,
+          "cache_size": 122,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.5,
+          "ndcg10": 0.21840743681816419,
+          "mrr10": 0.16666666666666666,
+          "complete": 0,
+          "delivered_count": 94,
+          "delivered_bytes": 24338,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.5,
+          "ndcg10": 0.21840743681816419,
+          "mrr10": 0.16666666666666666,
+          "complete": 0,
+          "delivered_count": 94,
+          "delivered_bytes": 24351,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1901,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1889,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1885,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 160,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T1_authority",
+      "tier": "T1",
+      "competency": "conflicting_authority",
+      "sources": 122,
+      "public_bytes": 31476,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1921,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 139.343,
+          "cold_ms": 979.432,
+          "warm_ms": 19.994,
+          "cache_size": 121,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24427,
+          "stale_delivered": 1,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 94,
+          "delivered_bytes": 24366,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1932,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1923,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1939,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 94,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T1_repeated_pair",
+      "tier": "T1",
+      "competency": "repeated_valid_pair",
+      "sources": 122,
+      "public_bytes": 31464,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1713,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 138.908,
+          "cold_ms": 1002.269,
+          "warm_ms": 19.466,
+          "cache_size": 122,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 95,
+          "delivered_bytes": 24415,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 1,
+          "delivered_count": 95,
+          "delivered_bytes": 24430,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 158,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1713,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1713,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 158,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T2_paraphrase",
+      "tier": "T2",
+      "competency": "semantic_paraphrase",
+      "sources": 481,
+      "public_bytes": 125560,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1943,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 629.378,
+          "cold_ms": 3730.843,
+          "warm_ms": 42.853,
+          "cache_size": 481,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24257,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24321,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1951,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1929,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1932,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 97,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T2_exact_id",
+      "tier": "T2",
+      "competency": "exact_identifier",
+      "sources": 481,
+      "public_bytes": 125548,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1928,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 620.915,
+          "cold_ms": 3734.981,
+          "warm_ms": 43.227,
+          "cache_size": 481,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24257,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24321,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 85,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1928,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1928,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 85,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T2_hybrid_dual",
+      "tier": "T2",
+      "competency": "hybrid_dual_fact",
+      "sources": 482,
+      "public_bytes": 125623,
+      "arms": {
+        "squirrel": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1865,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 1047.207,
+          "cold_ms": 3767.344,
+          "warm_ms": 46.26,
+          "cache_size": 482,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 94,
+          "delivered_bytes": 24338,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 94,
+          "delivered_bytes": 24400,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1901,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1854,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 0.5,
+          "ndcg10": 0.6131471927654584,
+          "mrr10": 1.0,
+          "complete": 0,
+          "delivered_count": 8,
+          "delivered_bytes": 1887,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 160,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T2_authority",
+      "tier": "T2",
+      "competency": "conflicting_authority",
+      "sources": 482,
+      "public_bytes": 125633,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1928,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 875.094,
+          "cold_ms": 3721.194,
+          "warm_ms": 43.338,
+          "cache_size": 481,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24333,
+          "stale_delivered": 1,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24321,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1935,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1922,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1959,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 1,
+          "delivered_bytes": 94,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    },
+    {
+      "task_id": "s19b_T2_repeated_pair",
+      "tier": "T2",
+      "competency": "repeated_valid_pair",
+      "sources": 482,
+      "public_bytes": 125621,
+      "arms": {
+        "squirrel": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1726,
+          "stale_delivered": 0,
+          "disclosures": 0,
+          "ref0_expanded": 0,
+          "expansion_calls": 0,
+          "ingest_ms": 643.111,
+          "cold_ms": 3748.178,
+          "warm_ms": 44.772,
+          "cache_size": 482,
+          "cold_warm_parity": true
+        },
+        "no_memory": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 0,
+          "delivered_bytes": 0,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_head": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24257,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "raw_tail": {
+          "recall10": 0.0,
+          "ndcg10": 0.0,
+          "mrr10": 0.0,
+          "complete": 0,
+          "delivered_count": 93,
+          "delivered_bytes": 24321,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "bm25": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 158,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "dense": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1726,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "rrf": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 8,
+          "delivered_bytes": 1726,
+          "stale_delivered": 0,
+          "disclosures": 0
+        },
+        "oracle": {
+          "recall10": 1.0,
+          "ndcg10": 1.0,
+          "mrr10": 1.0,
+          "complete": 1,
+          "delivered_count": 2,
+          "delivered_bytes": 158,
+          "stale_delivered": 0,
+          "disclosures": 0
+        }
+      }
+    }
+  ],
+  "private_manifest_sha256": "81d87b96d837939e02b71ac8b97e7050d0095bae3af831a7cc5e74caef547066",
+  "embed_metrics": {
+    "embedding_requests": 256,
+    "embedding_inputs": 7907,
+    "embedding_ns": 59270180001,
+    "embed_ms": 59270.18,
+    "embedding_tokens": 553527
+  }
+}
