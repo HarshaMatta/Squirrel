@@ -1,3 +1,3 @@
-# Sprint 21l research worktree
+# Sprint 25 integrated local prototype
 
-Phase II only. Retain `12f5e9b5a4e8ec774699db1bec94ddee9d6a9524`. Sprint 21l passed all frozen retrieval/abstention screen gates on blind `fresh21l` (`context_hardened`: `11/20`, `context_hardened_sentence`: `16/20` incl. `5/8` natural, `0` wrong additions across all `102` tasks, `0` ambiguous/control changes; `fresh21k`: `18/20`, `fresh21j`: `14/14`, `earlier`: `8/12`, `natural21j`: `0/6` with `0` wrong). Zero executable prompts changed on `replay`. Generation and Phase III remain on hold awaiting Harsha's approval. See `../../Squirrel_Goals_v1/ANTIGRAVITY-21l.md`. Leave this tree and all previous trees intact.
+Use [the shared server](product/SHARED_SERVER.md) and [CLI reference](product/CLI_REFERENCE.md) from this tree. The build includes source inspection, parent-aware repository change validation, strict CLI metadata and simultaneous MCP profiles. No production deployment, host configuration or independent Antigravity acceptance is claimed.

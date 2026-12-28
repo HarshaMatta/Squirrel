@@ -1,5 +1,7 @@
 # Squirrel Product Documentation
 
+For concurrent agents see [the shared server quickstart](SHARED_SERVER.md). The original single-client launcher still takes an exclusive workspace lock.
+
 This directory documents the local developer product built in Shift 01 and
 extended in Shift 02 on top of the existing V2 memory engine. The product
 surface is a Python CLI (module entry point `python3.12 -m memengine.cli` or

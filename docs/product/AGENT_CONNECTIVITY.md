@@ -1,5 +1,7 @@
 # Agent Connectivity (MCP over stdio)
 
+For concurrent agents see [the shared server quickstart](SHARED_SERVER.md). The original single-client launcher still takes an exclusive workspace lock.
+
 The product exposes the existing scoped MCP bridge from
 `memengine/v2/mcp.py` through one launcher command:
 

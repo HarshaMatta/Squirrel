@@ -230,6 +230,43 @@ class Service(catalog.Catalog, context.Context):
             "store": {"schema_ok": not missing, "missing_tables": missing},
         }
 
+    def visibility_sources(self, token):
+        """Authorized read-only metadata for visible sources (requires read).
+
+        Returns one ordered metadata record per visible source.  It exposes no
+        source text, claims, identities or audit data and performs no database
+        writes.  Visibility follows the same rules as search and inspect
+        (scope, restriction, deleted tombstones, private event sources).
+        """
+        if not isinstance(token, str):
+            raise PermissionError()
+        key = digest(token.encode())
+        with self.changed:
+            actor = self._auth(key, "read")
+            visible = self._visible(actor)
+            formats = {}
+            if visible:
+                marks = ",".join("?" for _ in visible)
+                for row in self.db.execute(
+                        f"SELECT revision,kind,strategy FROM formats WHERE revision IN ({marks})",
+                        tuple(item["head"] for item in visible)):
+                    formats[row["revision"]] = (row["kind"], row["strategy"])
+            result = []
+            for item in visible:
+                kind, strategy = formats.get(item["head"], (None, None))
+                state = item["state"]
+                result.append({
+                    "source": item["name"],
+                    "revision": item["head"],
+                    "version": item["version"],
+                    "processing": state,
+                    "freshness": "current" if state == "complete" else "incomplete",
+                    "kind": kind or "text",
+                    "strategy": strategy or "whole",
+                    "restricted": bool(item["restricted"]),
+                })
+        return result
+
     def _auth(self, key, action):
         actor = self.one("""SELECT g.*,r.actions AS rights FROM grants g JOIN rights r
             USING(user,space,task,policy) WHERE g.id=? AND active=1""", key)
@@ -281,6 +318,8 @@ class Service(catalog.Catalog, context.Context):
             if (prior["content"], prior["strategy"] or "whole", prior["metadata"] or "{}") == (
                     content, strategy, encode(metadata)):
                 return dict(revision=parent, job=prior["id"], version=src["version"])
+            if kind == "repository" and strategy == "changes":
+                ingestion.plan(content, kind, strategy, metadata, previous=prior["content"])
         elif kind in ("conversation", "activity"):
             self.db.execute("INSERT INTO private_sources VALUES(?,?)", (sid, actor["id"]))
         self.db.execute("DELETE FROM dependencies WHERE target=?", (sid,))

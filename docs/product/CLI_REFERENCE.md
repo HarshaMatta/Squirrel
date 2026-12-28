@@ -1,5 +1,7 @@
 # CLI Reference
 
+For concurrent agents see [the shared server quickstart](SHARED_SERVER.md). The original single-client launcher still takes an exclusive workspace lock.
+
 Entry point: `python3.12 -m memengine.cli` (run from the repository root or
 with it on `PYTHONPATH`). An installed wheel also provides `squirrel` (same
 CLI) and `squirrel-mcp` (prepends `mcp-bridge`); see
@@ -186,11 +188,15 @@ that runs as that identity.
 JSON fields: `ok`, `command`, `user`, `permissions` (sorted list),
 `workspace` (identity without `initialized`), `note`.
 
+### sources
+
+Use `sources --as USER --limit 50 --offset 0` to list visible heads. The limit is 1–200. The response contains metadata and processing state. Pagination currently limits output after the service loads visible heads, so use modest workspaces.
+
 ### remember
 
 ```text
 remember (TEXT | --file PATH)
-         [--source NAME] [--kind text|document] [--strategy STRATEGY]
+         [--source NAME] [--kind text|document|repository|ranges] [--strategy STRATEGY] [--metadata JSON]
          [--parent REVISION | --replace] [--key KEY] [--as USER]
 ```
 
@@ -199,11 +205,13 @@ Records text or a local UTF-8 file as one source revision. Requires `read` and
 
 - Exactly one of positional `TEXT` or `--file PATH` must be supplied.
 - Default `--kind` is `text` for positional text and `document` for `--file`.
-  Only `text` and `document` are available through the CLI; `conversation`,
-  `activity`, `repository` and `ranges` sources exist only through the service
-  API / MCP bridge.
-- `--strategy`: for `text` the only value is `whole`; for `document` the values
-  are `headings` (default), `fixed`, `overlap`.
+  Repository metadata needs a relative path and a full lowercase commit hash.
+  Strategies are `syntax`, `lines` and `changes`. With a current parent, the
+  service validates the changes plan before advancing the head. Ranges use
+  `explicit` and a ranges array with start, end and locator fields. Supply
+  metadata as a JSON object with unique keys and finite numbers, up to 65,536
+  UTF-8 bytes. Conversation and activity inputs remain service-only.
+- Text uses `whole`. Documents use `headings` (default), `fixed` or `overlap`.
 - Default `--source` is `note-<first 16 hex of sha256(content bytes)>`.
 - Creation uses parent `null`. Supplying a source name that already exists
   without `--replace`/`--parent` exits `6` (`conflict`).
@@ -212,9 +220,11 @@ Records text or a local UTF-8 file as one source revision. Requires `read` and
   byte-identical content is deduplicated by the engine (same revision/version).
 - `--parent REVISION` updates only from that exact head; a stale parent exits
   `6`. `--replace` and `--parent` are mutually exclusive (exit `2`).
-- `--key KEY` supplies an explicit idempotency key. By default the key is
-  derived from the request (source, parent, kind, strategy, content), so
-  retrying an identical request is idempotent at the engine level.
+- Request keys apply within one live grant. An identical MCP retry on the
+  same grant returns its original response. Each CLI invocation creates a new
+  grant. After a lost response, check the head and content before retrying.
+  Resubmitting an already applied explicit parent returns conflict even with
+  the original key.
 - The CLI drives the existing engine worker (`Service.run_one()`) until the
   job settles, then reports `processing: "complete"` or exits `7`
   (`processing_failed`) with the source revision that was submitted.

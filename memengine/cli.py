@@ -60,6 +60,11 @@ EXIT_PROCESSING = 7
 
 MAX_DOCUMENT_BYTES = 65536
 MAX_QUERY_LIMIT = 50
+MAX_SOURCE_LIMIT = 200
+# conversation/activity sources are private to one live grant in the engine;
+# a one-shot CLI invocation cannot read them back, so the CLI exposes kinds
+# that remain readable across processes.
+CLI_SOURCE_KINDS = ("text", "document", "repository", "ranges")
 NO_MATCH_QUERY = "squirrel-metadata-probe-no-assertion-matches-7f3a"
 
 HANDOFF_SINGLE = ("title", "description", "objective", "next_action")
@@ -897,16 +902,36 @@ def cmd_remember(args):
     if len(content.encode("utf-8")) > MAX_DOCUMENT_BYTES:
         raise CliError("invalid_input", f"content exceeds {MAX_DOCUMENT_BYTES} bytes", EXIT_USAGE)
     kind = args.kind or default_kind
-    if kind not in ("text", "document"):
-        raise CliError("invalid_input", "CLI remember supports --kind text or document only; "
-                       "use the MCP bridge or service API for conversation/activity/repository sources", EXIT_USAGE)
     strategy = args.strategy
     if strategy is not None and strategy not in ingestion.STRATEGIES[kind]:
         raise CliError("invalid_input",
                        f"strategy '{strategy}' is not supported for kind '{kind}'; "
                        f"allowed: {', '.join(ingestion.STRATEGIES[kind])}", EXIT_USAGE)
+    metadata = {}
+    if args.metadata is not None:
+        from .cli_metadata import parse_metadata
+
+        try:
+            metadata = parse_metadata(args.metadata, MAX_DOCUMENT_BYTES)
+        except ValueError as exc:
+            raise CliError("invalid_input", f"invalid --metadata: {exc}", EXIT_USAGE) from None
+    effective_strategy = strategy or ingestion.STRATEGIES[kind][0]
+
     if args.replace and args.parent:
         raise CliError("invalid_input", "use either --replace or --parent, not both", EXIT_USAGE)
+
+    # The service validates repository changes with the current parent inside the submit transaction.
+    compare_parent = (args.replace or args.parent) and kind == "repository" and effective_strategy == "changes"
+    if not compare_parent:
+        try:
+            ingestion.plan(content, kind, effective_strategy, metadata)
+        except ValueError as exc:
+            raise CliError(
+                "invalid_input",
+                f"content or metadata is not valid for kind '{kind}' strategy '{effective_strategy}': {exc}",
+                EXIT_USAGE,
+            ) from None
+
     source = _validate_key(args.source, "source") if args.source else None
     if source is None:
         source = "note-" + digest(content.encode("utf-8"))[:16]
@@ -928,11 +953,15 @@ def cmd_remember(args):
                 "command": "remember", "source": source, "parent": parent,
                 "kind": kind, "strategy": strategy, "content": content,
             }
+            if args.metadata is not None:
+                request["metadata"] = metadata
             key = args.key or digest(encode(request).encode())[:40]
             _validate_key(key, "key")
             params = dict(source=source, key=key, parent=parent, content=content, kind=kind)
             if strategy is not None:
                 params["strategy"] = strategy
+            if args.metadata is not None:
+                params["metadata"] = metadata
             submitted = _api(service, token, "submit", **params)
             state = _settle(service, token, submitted["job"])
             if state["state"] != "complete":
@@ -942,7 +971,7 @@ def cmd_remember(args):
                     f"ended in state '{state['state']}': {state.get('error') or 'no detail'}",
                     EXIT_PROCESSING,
                 )
-    return {
+    result = {
         "ok": True,
         "command": "remember",
         "source": source,
@@ -952,9 +981,12 @@ def cmd_remember(args):
         "job": submitted["job"],
         "processing": "complete",
         "kind": kind,
-        "strategy": strategy or ingestion.STRATEGIES[kind][0],
+        "strategy": effective_strategy,
         "attribution": {"user": args.user, "agent": AGENT_NAME, "status": "attributed"},
     }
+    if args.metadata is not None:
+        result["metadata"] = metadata
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1482,9 +1514,9 @@ def cmd_status(args):
         },
         "storage": {"backend": "sqlite", "private": True},
         "retrieval": retrieval,
-        "capabilities": ["init", "status", "grant", "remember", "search", "handoff",
-                         "resume", "show", "restrict", "delete", "export", "backup",
-                         "verify", "restore", "doctor", "mcp-bridge"],
+        "capabilities": ["init", "status", "sources", "grant", "remember", "search",
+                         "handoff", "resume", "show", "restrict", "delete", "export",
+                         "backup", "verify", "restore", "doctor", "mcp-bridge"],
         "visible": {
             "sources": visible["sources"],
             "pending_jobs": visible["pending_jobs"],
@@ -1494,6 +1526,30 @@ def cmd_status(args):
             "status": "ready" if ready else "degraded",
             "warnings": warnings,
         },
+    }
+
+
+def cmd_sources(args):
+    if not 1 <= args.limit <= MAX_SOURCE_LIMIT:
+        raise CliError("invalid_input", f"--limit must be between 1 and {MAX_SOURCE_LIMIT}", EXIT_USAGE)
+    if args.offset < 0:
+        raise CliError("invalid_input", "--offset must be zero or greater", EXIT_USAGE)
+    root = _root_from_args(args)
+    ws = load_workspace(root)
+    with open_service(ws) as service:
+        with authorized(service, ws, args.user, ["read"]) as token:
+            visible = service.visibility_sources(token)
+    selected = visible[args.offset:args.offset + args.limit]
+    return {
+        "ok": True,
+        "command": "sources",
+        "identity": args.user,
+        "total": len(visible),
+        "offset": args.offset,
+        "limit": args.limit,
+        "returned": len(selected),
+        "truncated": args.offset + len(selected) < len(visible),
+        "sources": selected,
     }
 
 
@@ -1737,6 +1793,39 @@ def _short_temp_dir():
     return tempfile.gettempdir()
 
 
+def cmd_shared(args):
+    from contextlib import ExitStack
+    from . import shared
+
+    try:
+        if args.command == "connect":
+            _validate_key(args.user, "identity")
+            return shared.connect(args.runtime, args.user)
+        ws = load_workspace(_root_from_args(args))
+        if args.runtime.resolve().is_relative_to(ws.root.resolve()):
+            raise CliError("invalid_input", "keep runtime outside the workspace", EXIT_USAGE)
+        profiles = {}
+        for spec in args.client:
+            user, _, raw = spec.partition(":")
+            _validate_key(user, "identity")
+            permissions = parse_permissions(raw)
+            if user in profiles or "read" not in permissions or not set(permissions) <= {
+                "read", "submit", "contribute"
+            }:
+                raise CliError("invalid_input", "use unique identities with read and optional submit,contribute", EXIT_USAGE)
+            profiles[user] = permissions
+        with open_service(ws) as service, ExitStack() as stack:
+            grants = {}
+            for user, permissions in profiles.items():
+                grants[user] = _delegate(service, ws, user, permissions)
+                stack.callback(service.revoke, grants[user])
+            return shared.run(service, args.runtime, grants)
+    except PermissionError as exc:
+        raise CliError("denied", str(exc), EXIT_DENIED) from None
+    except (OSError, ValueError) as exc:
+        raise CliError("workspace_unusable", str(exc), EXIT_WORKSPACE) from None
+
+
 def cmd_mcp_bridge(args):
     """Expose the existing scoped MCP stdio bridge for one delegated identity.
 
@@ -1895,6 +1984,13 @@ def build_parser(prog="python -m memengine.cli"):
     p.add_argument("--as", dest="user", default="owner", help="identity to query as (default: owner)")
     p.set_defaults(handler=cmd_status)
 
+    p = sub.add_parser("sources", help="list visible sources and their processing metadata")
+    _add_common(p)
+    p.add_argument("--as", dest="user", default="owner", help="identity to query as (default: owner)")
+    p.add_argument("--limit", type=int, default=50, help="maximum sources to list (1-200, default: 50)")
+    p.add_argument("--offset", type=int, default=0, help="number of sources to skip (default: 0)")
+    p.set_defaults(handler=cmd_sources)
+
     p = sub.add_parser("grant", help="set an identity's permissions in the workspace (owner control)")
     _add_common(p)
     p.add_argument("user", help="identity name")
@@ -1938,8 +2034,10 @@ def build_parser(prog="python -m memengine.cli"):
     p.add_argument("text", nargs="?", help="text content (use --file for a file)")
     p.add_argument("--file", help="local UTF-8 file, at most 65536 bytes")
     p.add_argument("--source", help="stable lowercase source name (default: note-<content digest>)")
-    p.add_argument("--kind", choices=["text", "document"], help="source kind (default text / document for --file)")
+    p.add_argument("--kind", choices=list(CLI_SOURCE_KINDS),
+                   help="source kind (default text, or document for --file)")
     p.add_argument("--strategy", help="ingestion strategy for the chosen kind")
+    p.add_argument("--metadata", help="JSON object with engine metadata (required for repository/ranges kinds)")
     p.add_argument("--parent", help="exact current head revision for an update")
     p.add_argument("--replace", action="store_true", help="update the existing source using its current head")
     p.add_argument("--key", help="explicit idempotency key")
@@ -2003,6 +2101,17 @@ def build_parser(prog="python -m memengine.cli"):
     _add_common(p)
     p.set_defaults(handler=cmd_doctor)
 
+    p = sub.add_parser("serve", help="serve multiple scoped MCP clients on one local workspace")
+    _add_common(p, json_flag=False)
+    p.add_argument("--runtime", type=Path, required=True, help="new private directory outside the workspace")
+    p.add_argument("--client", action="append", required=True, metavar="USER:PERMISSIONS")
+    p.set_defaults(handler=cmd_shared)
+
+    p = sub.add_parser("connect", help="connect an MCP stdio host to a running local server")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--user", required=True)
+    p.set_defaults(handler=cmd_shared)
+
     p = sub.add_parser("mcp-bridge",
                        help="run a scoped MCP stdio bridge for one identity (launches local service)")
     _add_common(p, json_flag=False)
@@ -2035,6 +2144,23 @@ def _print_human(result):
         print(f"readiness: {result['readiness']['status']}")
         for warning in result["readiness"]["warnings"]:
             print(f"  warning [{warning['code']}]: {warning['message']}")
+    elif command == "sources":
+        rows = result["sources"]
+        if not rows:
+            if result["total"]:
+                print(f"no sources at offset {result['offset']} (total {result['total']} visible as {result['identity']})")
+            else:
+                print(f"no visible sources as {result['identity']}")
+        else:
+            first = result["offset"] + 1
+            last = result["offset"] + len(rows)
+            print(f"visible sources {first}-{last} of {result['total']} as {result['identity']}:")
+            for item in rows:
+                marker = " restricted" if item.get("restricted") else ""
+                print(f"  {item['source']} @ {item['revision']} [{item['processing']}, "
+                      f"{item['kind']}/{item['strategy']}, v{item['version']}{marker}]")
+            if result["truncated"]:
+                print("note: more sources exist; use --offset/--limit to page")
     elif command == "grant":
         perms = ", ".join(result["permissions"]) if result["permissions"] else "none (revoked)"
         print(f"identity '{result['user']}' permissions: {perms}")
@@ -2157,9 +2283,9 @@ def _print_human(result):
 
 def _guess_command(tokens):
     for token in tokens:
-        if token in ("init", "status", "grant", "restrict", "delete", "export", "backup",
-                     "verify", "restore", "remember", "search", "handoff", "resume",
-                     "show", "doctor", "mcp-bridge"):
+        if token in ("init", "status", "sources", "grant", "restrict", "delete", "export",
+                     "backup", "verify", "restore", "remember", "search", "handoff",
+                     "resume", "show", "doctor", "mcp-bridge"):
             return token
     return None
 
@@ -2180,9 +2306,9 @@ def main(argv=None, *, prog="python -m memengine.cli"):
     if not args.command:
         parser.print_help(sys.stderr)
         return EXIT_USAGE
-    if args.command == "mcp-bridge":
+    if args.command in ("mcp-bridge", "connect", "serve"):
         try:
-            return cmd_mcp_bridge(args)
+            return args.handler(args)
         except CliError as exc:
             print(f"error: {exc.message}", file=sys.stderr)
             return exc.exit_code
